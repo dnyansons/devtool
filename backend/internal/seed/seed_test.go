@@ -3,7 +3,7 @@ package seed
 import (
 	"testing"
 
-	"devforge/internal/models"
+	"Dnyansons/internal/models"
 )
 
 func TestAllQuestionsIntegrityAndCounts(t *testing.T) {

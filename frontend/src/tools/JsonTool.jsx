@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
 
 const SAMPLE_JSON = `{
-  "service": "devforge-api",
+  "service": "Dnyansons-api",
   "version": "2.4.0",
   "database": { "engine": "MySQL", "port": 3306, "pool": { "maxOpen": 20, "idle": 5 } },
   "features": ["json-formatter", "jwt-decoder", "cron-builder"],

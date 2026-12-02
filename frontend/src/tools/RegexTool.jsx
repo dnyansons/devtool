@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
 
 const REGEX_PRESETS = [
-  { label: 'Email', pattern: `([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})`, text: 'Reach us at ops@devforge.io or support@acme-corp.co.uk!' },
+  { label: 'Email', pattern: `([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})`, text: 'Reach us at ops@Dnyansons.io or support@acme-corp.co.uk!' },
   { label: 'IPv4', pattern: `\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b`, text: 'Primary: 192.168.1.42, Gateway: 10.0.0.1, Invalid: 999' },
   { label: 'ISO Date', pattern: `(\\d{4})-(\\d{2})-(\\d{2})`, text: 'Deployed on 2026-12-01, next audit 2027-01-15.' },
   { label: 'SemVer', pattern: `v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z-]+))?`, text: 'Release v1.27.4 and beta 2.0.0-rc1' },

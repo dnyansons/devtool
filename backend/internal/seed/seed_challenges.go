@@ -1,6 +1,6 @@
 package seed
 
-import "devforge/internal/models"
+import "Dnyansons/internal/models"
 
 func codingChallengeExtraQuestions() []models.InterviewQuestion {
 	return []models.InterviewQuestion{
@@ -750,7 +750,7 @@ function firstUniqueChar(string $s): int {
     return -1;
 }
 
-echo firstUniqueChar('devforge') . "\n";
+echo firstUniqueChar('Dnyansons') . "\n";
 echo firstUniqueChar('aabbcc') . "\n";
 echo firstUniqueChar('swiss') . "\n";`,
 			SolutionCode: `<?php
@@ -769,7 +769,7 @@ function firstUniqueChar(string $s): int {
     return -1;
 }
 
-echo firstUniqueChar('devforge') . "\n";
+echo firstUniqueChar('Dnyansons') . "\n";
 echo firstUniqueChar('aabbcc') . "\n";
 echo firstUniqueChar('swiss') . "\n";`,
 			ExpectedOutput: "0\n-1\n1",

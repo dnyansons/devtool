@@ -3,7 +3,7 @@ import { KeyRound, ShieldCheck, ShieldAlert, Clock, Copy, Check } from 'lucide-r
 import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
 
-// Sample HS256 JWT signed with secret "devforge-secret"
+// Sample HS256 JWT signed with secret "Dnyansons-secret"
 const SAMPLE_JWT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfOTQyMSIsIm5hbWUiOiJEYW5hIERldiIsInJvbGUiOiJzZW5pb3JfZ29fZW5naW5lZXIiLCJpc3MiOiJkZXZmb3JnZS5pbyIsImlhdCI6MTc5NjEzMDAwMCwiZXhwIjoxODk2MTMwMDAwfQ.9e5v4gK1V3wH7rN0uF5Q7G6W8Q2j5M2hN5t8pA7vZ1Q';
 

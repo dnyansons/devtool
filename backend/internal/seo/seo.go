@@ -21,37 +21,37 @@ type metaInfo struct {
 
 var toolMeta = map[string]metaInfo{
 	"json-formatter-validator": {
-		Title:       "Free JSON Formatter & Validator Online — Beautify, Minify & Tree View | DevForge",
+		Title:       "Free JSON Formatter & Validator Online — Beautify, Minify & Tree View | Dnyansons",
 		Description: "Format, validate, minify, sort keys, and inspect JSON trees online with exact line and column syntax error diagnostics.",
 		Canonical:   "/tools/json-formatter-validator",
 	},
 	"base64-encoder-decoder": {
-		Title:       "Free Base64 Encoder & Decoder Online (UTF-8 & URL-Safe) | DevForge",
+		Title:       "Free Base64 Encoder & Decoder Online (UTF-8 & URL-Safe) | Dnyansons",
 		Description: "Encode and decode Base64 strings, URL-safe Base64 tokens, and files with instant hexadecimal byte inspection.",
 		Canonical:   "/tools/base64-encoder-decoder",
 	},
 	"jwt-decoder": {
-		Title:       "Free JWT Decoder & Signature Verifier Online (HS256/HS384/HS512) | DevForge",
+		Title:       "Free JWT Decoder & Signature Verifier Online (HS256/HS384/HS512) | Dnyansons",
 		Description: "Decode JSON Web Tokens (JWT), inspect header and payload claims, check expiration timestamps, and verify HMAC signatures.",
 		Canonical:   "/tools/jwt-decoder",
 	},
 	"sql-formatter": {
-		Title:       "Free SQL Formatter & Beautifier Online (MySQL & Standard SQL) | DevForge",
+		Title:       "Free SQL Formatter & Beautifier Online (MySQL & Standard SQL) | Dnyansons",
 		Description: "Format and beautify SQL queries, CTEs, JOINs, and window functions with customizable indentation and keyword casing.",
 		Canonical:   "/tools/sql-formatter",
 	},
 	"url-encoder-decoder": {
-		Title:       "Free URL Encoder / Decoder & Query Parameter Builder Online | DevForge",
+		Title:       "Free URL Encoder / Decoder & Query Parameter Builder Online | Dnyansons",
 		Description: "Encode or decode URLs and URI components, parse query parameters, and rebuild URLs interactively.",
 		Canonical:   "/tools/url-encoder-decoder",
 	},
 	"cron-expression-generator": {
-		Title:       "Free Cron Expression Generator & Next Run Schedule Tester | DevForge",
+		Title:       "Free Cron Expression Generator & Next Run Schedule Tester | Dnyansons",
 		Description: "Build 5-field cron schedules visually, translate cron expressions to plain English, and preview the next 10 execution times.",
 		Canonical:   "/tools/cron-expression-generator",
 	},
 	"regex-tester": {
-		Title:       "Free Regex Tester & Capture Group Debugger Online | DevForge",
+		Title:       "Free Regex Tester & Capture Group Debugger Online | Dnyansons",
 		Description: "Test regular expressions with live match highlighting, capture group inspection, flags, and find-and-replace previews.",
 		Canonical:   "/tools/regex-tester",
 	},
@@ -70,42 +70,42 @@ var categorySlugMap = map[string]string{
 
 var categoryMeta = map[string]metaInfo{
 	"go-interview-questions": {
-		Title:       "Go (Golang) Interview Questions & Answers — Concurrency, Maps, Interfaces | DevForge",
+		Title:       "Go (Golang) Interview Questions & Answers — Concurrency, Maps, Interfaces | Dnyansons",
 		Description: "Master Go interview questions covering goroutines, channels, typed-nil interfaces, context cancellation, and map internals.",
 		Canonical:   "/interview/go-interview-questions",
 	},
 	"php-interview-questions": {
-		Title:       "PHP 8 Interview Questions & Answers — LSB, PDO Security, Fibers & Enums | DevForge",
+		Title:       "PHP 8 Interview Questions & Answers — LSB, PDO Security, Fibers & Enums | Dnyansons",
 		Description: "Prepare for PHP backend interviews with in-depth questions on Late Static Binding, PDO prepared statements, closures, and PHP 8 features.",
 		Canonical:   "/interview/php-interview-questions",
 	},
 	"sql-interview-questions": {
-		Title:       "SQL & MySQL Interview Questions — Window Functions, Indexes, ACID | DevForge",
+		Title:       "SQL & MySQL Interview Questions — Window Functions, Indexes, ACID | Dnyansons",
 		Description: "Practice SQL and MySQL interview questions on window functions, B-Tree composite indexes, three-valued NULL logic, and isolation levels.",
 		Canonical:   "/interview/sql-interview-questions",
 	},
 	"react-interview-questions": {
-		Title:       "React JS Interview Questions & Answers — Hooks, Fiber, Memoization, RSC | DevForge",
+		Title:       "React JS Interview Questions & Answers — Hooks, Fiber, Memoization, RSC | Dnyansons",
 		Description: "Master React JS interviews with questions covering Hooks, reconciliation, closures, state batching, Concurrent rendering, and performance.",
 		Canonical:   "/interview/react-interview-questions",
 	},
 	"nodejs-interview-questions": {
-		Title:       "Node.js Interview Questions & Answers — Event Loop, Streams, Cluster, Security | DevForge",
+		Title:       "Node.js Interview Questions & Answers — Event Loop, Streams, Cluster, Security | Dnyansons",
 		Description: "Prepare for Node.js backend interviews covering libuv Event Loop phases, Streams & Backpressure, Worker Threads, memory leaks, and async patterns.",
 		Canonical:   "/interview/nodejs-interview-questions",
 	},
 	"coding-challenges": {
-		Title:       "Go, PHP & Node.js Coding Challenges with Live Test Execution | DevForge",
+		Title:       "Go, PHP & Node.js Coding Challenges with Live Test Execution | Dnyansons",
 		Description: "Solve interactive Go, PHP, and JavaScript/Node.js coding challenges with live execution and automated test verification.",
 		Canonical:   "/interview/coding-challenges",
 	},
 	"output-prediction-questions": {
-		Title:       "Go, PHP, SQL, React & Node.js Output Prediction Questions | DevForge",
+		Title:       "Go, PHP, SQL, React & Node.js Output Prediction Questions | Dnyansons",
 		Description: "Test your language mastery by predicting outputs for tricky Go, PHP, SQL, React, and Node.js snippets with step-by-step traces.",
 		Canonical:   "/interview/output-prediction-questions",
 	},
 	"practical-programming-exercises": {
-		Title:       "Practical Go, PHP, Node.js & Live MySQL Programming Exercises | DevForge",
+		Title:       "Practical Go, PHP, Node.js & Live MySQL Programming Exercises | Dnyansons",
 		Description: "Build real-world Go concurrency utilities, PHP security verifiers, Node.js async tools, and MySQL queries against a live sandbox.",
 		Canonical:   "/interview/practical-programming-exercises",
 	},
@@ -304,7 +304,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	clean := strings.Trim(reqPath, "/")
 	if clean == "" {
 		return metaInfo{
-			Title:       "DevForge — Free Developer Tools & Programming Interview Platform",
+			Title:       "Dnyansons — Free Developer Tools & Programming Interview Platform",
 			Description: "Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.",
 			Canonical:   "/",
 		}, true
@@ -324,21 +324,21 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	if parts[0] == "ai-tools" {
 		if len(parts) == 1 {
 			return metaInfo{
-				Title:       "AI Developer Tools — Code Explainer & SQL Generator | DevForge",
+				Title:       "AI Developer Tools — Code Explainer & SQL Generator | Dnyansons",
 				Description: "AI-assisted developer tools for instant code explanations and schema-aware SQL generation.",
 				Canonical:   "/ai-tools",
 			}, true
 		}
 		if len(parts) == 2 && parts[1] == "explain-code" {
 			return metaInfo{
-				Title:       "AI Code Explainer — Go AST, PHP, SQL & JS Walkthroughs | DevForge",
+				Title:       "AI Code Explainer — Go AST, PHP, SQL & JS Walkthroughs | Dnyansons",
 				Description: "Analyze and explain Go, PHP, SQL, and JavaScript code line-by-line with symbol extraction, complexity analysis, and pitfall detection.",
 				Canonical:   "/ai-tools/explain-code",
 			}, true
 		}
 		if len(parts) == 2 && parts[1] == "sql-generator" {
 			return metaInfo{
-				Title:       "AI SQL Generator — Natural Language to MySQL Query Builder | DevForge",
+				Title:       "AI SQL Generator — Natural Language to MySQL Query Builder | Dnyansons",
 				Description: "Convert plain-English analytics requests into formatted SQL queries from your DDL schema and test them against a live MySQL sandbox.",
 				Canonical:   "/ai-tools/sql-generator",
 			}, true
@@ -348,7 +348,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	if parts[0] == "comparisons" {
 		if len(parts) == 1 {
 			return metaInfo{
-				Title:       "Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | DevForge",
+				Title:       "Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | Dnyansons",
 				Description: "Side-by-side engineering comparisons across languages, databases, APIs, security, and concurrency patterns.",
 				Canonical:   "/comparisons",
 			}, true
@@ -361,7 +361,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 			).Scan(&title, &summary)
 			if err == nil {
 				return metaInfo{
-					Title:       title + " | DevForge",
+					Title:       title + " | Dnyansons",
 					Description: summary,
 					Canonical:   "/comparisons/" + parts[1],
 				}, true
@@ -398,7 +398,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				catSlug = cat
 			}
 			return metaInfo{
-				Title:       title + " | DevForge",
+				Title:       title + " | Dnyansons",
 				Description: summary,
 				Canonical:   fmt.Sprintf("/interview/%s/%s", catSlug, qSlug),
 			}, true
@@ -406,8 +406,8 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	}
 
 	return metaInfo{
-		Title:       "Page Not Found | DevForge",
-		Description: "The requested page could not be found on DevForge.",
+		Title:       "Page Not Found | Dnyansons",
+		Description: "The requested page could not be found on Dnyansons.",
 		Canonical:   "/",
 	}, false
 }

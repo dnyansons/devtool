@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"devforge/internal/models"
+	"Dnyansons/internal/models"
 )
 
 func ensureSeededComparisons(db *sql.DB) error {

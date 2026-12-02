@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"devforge/internal/models"
+	"Dnyansons/internal/models"
 )
 
 // AllQuestions returns the full curated interview bank across all 8 sections.
@@ -1103,7 +1103,7 @@ function verifyWebhookSignature(string $payload, string $headerSig, string $secr
     return false;
 }
 
-$secret = 'whsec_devforge_123';
+$secret = 'whsec_Dnyansons_123';
 $body = '{"event":"invoice.paid","amount":4200}';
 $validSig = 'sha256=' . hash_hmac('sha256', $body, $secret);
 
@@ -1119,7 +1119,7 @@ function verifyWebhookSignature(string $payload, string $headerSig, string $secr
     return hash_equals($expected, $headerSig);
 }
 
-$secret = 'whsec_devforge_123';
+$secret = 'whsec_Dnyansons_123';
 $body = '{"event":"invoice.paid","amount":4200}';
 $validSig = 'sha256=' . hash_hmac('sha256', $body, $secret);
 

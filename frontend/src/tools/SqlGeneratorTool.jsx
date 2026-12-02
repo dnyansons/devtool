@@ -218,7 +218,7 @@ export default function SqlGeneratorTool() {
 
             {!runRes ? (
               <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-dim)', fontSize: 13 }}>
-                Click <strong>Test in Live MySQL</strong> to execute this query against the seeded `devforge_sandbox` tables (`customers`, `orders`, `employees`, `departments`).
+                Click <strong>Test in Live MySQL</strong> to execute this query against the seeded `Dnyansons_sandbox` tables (`customers`, `orders`, `employees`, `departments`).
               </div>
             ) : runRes.error ? (
               <div className="alert alert-err">{runRes.error}</div>

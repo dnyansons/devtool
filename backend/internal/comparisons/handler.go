@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"devforge/internal/models"
+	"Dnyansons/internal/models"
 )
 
 // Handler serves developer technology comparisons stored in MySQL.

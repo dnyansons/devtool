@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"devforge/internal/config"
+	"Dnyansons/internal/config"
 )
 
 func setupTestDist(t *testing.T) string {
@@ -19,7 +19,7 @@ func setupTestDist(t *testing.T) string {
 	if err := os.MkdirAll(filepath.Join(dir, "assets"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	html := `<!DOCTYPE html><html><head><title>DevForge</title><meta name="description" content="desc" /><link rel="canonical" href="https://example.com/" /></head><body><div id="root"></div></body></html>`
+	html := `<!DOCTYPE html><html><head><title>Dnyansons</title><meta name="description" content="desc" /><link rel="canonical" href="https://example.com/" /></head><body><div id="root"></div></body></html>`
 	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(html), 0o644); err != nil {
 		t.Fatal(err)
 	}

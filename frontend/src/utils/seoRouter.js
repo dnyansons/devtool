@@ -1,6 +1,6 @@
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
-const DEFAULT_TITLE = 'DevForge — Free Developer Tools & Programming Interview Platform';
+const DEFAULT_TITLE = 'Dnyansons — Free Developer Tools & Programming Interview Platform';
 const DEFAULT_DESC =
   'Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.';
 
@@ -115,7 +115,7 @@ export function applyDocumentSEO(route, questions = [], comparisons = []) {
       description = tool.seoDescription;
     }
   } else if (route.page === 'ai-hub') {
-    title = 'AI Developer Tools — Code Explainer & SQL Generator | DevForge';
+    title = 'AI Developer Tools — Code Explainer & SQL Generator | Dnyansons';
     description = 'AI-assisted developer tools for instant code explanations and schema-aware SQL generation.';
   } else if (route.page === 'ai-tool') {
     const t = findAiToolByIdOrSlug(route.id);
@@ -124,12 +124,12 @@ export function applyDocumentSEO(route, questions = [], comparisons = []) {
       description = t.seoDescription;
     }
   } else if (route.page === 'comparisons') {
-    title = 'Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | DevForge';
+    title = 'Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | Dnyansons';
     description = 'Side-by-side engineering comparisons across languages, databases, APIs, security, and concurrency patterns.';
   } else if (route.page === 'comparison') {
     const cmp = comparisons.find((c) => c.slug === route.slug);
     if (cmp) {
-      title = `${cmp.title} | DevForge`;
+      title = `${cmp.title} | Dnyansons`;
       description = cmp.summary || DEFAULT_DESC;
     }
   } else if (route.page === 'interview') {
@@ -142,7 +142,7 @@ export function applyDocumentSEO(route, questions = [], comparisons = []) {
     const q = questions.find((item) => item.slug === route.slug);
     if (q) {
       const cat = findCategoryByIdOrSlug(q.category);
-      title = `${q.title} — ${cat ? cat.shortName : 'Interview'} | DevForge`;
+      title = `${q.title} — ${cat ? cat.shortName : 'Interview'} | Dnyansons`;
       description = q.summary || DEFAULT_DESC;
     }
   }

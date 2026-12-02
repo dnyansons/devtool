@@ -1,6 +1,6 @@
 package seed
 
-import "devforge/internal/models"
+import "Dnyansons/internal/models"
 
 func phpExtraQuestions() []models.InterviewQuestion {
 	return []models.InterviewQuestion{

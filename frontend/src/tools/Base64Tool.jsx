@@ -5,7 +5,7 @@ import SnippetBar from '../components/SnippetBar';
 
 export default function Base64Tool() {
   const [mode, setMode] = useState('encode');
-  const [input, setInput] = useState('DevForge: Go + MySQL + React Developer Workspace!');
+  const [input, setInput] = useState('Dnyansons: Go + MySQL + React Developer Workspace!');
   const [urlSafe, setUrlSafe] = useState(false);
   const [noPad, setNoPad] = useState(false);
   const [res, setRes] = useState({ output: '', hex: '', bytes: 0, error: '' });

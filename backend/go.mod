@@ -1,4 +1,4 @@
-module devforge
+module Dnyansons
 
 go 1.22
 

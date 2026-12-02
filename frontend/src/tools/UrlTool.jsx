@@ -3,7 +3,7 @@ import { Link2, Copy, Check, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
 
-const SAMPLE_URL = 'https://api.devforge.io/v2/search?q=go+mysql+react&category=interview&limit=25#results';
+const SAMPLE_URL = 'https://api.Dnyansons.io/v2/search?q=go+mysql+react&category=interview&limit=25#results';
 
 export default function UrlTool() {
   const [mode, setMode] = useState('encode');

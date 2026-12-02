@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"testing"
 
-	"devforge/internal/config"
-	"devforge/internal/models"
-	"devforge/internal/seed"
+	"Dnyansons/internal/config"
+	"Dnyansons/internal/models"
+	"Dnyansons/internal/seed"
 	_ "github.com/go-sql-driver/mysql"
 )
 

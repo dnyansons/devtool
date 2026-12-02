@@ -1,6 +1,6 @@
 package seed
 
-import "devforge/internal/models"
+import "Dnyansons/internal/models"
 
 func practicalExerciseExtraQuestions() []models.InterviewQuestion {
 	return []models.InterviewQuestion{
@@ -1127,7 +1127,7 @@ console.log(Object.keys(s.items).length, s2.items.book.qty, s2.total, s3.items.b
   return '';
 }
 
-console.log(canonicalQuery('https://devforge.io/search?z=1&a=hello%20world&m=go'));`,
+console.log(canonicalQuery('https://Dnyansons.io/search?z=1&a=hello%20world&m=go'));`,
 			SolutionCode: `function canonicalQuery(urlStr) {
   const u = new URL(urlStr);
   const entries = Array.from(u.searchParams.entries()).sort((a, b) =>
@@ -1136,7 +1136,7 @@ console.log(canonicalQuery('https://devforge.io/search?z=1&a=hello%20world&m=go'
   return new URLSearchParams(entries).toString();
 }
 
-console.log(canonicalQuery('https://devforge.io/search?z=1&a=hello%20world&m=go'));`,
+console.log(canonicalQuery('https://Dnyansons.io/search?z=1&a=hello%20world&m=go'));`,
 			ExpectedOutput: "a=hello+world&m=go&z=1",
 			Explanation:    "Sorting `searchParams` entries before serializing ensures `?z=1&a=2` and `?a=2&z=1` share a single CDN/Redis cache key.",
 			Hints:          []string{"Use the built-in `URL` and `URLSearchParams` classes."},

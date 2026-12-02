@@ -14,14 +14,14 @@ import (
 	"strings"
 	"time"
 
-	"devforge/internal/aitools"
-	"devforge/internal/comparisons"
-	"devforge/internal/config"
-	"devforge/internal/db"
-	"devforge/internal/interview"
-	"devforge/internal/seed"
-	"devforge/internal/seo"
-	"devforge/internal/tools"
+	"Dnyansons/internal/aitools"
+	"Dnyansons/internal/comparisons"
+	"Dnyansons/internal/config"
+	"Dnyansons/internal/db"
+	"Dnyansons/internal/interview"
+	"Dnyansons/internal/seed"
+	"Dnyansons/internal/seo"
+	"Dnyansons/internal/tools"
 )
 
 func main() {
@@ -47,7 +47,7 @@ func main() {
 		}
 		_ = os.Chmod(cfg.UnixSocket, 0o600)
 		defer os.Remove(cfg.UnixSocket)
-		log.Printf("DevForge Go API listening on unix://%s (MySQL: %s:%s/%s)", cfg.UnixSocket, cfg.DBHost, cfg.DBPort, cfg.DBName)
+		log.Printf("Dnyansons Go API listening on unix://%s (MySQL: %s:%s/%s)", cfg.UnixSocket, cfg.DBHost, cfg.DBPort, cfg.DBName)
 		if err := http.Serve(ln, handler); err != nil {
 			log.Fatalf("server error: %v", err)
 		}
@@ -55,7 +55,7 @@ func main() {
 	}
 
 	addr := ":" + cfg.Port
-	log.Printf("DevForge Go API listening on http://localhost%s (MySQL: %s:%s/%s)", addr, cfg.DBHost, cfg.DBPort, cfg.DBName)
+	log.Printf("Dnyansons Go API listening on http://localhost%s (MySQL: %s:%s/%s)", addr, cfg.DBHost, cfg.DBPort, cfg.DBName)
 	if err := http.ListenAndServe(addr, handler); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
@@ -70,7 +70,7 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"status":  "ok",
 			"mysql":   dbOK,
-			"service": "devforge-api",
+			"service": "Dnyansons-api",
 			"time":    time.Now().UTC().Format(time.RFC3339),
 		})
 	})

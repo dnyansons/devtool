@@ -1,4 +1,4 @@
-const SESSION_STORAGE_KEY = 'devforge_session_key';
+const SESSION_STORAGE_KEY = 'Dnyansons_session_key';
 
 export function getSessionKey() {
   let key = localStorage.getItem(SESSION_STORAGE_KEY);

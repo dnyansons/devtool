@@ -1,4 +1,4 @@
-# DevForge — Free Developer Tools & Programming Interview Platform
+# Dnyansons — Free Developer Tools & Programming Interview Platform
 
 Built with **Go**, **MySQL**, and **React JS**.
 
@@ -42,10 +42,10 @@ Environment variables (optional; defaults shown):
 - `DB_PORT=3306`
 - `DB_USER=root`
 - `DB_PASSWORD=`
-- `DB_NAME=devforge`
-- `SANDBOX_DB_NAME=devforge_sandbox`
+- `DB_NAME=Dnyansons`
+- `SANDBOX_DB_NAME=Dnyansons_sandbox`
 
-The backend auto-creates `devforge` and `devforge_sandbox` in MySQL, runs migrations, and seeds all 25 interview items on startup.
+The backend auto-creates `Dnyansons` and `Dnyansons_sandbox` in MySQL, runs migrations, and seeds all 25 interview items on startup.
 
 ### 2. Frontend (React + Vite)
 ```powershell

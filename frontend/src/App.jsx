@@ -35,7 +35,7 @@ const AI_TOOL_COMPONENTS = {
 
 export default function App() {
   const [route, setRoute] = useState(() => parsePathToRoute(window.location.pathname));
-  const [theme, setTheme] = useState(() => localStorage.getItem('devforge_theme') || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('Dnyansons_theme') || 'dark');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [health, setHealth] = useState(null);
   const [stats, setStats] = useState(null);
@@ -44,7 +44,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('devforge_theme', theme);
+    localStorage.setItem('Dnyansons_theme', theme);
   }, [theme]);
 
   const refreshStats = useCallback(() => {

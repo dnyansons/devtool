@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	"devforge/internal/config"
+	"Dnyansons/internal/config"
 	_ "github.com/go-sql-driver/mysql"
 )
 

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"devforge/internal/config"
-	"devforge/internal/models"
+	"Dnyansons/internal/config"
+	"Dnyansons/internal/models"
 )
 
 // Runner evaluates user submissions for Go, PHP, SQL, and Output Prediction questions.
@@ -103,7 +103,7 @@ func (r *Runner) runGo(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	tmpDir, err := os.MkdirTemp("", "devforge-go-*")
+	tmpDir, err := os.MkdirTemp("", "Dnyansons-go-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
 	}
@@ -140,7 +140,7 @@ func (r *Runner) runPHP(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	tmpDir, err := os.MkdirTemp("", "devforge-php-*")
+	tmpDir, err := os.MkdirTemp("", "Dnyansons-php-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
 	}
@@ -177,7 +177,7 @@ func (r *Runner) runNode(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	tmpDir, err := os.MkdirTemp("", "devforge-node-*")
+	tmpDir, err := os.MkdirTemp("", "Dnyansons-node-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
 	}
