@@ -39,14 +39,14 @@ type InterviewQuestion struct {
 	Language       string      `json:"language"`
 	Tags           []string    `json:"tags"`
 	Summary        string      `json:"summary"`
-	Prompt         string      `json:"prompt"`
+	Prompt         string      `json:"prompt,omitempty"`
 	CodeSnippet    string      `json:"code_snippet,omitempty"`
 	Options        []MCQOption `json:"options,omitempty"`
 	CorrectOption  string      `json:"correct_option,omitempty"`
 	StarterCode    string      `json:"starter_code,omitempty"`
 	SolutionCode   string      `json:"solution_code,omitempty"`
 	ExpectedOutput string      `json:"expected_output,omitempty"`
-	Explanation    string      `json:"explanation"`
+	Explanation    string      `json:"explanation,omitempty"`
 	Hints          []string    `json:"hints,omitempty"`
 	TestCases      []TestCase  `json:"test_cases,omitempty"`
 	CreatedAt      time.Time   `json:"created_at"`
@@ -58,8 +58,8 @@ type Progress struct {
 	QuestionID int64     `json:"question_id"`
 	Status     string    `json:"status"` // unsolved | attempted | solved
 	Bookmarked bool      `json:"bookmarked"`
-	UserCode   string    `json:"user_code"`
-	Notes      string    `json:"notes"`
+	UserCode   string    `json:"user_code,omitempty"`
+	Notes      string    `json:"notes,omitempty"`
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 

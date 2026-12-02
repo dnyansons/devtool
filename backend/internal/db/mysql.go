@@ -13,54 +13,84 @@ import (
 // Connect initializes MySQL connections for the primary app DB and SQL sandbox DB,
 // ensures schemas exist, and prepares sandbox sample tables.
 func Connect(cfg config.Config) (*sql.DB, *sql.DB, error) {
-	// Connect without DB selected first to create databases if needed.
+	appDB, appErr := openAndPing(cfg.DSN(cfg.DBName))
+	sandboxDB, sandboxErr := openAndPing(cfg.DSN(cfg.SandboxDB))
+
+	// Fall back to bootstrap creation for local environments where databases do not exist yet.
+	if appErr != nil || sandboxErr != nil {
+		if appDB != nil {
+			_ = appDB.Close()
+		}
+		if sandboxDB != nil {
+			_ = sandboxDB.Close()
+		}
+		if err := ensureDatabasesExist(cfg); err != nil {
+			return nil, nil, err
+		}
+		var err error
+		appDB, err = openAndPing(cfg.DSN(cfg.DBName))
+		if err != nil {
+			return nil, nil, fmt.Errorf("open app db: %w", err)
+		}
+		sandboxDB, err = openAndPing(cfg.DSN(cfg.SandboxDB))
+		if err != nil {
+			_ = appDB.Close()
+			return nil, nil, fmt.Errorf("open sandbox db: %w", err)
+		}
+	}
+
+	configurePool(appDB)
+	if err := migrateAppSchema(appDB); err != nil {
+		_ = appDB.Close()
+		_ = sandboxDB.Close()
+		return nil, nil, fmt.Errorf("migrate app schema: %w", err)
+	}
+
+	configurePool(sandboxDB)
+	if err := seedSandboxSchema(sandboxDB); err != nil {
+		log.Printf("warning: sandbox schema seed failed: %v", err)
+	}
+
+	return appDB, sandboxDB, nil
+}
+
+func openAndPing(dsn string) (*sql.DB, error) {
+	d, err := sql.Open("mysql", dsn)
+	if err != nil {
+		return nil, err
+	}
+	if err := d.Ping(); err != nil {
+		_ = d.Close()
+		return nil, err
+	}
+	return d, nil
+}
+
+func ensureDatabasesExist(cfg config.Config) error {
 	bootstrapDB, err := sql.Open("mysql", cfg.DSN(""))
 	if err != nil {
-		return nil, nil, fmt.Errorf("open bootstrap mysql: %w", err)
+		return fmt.Errorf("open bootstrap mysql: %w", err)
 	}
 	defer bootstrapDB.Close()
 
 	if err := bootstrapDB.Ping(); err != nil {
-		return nil, nil, fmt.Errorf("ping mysql: %w", err)
+		return fmt.Errorf("ping mysql: %w", err)
 	}
 
 	if _, err := bootstrapDB.Exec(fmt.Sprintf(
 		"CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
 		cfg.DBName,
 	)); err != nil {
-		return nil, nil, fmt.Errorf("create database %s: %w", cfg.DBName, err)
+		return fmt.Errorf("create database %s: %w", cfg.DBName, err)
 	}
 
 	if _, err := bootstrapDB.Exec(fmt.Sprintf(
 		"CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
 		cfg.SandboxDB,
 	)); err != nil {
-		return nil, nil, fmt.Errorf("create sandbox database %s: %w", cfg.SandboxDB, err)
+		return fmt.Errorf("create sandbox database %s: %w", cfg.SandboxDB, err)
 	}
-
-	appDB, err := sql.Open("mysql", cfg.DSN(cfg.DBName))
-	if err != nil {
-		return nil, nil, fmt.Errorf("open app db: %w", err)
-	}
-	configurePool(appDB)
-
-	if err := migrateAppSchema(appDB); err != nil {
-		appDB.Close()
-		return nil, nil, fmt.Errorf("migrate app schema: %w", err)
-	}
-
-	sandboxDB, err := sql.Open("mysql", cfg.DSN(cfg.SandboxDB))
-	if err != nil {
-		appDB.Close()
-		return nil, nil, fmt.Errorf("open sandbox db: %w", err)
-	}
-	configurePool(sandboxDB)
-
-	if err := seedSandboxSchema(sandboxDB); err != nil {
-		log.Printf("warning: sandbox schema seed failed: %v", err)
-	}
-
-	return appDB, sandboxDB, nil
+	return nil
 }
 
 func configurePool(d *sql.DB) {

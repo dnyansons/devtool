@@ -7,31 +7,37 @@ import (
 
 // Config holds server, database, and runtime tool paths.
 type Config struct {
-	Port       string
-	DBHost     string
-	DBPort     string
-	DBUser     string
-	DBPassword string
-	DBName     string
-	SandboxDB  string
-	PHPBin     string
-	GoBin      string
-	NodeBin    string
+	Port            string
+	UnixSocket      string
+	DistDir         string
+	CanonicalOrigin string
+	DBHost          string
+	DBPort          string
+	DBUser          string
+	DBPassword      string
+	DBName          string
+	SandboxDB       string
+	PHPBin          string
+	GoBin           string
+	NodeBin         string
 }
 
 // Load reads configuration from environment variables with sensible local defaults.
 func Load() Config {
 	return Config{
-		Port:       getEnv("PORT", "8080"),
-		DBHost:     getEnv("DB_HOST", "127.0.0.1"),
-		DBPort:     getEnv("DB_PORT", "3306"),
-		DBUser:     getEnv("DB_USER", "root"),
-		DBPassword: getEnv("DB_PASSWORD", ""),
-		DBName:     getEnv("DB_NAME", "devforge"),
-		SandboxDB:  getEnv("SANDBOX_DB_NAME", "devforge_sandbox"),
-		PHPBin:     getEnv("PHP_BIN", detectPHP()),
-		GoBin:      getEnv("GO_BIN", detectGo()),
-		NodeBin:    getEnv("NODE_BIN", detectNode()),
+		Port:            getEnv("PORT", "8080"),
+		UnixSocket:      getEnv("UNIX_SOCKET", ""),
+		DistDir:         getEnv("DIST_DIR", ""),
+		CanonicalOrigin: getEnv("CANONICAL_ORIGIN", ""),
+		DBHost:          getEnv("DB_HOST", "127.0.0.1"),
+		DBPort:          getEnv("DB_PORT", "3306"),
+		DBUser:          getEnv("DB_USER", "root"),
+		DBPassword:      getEnv("DB_PASSWORD", ""),
+		DBName:          getEnv("DB_NAME", "devforge"),
+		SandboxDB:       getEnv("SANDBOX_DB_NAME", "devforge_sandbox"),
+		PHPBin:          getEnv("PHP_BIN", detectPHP()),
+		GoBin:           getEnv("GO_BIN", detectGo()),
+		NodeBin:         getEnv("NODE_BIN", detectNode()),
 	}
 }
 

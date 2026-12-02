@@ -111,14 +111,28 @@ var categoryMeta = map[string]metaInfo{
 	},
 }
 
+var toolIDToSlug = map[string]string{
+	"json":   "json-formatter-validator",
+	"base64": "base64-encoder-decoder",
+	"jwt":    "jwt-decoder",
+	"sql":    "sql-formatter",
+	"url":    "url-encoder-decoder",
+	"cron":   "cron-expression-generator",
+	"regex":  "regex-tester",
+}
+
 // Handler serves robots.txt, dynamic MySQL-backed sitemap.xml, and SEO-enriched SPA HTML.
 type Handler struct {
-	db *sql.DB
+	db              *sql.DB
+	canonicalOrigin string
 }
 
 // NewHandler creates an SEO handler backed by MySQL.
-func NewHandler(db *sql.DB) *Handler {
-	return &Handler{db: db}
+func NewHandler(db *sql.DB, canonicalOrigin string) *Handler {
+	return &Handler{
+		db:              db,
+		canonicalOrigin: strings.TrimRight(strings.TrimSpace(canonicalOrigin), "/"),
+	}
 }
 
 // RegisterRoutes mounts /robots.txt and /sitemap.xml.
@@ -127,12 +141,18 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /sitemap.xml", h.handleSitemap)
 }
 
-func requestOrigin(r *http.Request) string {
+func (h *Handler) requestOrigin(r *http.Request) string {
+	if h.canonicalOrigin != "" {
+		return h.canonicalOrigin
+	}
 	scheme := "http"
 	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 		scheme = "https"
 	}
-	host := r.Host
+	host := strings.TrimSpace(strings.Split(r.Header.Get("X-Forwarded-Host"), ",")[0])
+	if host == "" {
+		host = r.Host
+	}
 	if host == "" {
 		host = "localhost:8080"
 	}
@@ -141,7 +161,8 @@ func requestOrigin(r *http.Request) string {
 
 func (h *Handler) handleRobots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", requestOrigin(r))
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", h.requestOrigin(r))
 }
 
 type xmlURLSet struct {
@@ -158,7 +179,7 @@ type xmlURL struct {
 }
 
 func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
-	origin := requestOrigin(r)
+	origin := h.requestOrigin(r)
 	today := time.Now().UTC().Format("2006-01-02")
 
 	urls := []xmlURL{
@@ -253,8 +274,8 @@ func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distD
 		return
 	}
 
-	meta := h.resolveMeta(r.URL.Path)
-	origin := requestOrigin(r)
+	meta, found := h.resolveMeta(r.URL.Path)
+	origin := h.requestOrigin(r)
 	canonicalFull := origin + meta.Canonical
 
 	pageHTML := string(rawHTML)
@@ -267,52 +288,72 @@ func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distD
 		pageHTML,
 		fmt.Sprintf(`<link rel="canonical" href="%s" />`, html.EscapeString(canonicalFull)),
 	)
+	if !found {
+		pageHTML = strings.Replace(pageHTML, "</head>", "    <meta name=\"robots\" content=\"noindex, nofollow\" />\n  </head>", 1)
+	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	if !found {
+		w.WriteHeader(http.StatusNotFound)
+	}
 	_, _ = w.Write([]byte(pageHTML))
 }
 
-func (h *Handler) resolveMeta(reqPath string) metaInfo {
+func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	clean := strings.Trim(reqPath, "/")
 	if clean == "" {
 		return metaInfo{
 			Title:       "DevForge — Free Developer Tools & Programming Interview Platform",
 			Description: "Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.",
 			Canonical:   "/",
-		}
+		}, true
 	}
 
 	parts := strings.Split(clean, "/")
-	if parts[0] == "tools" && len(parts) >= 2 {
-		if m, ok := toolMeta[parts[1]]; ok {
-			return m
+	if parts[0] == "tools" && len(parts) == 2 {
+		key := parts[1]
+		if slug, ok := toolIDToSlug[key]; ok {
+			key = slug
+		}
+		if m, ok := toolMeta[key]; ok {
+			return m, true
 		}
 	}
 
 	if parts[0] == "ai-tools" {
-		if len(parts) >= 2 && parts[1] == "explain-code" {
+		if len(parts) == 1 {
+			return metaInfo{
+				Title:       "AI Developer Tools — Code Explainer & SQL Generator | DevForge",
+				Description: "AI-assisted developer tools for instant code explanations and schema-aware SQL generation.",
+				Canonical:   "/ai-tools",
+			}, true
+		}
+		if len(parts) == 2 && parts[1] == "explain-code" {
 			return metaInfo{
 				Title:       "AI Code Explainer — Go AST, PHP, SQL & JS Walkthroughs | DevForge",
 				Description: "Analyze and explain Go, PHP, SQL, and JavaScript code line-by-line with symbol extraction, complexity analysis, and pitfall detection.",
 				Canonical:   "/ai-tools/explain-code",
-			}
+			}, true
 		}
-		if len(parts) >= 2 && parts[1] == "sql-generator" {
+		if len(parts) == 2 && parts[1] == "sql-generator" {
 			return metaInfo{
 				Title:       "AI SQL Generator — Natural Language to MySQL Query Builder | DevForge",
 				Description: "Convert plain-English analytics requests into formatted SQL queries from your DDL schema and test them against a live MySQL sandbox.",
 				Canonical:   "/ai-tools/sql-generator",
-			}
-		}
-		return metaInfo{
-			Title:       "AI Developer Tools — Code Explainer & SQL Generator | DevForge",
-			Description: "AI-assisted developer tools for instant code explanations and schema-aware SQL generation.",
-			Canonical:   "/ai-tools",
+			}, true
 		}
 	}
 
 	if parts[0] == "comparisons" {
-		if len(parts) >= 2 {
+		if len(parts) == 1 {
+			return metaInfo{
+				Title:       "Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | DevForge",
+				Description: "Side-by-side engineering comparisons across languages, databases, APIs, security, and concurrency patterns.",
+				Canonical:   "/comparisons",
+			}, true
+		}
+		if len(parts) == 2 {
 			var title, summary string
 			err := h.db.QueryRow(
 				`SELECT title, summary FROM tech_comparisons WHERE slug = ?`,
@@ -323,26 +364,25 @@ func (h *Handler) resolveMeta(reqPath string) metaInfo {
 					Title:       title + " | DevForge",
 					Description: summary,
 					Canonical:   "/comparisons/" + parts[1],
-				}
+				}, true
 			}
-		}
-		return metaInfo{
-			Title:       "Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | DevForge",
-			Description: "Side-by-side engineering comparisons across languages, databases, APIs, security, and concurrency patterns.",
-			Canonical:   "/comparisons",
 		}
 	}
 
 	if parts[0] == "interview" && len(parts) == 2 {
-		if m, ok := categoryMeta[parts[1]]; ok {
-			return m
+		key := parts[1]
+		if slug, ok := categorySlugMap[key]; ok {
+			key = slug
+		}
+		if m, ok := categoryMeta[key]; ok {
+			return m, true
 		}
 	}
 
 	var qSlug string
-	if parts[0] == "interview" && len(parts) >= 3 {
+	if parts[0] == "interview" && len(parts) == 3 {
 		qSlug = parts[2]
-	} else if parts[0] == "questions" && len(parts) >= 2 {
+	} else if parts[0] == "questions" && len(parts) == 2 {
 		qSlug = parts[1]
 	}
 
@@ -361,13 +401,13 @@ func (h *Handler) resolveMeta(reqPath string) metaInfo {
 				Title:       title + " | DevForge",
 				Description: summary,
 				Canonical:   fmt.Sprintf("/interview/%s/%s", catSlug, qSlug),
-			}
+			}, true
 		}
 	}
 
 	return metaInfo{
-		Title:       "DevForge — Free Developer Tools & Programming Interview Platform",
-		Description: "Free online developer tools and Go, PHP, and SQL programming interview platform.",
-		Canonical:   "/" + clean,
-	}
+		Title:       "Page Not Found | DevForge",
+		Description: "The requested page could not be found on DevForge.",
+		Canonical:   "/",
+	}, false
 }

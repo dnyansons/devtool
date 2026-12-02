@@ -45,6 +45,9 @@ export const api = {
   stats: () => request('/api/stats'),
   listQuestions: (params = {}) => {
     const sp = new URLSearchParams();
+    if (!params.fields) {
+      sp.set('fields', 'summary');
+    }
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '' && v !== 'all') {
         sp.set(k, String(v));

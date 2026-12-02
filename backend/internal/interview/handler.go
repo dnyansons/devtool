@@ -49,57 +49,28 @@ func sessionKeyFromRequest(r *http.Request) string {
 
 func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 	sessionKey := sessionKeyFromRequest(r)
-	category := strings.TrimSpace(r.URL.Query().Get("category"))
-	difficulty := strings.TrimSpace(r.URL.Query().Get("difficulty"))
-	language := strings.TrimSpace(r.URL.Query().Get("language"))
-	search := strings.TrimSpace(r.URL.Query().Get("search"))
-	bookmarked := r.URL.Query().Get("bookmarked") == "true"
-	statusFilter := strings.TrimSpace(r.URL.Query().Get("status"))
+	summaryOnly := strings.EqualFold(strings.TrimSpace(r.URL.Query().Get("fields")), "summary")
 
-	query := `
+	cols := `
 		SELECT q.id, q.slug, q.category, q.title, q.difficulty, q.language,
 			q.tags_json, q.summary, q.prompt, q.code_snippet, q.options_json,
 			q.correct_option, q.starter_code, q.solution_code, q.expected_output,
 			q.explanation, q.hints_json, q.test_cases_json, q.created_at,
 			COALESCE(p.status, 'unsolved'), COALESCE(p.bookmarked, 0),
-			COALESCE(p.user_code, ''), COALESCE(p.notes, ''), p.updated_at
+			COALESCE(p.user_code, ''), COALESCE(p.notes, ''), p.updated_at`
+	if summaryOnly {
+		cols = `
+		SELECT q.id, q.slug, q.category, q.title, q.difficulty, q.language,
+			q.tags_json, q.summary, q.created_at,
+			COALESCE(p.status, 'unsolved'), COALESCE(p.bookmarked, 0), p.updated_at`
+	}
+
+	whereClause, args := buildQuestionFilters(sessionKey, r)
+	query := cols + `
 		FROM interview_questions q
 		LEFT JOIN user_progress p
 			ON p.question_id = q.id AND p.session_key = ?
-		WHERE 1=1
-	`
-	args := []any{sessionKey}
-
-	if category != "" && category != "all" {
-		query += ` AND q.category = ?`
-		args = append(args, category)
-	}
-	if difficulty != "" && difficulty != "all" {
-		query += ` AND q.difficulty = ?`
-		args = append(args, difficulty)
-	}
-	if language != "" && language != "all" {
-		query += ` AND q.language = ?`
-		args = append(args, language)
-	}
-	if search != "" {
-		like := "%" + search + "%"
-		query += ` AND (q.title LIKE ? OR q.summary LIKE ? OR q.tags_json LIKE ?)`
-		args = append(args, like, like, like)
-	}
-	if bookmarked {
-		query += ` AND p.bookmarked = 1`
-	}
-	if statusFilter != "" && statusFilter != "all" {
-		if statusFilter == "unsolved" {
-			query += ` AND (p.status IS NULL OR p.status = 'unsolved')`
-		} else {
-			query += ` AND p.status = ?`
-			args = append(args, statusFilter)
-		}
-	}
-
-	query += ` ORDER BY q.id ASC`
+		WHERE 1=1` + whereClause + ` ORDER BY q.id ASC`
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
@@ -110,7 +81,12 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 
 	questions := make([]models.InterviewQuestion, 0)
 	for rows.Next() {
-		q, err := scanQuestionRow(rows)
+		var q models.InterviewQuestion
+		if summaryOnly {
+			q, err = scanQuestionSummaryRow(rows)
+		} else {
+			q, err = scanQuestionRow(rows)
+		}
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 			return
@@ -118,6 +94,48 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 		questions = append(questions, q)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"questions": questions})
+}
+
+func buildQuestionFilters(sessionKey string, r *http.Request) (string, []any) {
+	category := strings.TrimSpace(r.URL.Query().Get("category"))
+	difficulty := strings.TrimSpace(r.URL.Query().Get("difficulty"))
+	language := strings.TrimSpace(r.URL.Query().Get("language"))
+	search := strings.TrimSpace(r.URL.Query().Get("search"))
+	bookmarked := r.URL.Query().Get("bookmarked") == "true"
+	statusFilter := strings.TrimSpace(r.URL.Query().Get("status"))
+
+	var b strings.Builder
+	args := []any{sessionKey}
+
+	if category != "" && category != "all" {
+		b.WriteString(` AND q.category = ?`)
+		args = append(args, category)
+	}
+	if difficulty != "" && difficulty != "all" {
+		b.WriteString(` AND q.difficulty = ?`)
+		args = append(args, difficulty)
+	}
+	if language != "" && language != "all" {
+		b.WriteString(` AND q.language = ?`)
+		args = append(args, language)
+	}
+	if search != "" {
+		like := "%" + search + "%"
+		b.WriteString(` AND (q.title LIKE ? OR q.summary LIKE ? OR q.tags_json LIKE ?)`)
+		args = append(args, like, like, like)
+	}
+	if bookmarked {
+		b.WriteString(` AND p.bookmarked = 1`)
+	}
+	if statusFilter != "" && statusFilter != "all" {
+		if statusFilter == "unsolved" {
+			b.WriteString(` AND (p.status IS NULL OR p.status = 'unsolved')`)
+		} else {
+			b.WriteString(` AND p.status = ?`)
+			args = append(args, statusFilter)
+		}
+	}
+	return b.String(), args
 }
 
 func (h *Handler) getQuestion(w http.ResponseWriter, r *http.Request) {
@@ -339,6 +357,33 @@ func scanQuestionRow(s scanner) (models.InterviewQuestion, error) {
 		Bookmarked: bookmarked == 1,
 		UserCode:   userCode,
 		Notes:      notes,
+	}
+	if updatedAt.Valid {
+		q.Progress.UpdatedAt = updatedAt.Time
+	}
+	return q, nil
+}
+
+func scanQuestionSummaryRow(s scanner) (models.InterviewQuestion, error) {
+	var q models.InterviewQuestion
+	var tagsRaw, status string
+	var bookmarked int
+	var updatedAt sql.NullTime
+
+	err := s.Scan(
+		&q.ID, &q.Slug, &q.Category, &q.Title, &q.Difficulty, &q.Language,
+		&tagsRaw, &q.Summary, &q.CreatedAt,
+		&status, &bookmarked, &updatedAt,
+	)
+	if err != nil {
+		return q, err
+	}
+
+	_ = json.Unmarshal([]byte(tagsRaw), &q.Tags)
+	q.Progress = &models.Progress{
+		QuestionID: q.ID,
+		Status:     status,
+		Bookmarked: bookmarked == 1,
 	}
 	if updatedAt.Valid {
 		q.Progress.UpdatedAt = updatedAt.Time
