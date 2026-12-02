@@ -8,10 +8,15 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState('all');
+  const [language, setLanguage] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
 
   const meta = INTERVIEW_CATEGORIES.find((c) => c.id === category) || INTERVIEW_CATEGORIES[0];
+
+  useEffect(() => {
+    setLanguage('all');
+  }, [category]);
 
   const load = async () => {
     setLoading(true);
@@ -19,6 +24,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
       const res = await api.listQuestions({
         category,
         difficulty,
+        language,
         search,
         status: statusFilter,
         bookmarked: onlyBookmarked ? 'true' : '',
@@ -32,7 +38,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
   useEffect(() => {
     const t = setTimeout(load, 120);
     return () => clearTimeout(t);
-  }, [category, difficulty, search, statusFilter, onlyBookmarked]);
+  }, [category, difficulty, language, search, statusFilter, onlyBookmarked]);
 
   const toggleBookmark = async (e, q) => {
     e.stopPropagation();
@@ -94,6 +100,17 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
+
+          {(category === 'coding_challenge' || category === 'output_prediction' || category === 'practical_exercise') && (
+            <select className="select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="all">All Languages</option>
+              <option value="go">Go</option>
+              <option value="php">PHP</option>
+              <option value="sql">SQL</option>
+              <option value="nodejs">Node.js / JS</option>
+              <option value="react">React JS</option>
+            </select>
+          )}
 
           <select className="select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>

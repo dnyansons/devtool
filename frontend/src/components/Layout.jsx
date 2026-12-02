@@ -22,6 +22,8 @@ import {
   FileCode2,
   Wand2,
   Scale,
+  Atom,
+  Server,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
@@ -44,6 +46,8 @@ const CAT_ICONS = {
   go: Cpu,
   php: Code2,
   sql: Database,
+  react: Atom,
+  nodejs: Server,
   coding_challenge: Terminal,
   output_prediction: HelpCircle,
   practical_exercise: Layers,

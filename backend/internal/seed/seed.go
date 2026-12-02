@@ -8,9 +8,24 @@ import (
 	"devforge/internal/models"
 )
 
+// AllQuestions returns the full curated interview bank across all 8 sections.
+func AllQuestions() []models.InterviewQuestion {
+	var all []models.InterviewQuestion
+	all = append(all, defaultQuestions()...)
+	all = append(all, goExtraQuestions()...)
+	all = append(all, phpExtraQuestions()...)
+	all = append(all, sqlExtraQuestions()...)
+	all = append(all, reactQuestions()...)
+	all = append(all, nodejsQuestions()...)
+	all = append(all, codingChallengeExtraQuestions()...)
+	all = append(all, outputPredictionExtraQuestions()...)
+	all = append(all, practicalExerciseExtraQuestions()...)
+	return all
+}
+
 // EnsureSeeded inserts or updates the curated interview question bank idempotently.
 func EnsureSeeded(db *sql.DB) error {
-	questions := defaultQuestions()
+	questions := AllQuestions()
 	stmt, err := db.Prepare(`
 		INSERT INTO interview_questions (
 			slug, category, title, difficulty, language, tags_json, summary, prompt,

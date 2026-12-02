@@ -7,6 +7,8 @@ const (
 	CategoryGo                = "go"
 	CategoryPHP               = "php"
 	CategorySQL               = "sql"
+	CategoryReact             = "react"
+	CategoryNodeJS            = "nodejs"
 	CategoryCodingChallenge   = "coding_challenge"
 	CategoryOutputPrediction  = "output_prediction"
 	CategoryPracticalExercise = "practical_exercise"

@@ -48,6 +48,8 @@ func (r *Runner) Evaluate(ctx context.Context, q models.InterviewQuestion, code,
 		out, runErr = r.runGo(ctx, code)
 	case "php":
 		out, runErr = r.runPHP(ctx, code)
+	case "js", "javascript", "nodejs", "node":
+		out, runErr = r.runNode(ctx, code)
 	case "sql":
 		out, runErr = r.runSQL(ctx, code)
 	default:
@@ -171,6 +173,43 @@ func (r *Runner) runPHP(ctx context.Context, code string) (string, string) {
 	return stdout.String(), ""
 }
 
+func (r *Runner) runNode(ctx context.Context, code string) (string, string) {
+	if strings.TrimSpace(code) == "" {
+		return "", "Code cannot be empty"
+	}
+	tmpDir, err := os.MkdirTemp("", "devforge-node-*")
+	if err != nil {
+		return "", fmt.Sprintf("create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tmpDir)
+
+	mainFile := filepath.Join(tmpDir, "main.js")
+	if err := os.WriteFile(mainFile, []byte(code), 0o600); err != nil {
+		return "", fmt.Sprintf("write main.js: %v", err)
+	}
+
+	runCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(runCtx, r.cfg.NodeBin, mainFile)
+	cmd.Dir = tmpDir
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	if err := cmd.Run(); err != nil {
+		if runCtx.Err() == context.DeadlineExceeded {
+			return stdout.String(), "Execution timed out (8s limit)"
+		}
+		errMsg := strings.TrimSpace(stderr.String())
+		if errMsg == "" {
+			errMsg = stdout.String() + "\n" + err.Error()
+		}
+		return stdout.String(), strings.TrimSpace(errMsg)
+	}
+	return stdout.String(), ""
+}
+
 func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 	if r.sandboxDB == nil {
 		return "", "SQL sandbox database is unavailable"
@@ -197,6 +236,7 @@ func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 	if err != nil {
 		return "", err.Error()
 	}
+	colTypes, _ := rows.ColumnTypes()
 
 	var lines []string
 	rawVals := make([][]byte, len(cols))
@@ -217,9 +257,15 @@ func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 		for i, b := range rawVals {
 			if b == nil {
 				cells[i] = "NULL"
-			} else {
-				cells[i] = string(b)
+				continue
 			}
+			val := string(b)
+			if i < len(colTypes) && strings.EqualFold(colTypes[i].DatabaseTypeName(), "DATE") {
+				if parsed, err := time.Parse(time.RFC3339, val); err == nil {
+					val = parsed.Format("2006-01-02")
+				}
+			}
+			cells[i] = val
 		}
 		lines = append(lines, strings.Join(cells, " | "))
 		rowCount++

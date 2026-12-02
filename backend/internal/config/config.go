@@ -16,6 +16,7 @@ type Config struct {
 	SandboxDB  string
 	PHPBin     string
 	GoBin      string
+	NodeBin    string
 }
 
 // Load reads configuration from environment variables with sensible local defaults.
@@ -30,6 +31,7 @@ func Load() Config {
 		SandboxDB:  getEnv("SANDBOX_DB_NAME", "devforge_sandbox"),
 		PHPBin:     getEnv("PHP_BIN", detectPHP()),
 		GoBin:      getEnv("GO_BIN", detectGo()),
+		NodeBin:    getEnv("NODE_BIN", detectNode()),
 	}
 }
 
@@ -84,4 +86,20 @@ func detectGo() string {
 		}
 	}
 	return "go"
+}
+
+func detectNode() string {
+	candidates := []string{
+		`C:\Program Files\nodejs\node.exe`,
+		"node",
+	}
+	for _, path := range candidates {
+		if path == "node" {
+			return path
+		}
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return "node"
 }

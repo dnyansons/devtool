@@ -51,6 +51,7 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 	sessionKey := sessionKeyFromRequest(r)
 	category := strings.TrimSpace(r.URL.Query().Get("category"))
 	difficulty := strings.TrimSpace(r.URL.Query().Get("difficulty"))
+	language := strings.TrimSpace(r.URL.Query().Get("language"))
 	search := strings.TrimSpace(r.URL.Query().Get("search"))
 	bookmarked := r.URL.Query().Get("bookmarked") == "true"
 	statusFilter := strings.TrimSpace(r.URL.Query().Get("status"))
@@ -76,6 +77,10 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 	if difficulty != "" && difficulty != "all" {
 		query += ` AND q.difficulty = ?`
 		args = append(args, difficulty)
+	}
+	if language != "" && language != "all" {
+		query += ` AND q.language = ?`
+		args = append(args, language)
 	}
 	if search != "" {
 		like := "%" + search + "%"
