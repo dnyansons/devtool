@@ -1,0 +1,361 @@
+package seo
+
+import (
+	"database/sql"
+	"encoding/xml"
+	"fmt"
+	"html"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+)
+
+type metaInfo struct {
+	Title       string
+	Description string
+	Canonical   string
+}
+
+var toolMeta = map[string]metaInfo{
+	"json-formatter-validator": {
+		Title:       "Free JSON Formatter & Validator Online — Beautify, Minify & Tree View | DevForge",
+		Description: "Format, validate, minify, sort keys, and inspect JSON trees online with exact line and column syntax error diagnostics.",
+		Canonical:   "/tools/json-formatter-validator",
+	},
+	"base64-encoder-decoder": {
+		Title:       "Free Base64 Encoder & Decoder Online (UTF-8 & URL-Safe) | DevForge",
+		Description: "Encode and decode Base64 strings, URL-safe Base64 tokens, and files with instant hexadecimal byte inspection.",
+		Canonical:   "/tools/base64-encoder-decoder",
+	},
+	"jwt-decoder": {
+		Title:       "Free JWT Decoder & Signature Verifier Online (HS256/HS384/HS512) | DevForge",
+		Description: "Decode JSON Web Tokens (JWT), inspect header and payload claims, check expiration timestamps, and verify HMAC signatures.",
+		Canonical:   "/tools/jwt-decoder",
+	},
+	"sql-formatter": {
+		Title:       "Free SQL Formatter & Beautifier Online (MySQL & Standard SQL) | DevForge",
+		Description: "Format and beautify SQL queries, CTEs, JOINs, and window functions with customizable indentation and keyword casing.",
+		Canonical:   "/tools/sql-formatter",
+	},
+	"url-encoder-decoder": {
+		Title:       "Free URL Encoder / Decoder & Query Parameter Builder Online | DevForge",
+		Description: "Encode or decode URLs and URI components, parse query parameters, and rebuild URLs interactively.",
+		Canonical:   "/tools/url-encoder-decoder",
+	},
+	"cron-expression-generator": {
+		Title:       "Free Cron Expression Generator & Next Run Schedule Tester | DevForge",
+		Description: "Build 5-field cron schedules visually, translate cron expressions to plain English, and preview the next 10 execution times.",
+		Canonical:   "/tools/cron-expression-generator",
+	},
+	"regex-tester": {
+		Title:       "Free Regex Tester & Capture Group Debugger Online | DevForge",
+		Description: "Test regular expressions with live match highlighting, capture group inspection, flags, and find-and-replace previews.",
+		Canonical:   "/tools/regex-tester",
+	},
+}
+
+var categorySlugMap = map[string]string{
+	"go":                 "go-interview-questions",
+	"php":                "php-interview-questions",
+	"sql":                "sql-interview-questions",
+	"coding_challenge":   "coding-challenges",
+	"output_prediction":  "output-prediction-questions",
+	"practical_exercise": "practical-programming-exercises",
+}
+
+var categoryMeta = map[string]metaInfo{
+	"go-interview-questions": {
+		Title:       "Go (Golang) Interview Questions & Answers — Concurrency, Maps, Interfaces | DevForge",
+		Description: "Master Go interview questions covering goroutines, channels, typed-nil interfaces, context cancellation, and map internals.",
+		Canonical:   "/interview/go-interview-questions",
+	},
+	"php-interview-questions": {
+		Title:       "PHP 8 Interview Questions & Answers — LSB, PDO Security, Fibers & Enums | DevForge",
+		Description: "Prepare for PHP backend interviews with in-depth questions on Late Static Binding, PDO prepared statements, closures, and PHP 8 features.",
+		Canonical:   "/interview/php-interview-questions",
+	},
+	"sql-interview-questions": {
+		Title:       "SQL & MySQL Interview Questions — Window Functions, Indexes, ACID | DevForge",
+		Description: "Practice SQL and MySQL interview questions on window functions, B-Tree composite indexes, three-valued NULL logic, and isolation levels.",
+		Canonical:   "/interview/sql-interview-questions",
+	},
+	"coding-challenges": {
+		Title:       "Go & PHP Coding Challenges with Live Test Execution | DevForge",
+		Description: "Solve interactive Go and PHP coding challenges with live execution and automated test verification.",
+		Canonical:   "/interview/coding-challenges",
+	},
+	"output-prediction-questions": {
+		Title:       "Go, PHP & SQL Output Prediction Questions with Execution Traces | DevForge",
+		Description: "Test your language mastery by predicting outputs for tricky Go, PHP, and SQL code snippets with step-by-step traces.",
+		Canonical:   "/interview/output-prediction-questions",
+	},
+	"practical-programming-exercises": {
+		Title:       "Practical Go, PHP & Live MySQL Programming Exercises | DevForge",
+		Description: "Build real-world Go concurrency utilities, PHP security verifiers, and MySQL queries against a live database sandbox.",
+		Canonical:   "/interview/practical-programming-exercises",
+	},
+}
+
+// Handler serves robots.txt, dynamic MySQL-backed sitemap.xml, and SEO-enriched SPA HTML.
+type Handler struct {
+	db *sql.DB
+}
+
+// NewHandler creates an SEO handler backed by MySQL.
+func NewHandler(db *sql.DB) *Handler {
+	return &Handler{db: db}
+}
+
+// RegisterRoutes mounts /robots.txt and /sitemap.xml.
+func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /robots.txt", h.handleRobots)
+	mux.HandleFunc("GET /sitemap.xml", h.handleSitemap)
+}
+
+func requestOrigin(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		scheme = "https"
+	}
+	host := r.Host
+	if host == "" {
+		host = "localhost:8080"
+	}
+	return scheme + "://" + host
+}
+
+func (h *Handler) handleRobots(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	_, _ = fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", requestOrigin(r))
+}
+
+type xmlURLSet struct {
+	XMLName xml.Name `xml:"urlset"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	URLs    []xmlURL `xml:"url"`
+}
+
+type xmlURL struct {
+	Loc        string `xml:"loc"`
+	LastMod    string `xml:"lastmod,omitempty"`
+	ChangeFreq string `xml:"changefreq,omitempty"`
+	Priority   string `xml:"priority,omitempty"`
+}
+
+func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
+	origin := requestOrigin(r)
+	today := time.Now().UTC().Format("2006-01-02")
+
+	urls := []xmlURL{
+		{Loc: origin + "/", LastMod: today, ChangeFreq: "weekly", Priority: "1.0"},
+		{Loc: origin + "/ai-tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/ai-tools/explain-code", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
+		{Loc: origin + "/ai-tools/sql-generator", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
+		{Loc: origin + "/comparisons", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+	}
+
+	for slug := range toolMeta {
+		urls = append(urls, xmlURL{
+			Loc:        origin + "/tools/" + slug,
+			LastMod:    today,
+			ChangeFreq: "monthly",
+			Priority:   "0.9",
+		})
+	}
+
+	for slug := range categoryMeta {
+		urls = append(urls, xmlURL{
+			Loc:        origin + "/interview/" + slug,
+			LastMod:    today,
+			ChangeFreq: "weekly",
+			Priority:   "0.8",
+		})
+	}
+
+	rows, err := h.db.Query(`SELECT slug, category, created_at FROM interview_questions ORDER BY id ASC`)
+	if err == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var qSlug, cat string
+			var created time.Time
+			if err := rows.Scan(&qSlug, &cat, &created); err == nil {
+				catSlug := categorySlugMap[cat]
+				if catSlug == "" {
+					catSlug = cat
+				}
+				urls = append(urls, xmlURL{
+					Loc:        fmt.Sprintf("%s/interview/%s/%s", origin, catSlug, qSlug),
+					LastMod:    created.UTC().Format("2006-01-02"),
+					ChangeFreq: "monthly",
+					Priority:   "0.7",
+				})
+			}
+		}
+	}
+
+	cmpRows, err := h.db.Query(`SELECT slug, created_at FROM tech_comparisons ORDER BY id ASC`)
+	if err == nil {
+		defer cmpRows.Close()
+		for cmpRows.Next() {
+			var cSlug string
+			var created time.Time
+			if err := cmpRows.Scan(&cSlug, &created); err == nil {
+				urls = append(urls, xmlURL{
+					Loc:        fmt.Sprintf("%s/comparisons/%s", origin, cSlug),
+					LastMod:    created.UTC().Format("2006-01-02"),
+					ChangeFreq: "monthly",
+					Priority:   "0.8",
+				})
+			}
+		}
+	}
+
+	out, err := xml.MarshalIndent(xmlURLSet{
+		Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9",
+		URLs:  urls,
+	}, "", "  ")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	_, _ = w.Write([]byte(xml.Header))
+	_, _ = w.Write(out)
+}
+
+var (
+	reTitle     = regexp.MustCompile(`(?is)<title>.*?</title>`)
+	reDesc      = regexp.MustCompile(`(?is)<meta\s+name="description"[^>]*>`)
+	reCanonical = regexp.MustCompile(`(?is)<link\s+rel="canonical"[^>]*>`)
+)
+
+// ServeSPAWithMeta serves dist/index.html with route-specific SEO title, description, and canonical tags.
+func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distDir string) {
+	rawHTML, err := os.ReadFile(filepath.Join(distDir, "index.html"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	meta := h.resolveMeta(r.URL.Path)
+	origin := requestOrigin(r)
+	canonicalFull := origin + meta.Canonical
+
+	pageHTML := string(rawHTML)
+	pageHTML = reTitle.ReplaceAllString(pageHTML, "<title>"+html.EscapeString(meta.Title)+"</title>")
+	pageHTML = reDesc.ReplaceAllString(
+		pageHTML,
+		fmt.Sprintf(`<meta name="description" content="%s" />`, html.EscapeString(meta.Description)),
+	)
+	pageHTML = reCanonical.ReplaceAllString(
+		pageHTML,
+		fmt.Sprintf(`<link rel="canonical" href="%s" />`, html.EscapeString(canonicalFull)),
+	)
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write([]byte(pageHTML))
+}
+
+func (h *Handler) resolveMeta(reqPath string) metaInfo {
+	clean := strings.Trim(reqPath, "/")
+	if clean == "" {
+		return metaInfo{
+			Title:       "DevForge — Free Developer Tools & Programming Interview Platform",
+			Description: "Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.",
+			Canonical:   "/",
+		}
+	}
+
+	parts := strings.Split(clean, "/")
+	if parts[0] == "tools" && len(parts) >= 2 {
+		if m, ok := toolMeta[parts[1]]; ok {
+			return m
+		}
+	}
+
+	if parts[0] == "ai-tools" {
+		if len(parts) >= 2 && parts[1] == "explain-code" {
+			return metaInfo{
+				Title:       "AI Code Explainer — Go AST, PHP, SQL & JS Walkthroughs | DevForge",
+				Description: "Analyze and explain Go, PHP, SQL, and JavaScript code line-by-line with symbol extraction, complexity analysis, and pitfall detection.",
+				Canonical:   "/ai-tools/explain-code",
+			}
+		}
+		if len(parts) >= 2 && parts[1] == "sql-generator" {
+			return metaInfo{
+				Title:       "AI SQL Generator — Natural Language to MySQL Query Builder | DevForge",
+				Description: "Convert plain-English analytics requests into formatted SQL queries from your DDL schema and test them against a live MySQL sandbox.",
+				Canonical:   "/ai-tools/sql-generator",
+			}
+		}
+		return metaInfo{
+			Title:       "AI Developer Tools — Code Explainer & SQL Generator | DevForge",
+			Description: "AI-assisted developer tools for instant code explanations and schema-aware SQL generation.",
+			Canonical:   "/ai-tools",
+		}
+	}
+
+	if parts[0] == "comparisons" {
+		if len(parts) >= 2 {
+			var title, summary string
+			err := h.db.QueryRow(
+				`SELECT title, summary FROM tech_comparisons WHERE slug = ?`,
+				parts[1],
+			).Scan(&title, &summary)
+			if err == nil {
+				return metaInfo{
+					Title:       title + " | DevForge",
+					Description: summary,
+					Canonical:   "/comparisons/" + parts[1],
+				}
+			}
+		}
+		return metaInfo{
+			Title:       "Developer Tech Comparisons — Go vs PHP, MySQL vs Postgres, REST vs GraphQL | DevForge",
+			Description: "Side-by-side engineering comparisons across languages, databases, APIs, security, and concurrency patterns.",
+			Canonical:   "/comparisons",
+		}
+	}
+
+	if parts[0] == "interview" && len(parts) == 2 {
+		if m, ok := categoryMeta[parts[1]]; ok {
+			return m
+		}
+	}
+
+	var qSlug string
+	if parts[0] == "interview" && len(parts) >= 3 {
+		qSlug = parts[2]
+	} else if parts[0] == "questions" && len(parts) >= 2 {
+		qSlug = parts[1]
+	}
+
+	if qSlug != "" {
+		var title, summary, cat string
+		err := h.db.QueryRow(
+			`SELECT title, summary, category FROM interview_questions WHERE slug = ?`,
+			qSlug,
+		).Scan(&title, &summary, &cat)
+		if err == nil {
+			catSlug := categorySlugMap[cat]
+			if catSlug == "" {
+				catSlug = cat
+			}
+			return metaInfo{
+				Title:       title + " | DevForge",
+				Description: summary,
+				Canonical:   fmt.Sprintf("/interview/%s/%s", catSlug, qSlug),
+			}
+		}
+	}
+
+	return metaInfo{
+		Title:       "DevForge — Free Developer Tools & Programming Interview Platform",
+		Description: "Free online developer tools and Go, PHP, and SQL programming interview platform.",
+		Canonical:   "/" + clean,
+	}
+}

@@ -1,0 +1,79 @@
+const SESSION_STORAGE_KEY = 'devforge_session_key';
+
+export function getSessionKey() {
+  let key = localStorage.getItem(SESSION_STORAGE_KEY);
+  if (!key) {
+    key = 'ws-' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(SESSION_STORAGE_KEY, key);
+  }
+  return key;
+}
+
+async function request(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Session-Key': getSessionKey(),
+    ...(options.headers || {}),
+  };
+  const res = await fetch(path, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export const api = {
+  health: () => request('/api/health'),
+
+  // Developer Tools
+  jsonTool: (payload) => request('/api/tools/json', { method: 'POST', body: JSON.stringify(payload) }),
+  base64Tool: (payload) => request('/api/tools/base64', { method: 'POST', body: JSON.stringify(payload) }),
+  jwtTool: (payload) => request('/api/tools/jwt', { method: 'POST', body: JSON.stringify(payload) }),
+  sqlTool: (payload) => request('/api/tools/sql', { method: 'POST', body: JSON.stringify(payload) }),
+  urlTool: (payload) => request('/api/tools/url', { method: 'POST', body: JSON.stringify(payload) }),
+  cronTool: (payload) => request('/api/tools/cron', { method: 'POST', body: JSON.stringify(payload) }),
+  regexTool: (payload) => request('/api/tools/regex', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Saved Tool Snippets (MySQL)
+  listSnippets: (toolSlug) =>
+    request(`/api/snippets${toolSlug ? `?tool_slug=${encodeURIComponent(toolSlug)}` : ''}`),
+  createSnippet: (payload) => request('/api/snippets', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteSnippet: (id) => request(`/api/snippets/${id}`, { method: 'DELETE' }),
+
+  // Interview Platform
+  stats: () => request('/api/stats'),
+  listQuestions: (params = {}) => {
+    const sp = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'all') {
+        sp.set(k, String(v));
+      }
+    });
+    const qs = sp.toString();
+    return request(`/api/questions${qs ? `?${qs}` : ''}`);
+  },
+  getQuestion: (slug) => request(`/api/questions/${encodeURIComponent(slug)}`),
+  saveProgress: (id, payload) =>
+    request(`/api/questions/${id}/progress`, { method: 'POST', body: JSON.stringify(payload) }),
+  runQuestion: (id, payload) =>
+    request(`/api/questions/${id}/run`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  // AI Tools
+  explainCode: (payload) => request('/api/ai/explain-code', { method: 'POST', body: JSON.stringify(payload) }),
+  sqlGenerator: (payload) => request('/api/ai/sql-generator', { method: 'POST', body: JSON.stringify(payload) }),
+  sqlRun: (payload) => request('/api/ai/sql-run', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Comparisons
+  listComparisons: (params = {}) => {
+    const sp = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'all') {
+        sp.set(k, String(v));
+      }
+    });
+    const qs = sp.toString();
+    return request(`/api/comparisons${qs ? `?${qs}` : ''}`);
+  },
+  getComparison: (slug) => request(`/api/comparisons/${encodeURIComponent(slug)}`),
+};
