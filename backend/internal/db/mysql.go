@@ -14,7 +14,7 @@ import (
 // ensures schemas exist, and prepares sandbox sample tables.
 func Connect(cfg config.Config) (*sql.DB, *sql.DB, error) {
 	appDB, appErr := openAndPing(cfg.DSN(cfg.DBName))
-	sandboxDB, sandboxErr := openAndPing(cfg.DSN(cfg.SandboxDB))
+	sandboxDB, sandboxErr := openAndPing(cfg.SandboxDSN(cfg.SandboxDB))
 
 	// Fall back to bootstrap creation for local environments where databases do not exist yet.
 	if appErr != nil || sandboxErr != nil {
@@ -32,7 +32,7 @@ func Connect(cfg config.Config) (*sql.DB, *sql.DB, error) {
 		if err != nil {
 			return nil, nil, fmt.Errorf("open app db: %w", err)
 		}
-		sandboxDB, err = openAndPing(cfg.DSN(cfg.SandboxDB))
+		sandboxDB, err = openAndPing(cfg.SandboxDSN(cfg.SandboxDB))
 		if err != nil {
 			_ = appDB.Close()
 			return nil, nil, fmt.Errorf("open sandbox db: %w", err)
@@ -46,11 +46,17 @@ func Connect(cfg config.Config) (*sql.DB, *sql.DB, error) {
 		return nil, nil, fmt.Errorf("migrate app schema: %w", err)
 	}
 
-	configurePool(sandboxDB)
-	if err := seedSandboxSchema(sandboxDB); err != nil {
-		log.Printf("warning: sandbox schema seed failed: %v", err)
+	// Seed sandbox tables using a temporary multi-statement connection, keeping runtime sandboxDB single-statement only.
+	if seedConn, err := openAndPing(cfg.DSN(cfg.SandboxDB)); err == nil {
+		if seedErr := seedSandboxSchema(seedConn); seedErr != nil {
+			log.Printf("warning: sandbox schema seed failed: %v", seedErr)
+		}
+		_ = seedConn.Close()
+	} else {
+		log.Printf("warning: sandbox seed connection failed: %v", err)
 	}
 
+	configurePool(sandboxDB)
 	return appDB, sandboxDB, nil
 }
 
@@ -167,6 +173,40 @@ CREATE TABLE IF NOT EXISTS tech_comparisons (
 	tags_json JSON NOT NULL,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	INDEX idx_cmp_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contact_inquiries (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	session_key VARCHAR(120) NOT NULL DEFAULT '',
+	name VARCHAR(120) NOT NULL,
+	email VARCHAR(180) NOT NULL,
+	company VARCHAR(160) NOT NULL DEFAULT '',
+	service VARCHAR(120) NOT NULL,
+	tech_stack VARCHAR(120) NOT NULL DEFAULT '',
+	budget VARCHAR(80) NOT NULL DEFAULT '',
+	message TEXT NOT NULL,
+	status VARCHAR(30) NOT NULL DEFAULT 'new',
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_contact_created (created_at),
+	INDEX idx_contact_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS study_guides (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	slug VARCHAR(140) NOT NULL UNIQUE,
+	title VARCHAR(255) NOT NULL,
+	stack VARCHAR(50) NOT NULL,
+	level VARCHAR(30) NOT NULL DEFAULT 'core',
+	read_minutes INT NOT NULL DEFAULT 8,
+	summary TEXT NOT NULL,
+	sections_json JSON NOT NULL,
+	cheatsheet_json JSON NOT NULL,
+	tags_json JSON NOT NULL,
+	interview_category VARCHAR(50) NOT NULL DEFAULT '',
+	related_tool_id VARCHAR(50) NOT NULL DEFAULT '',
+	related_comparison VARCHAR(140) NOT NULL DEFAULT '',
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_study_stack (stack)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `
 	_, err := d.Exec(schema)

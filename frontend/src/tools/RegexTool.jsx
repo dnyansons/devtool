@@ -56,8 +56,8 @@ export default function RegexTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Regex size={22} color="#14b8a6" /> Regex Tester & Capture Inspector
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Regex size={18} color="#14b8a6" /> Regex Tester & Capture Inspector
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Test Go/RE2 regular expressions with live match highlights, capture groups, and replacement preview.
@@ -83,15 +83,15 @@ export default function RegexTool() {
 
       <div className="card-flat" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: 240, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="mono" style={{ color: 'var(--text-dim)', fontSize: 18 }}>/</span>
+          <div style={{ flex: '1 1 200px', minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span className="mono" style={{ color: 'var(--text-dim)', fontSize: 16 }}>/</span>
             <input
               className="input mono"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
               placeholder="Regular expression..."
             />
-            <span className="mono" style={{ color: 'var(--text-dim)', fontSize: 18 }}>/{flags}</span>
+            <span className="mono" style={{ color: 'var(--text-dim)', fontSize: 16 }}>/{flags}</span>
           </div>
 
           <div className="toolbar-group">

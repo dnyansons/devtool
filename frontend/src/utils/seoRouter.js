@@ -1,8 +1,14 @@
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
-const DEFAULT_TITLE = 'Dnyansons — Free Developer Tools & Programming Interview Platform';
+const DEFAULT_TITLE = 'Dnyansons — Custom Web & Application Software Development + Free Dev Tools';
 const DEFAULT_DESC =
-  'Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.';
+  'Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.';
+
+export const COMPANY_PAGES = ['home', 'about', 'services', 'contact', 'chatbot'];
+
+export function isCompanyPage(page) {
+  return COMPANY_PAGES.includes(page);
+}
 
 export function findToolByIdOrSlug(val) {
   return DEVELOPER_TOOLS.find((t) => t.id === val || t.slug === val);
@@ -24,9 +30,27 @@ export function parsePathToRoute(pathname) {
     return { page: 'home' };
   }
 
-  if (parts[0] === 'tools' && parts[1]) {
-    const tool = findToolByIdOrSlug(parts[1]);
-    if (tool) return { page: 'tool', id: tool.id };
+  if (parts.length === 1) {
+    if (parts[0] === 'about') return { page: 'about' };
+    if (parts[0] === 'services') return { page: 'services' };
+    if (parts[0] === 'contact') return { page: 'contact' };
+    if (parts[0] === 'chatbot' || parts[0] === 'chat') return { page: 'chatbot' };
+    if (parts[0] === 'sitemap') return { page: 'sitemap' };
+  }
+
+  if (parts[0] === 'tools') {
+    if (parts[1]) {
+      const tool = findToolByIdOrSlug(parts[1]);
+      if (tool) return { page: 'tool', id: tool.id };
+    }
+    return { page: 'tools-hub' };
+  }
+
+  if (parts[0] === 'study') {
+    if (parts[1]) {
+      return { page: 'study-detail', slug: parts[1] };
+    }
+    return { page: 'study' };
   }
 
   if (parts[0] === 'ai-tools') {
@@ -44,14 +68,17 @@ export function parsePathToRoute(pathname) {
     return { page: 'comparisons' };
   }
 
-  if (parts[0] === 'interview' && parts[1]) {
-    const cat = findCategoryByIdOrSlug(parts[1]);
-    if (parts[2]) {
-      return { page: 'question', slug: parts[2], category: cat?.id };
+  if (parts[0] === 'interview') {
+    if (parts[1]) {
+      const cat = findCategoryByIdOrSlug(parts[1]);
+      if (parts[2]) {
+        return { page: 'question', slug: parts[2], category: cat?.id };
+      }
+      if (cat) {
+        return { page: 'interview', category: cat.id };
+      }
     }
-    if (cat) {
-      return { page: 'interview', category: cat.id };
-    }
+    return { page: 'interview', category: INTERVIEW_CATEGORIES[0].id };
   }
 
   if (parts[0] === 'questions' && parts[1]) {
@@ -63,11 +90,20 @@ export function parsePathToRoute(pathname) {
 
 export function routeToPath(route, questions = []) {
   if (!route || route.page === 'home') return '/';
+  if (route.page === 'about') return '/about';
+  if (route.page === 'services') return '/services';
+  if (route.page === 'contact') return '/contact';
+  if (route.page === 'chatbot') return '/chatbot';
+  if (route.page === 'sitemap') return '/sitemap';
+  if (route.page === 'tools-hub') return '/tools';
 
   if (route.page === 'tool') {
     const tool = findToolByIdOrSlug(route.id);
     return `/tools/${tool ? tool.slug : route.id}`;
   }
+
+  if (route.page === 'study') return '/study';
+  if (route.page === 'study-detail') return `/study/${route.slug}`;
 
   if (route.page === 'ai-hub') {
     return '/ai-tools';
@@ -104,16 +140,50 @@ export function routeToPath(route, questions = []) {
   return '/';
 }
 
-export function applyDocumentSEO(route, questions = [], comparisons = []) {
+export function applyDocumentSEO(route, questions = [], comparisons = [], studyGuides = []) {
   let title = DEFAULT_TITLE;
   let description = DEFAULT_DESC;
 
-  if (route.page === 'tool') {
+  if (route.page === 'about') {
+    title = 'About Us — Engineering Team, Stack & Philosophy | Dnyansons';
+    description =
+      'Learn about Dnyansons Software & Web Engineering—our React, Go, PHP, Node.js, and MySQL stack, delivery standards, and open developer ecosystem.';
+  } else if (route.page === 'services') {
+    title = 'Web & Application Software Development Services | Dnyansons';
+    description =
+      'Custom web apps, business application software, Go/Node.js/PHP backend APIs, and MySQL performance architecture delivered iteratively.';
+  } else if (route.page === 'contact') {
+    title = 'Contact Us & Start a Software Project | Dnyansons';
+    description =
+      'Send your custom web application, backend API, or software project requirements to Dnyansons for an architecture plan and estimate.';
+  } else if (route.page === 'chatbot') {
+    title = 'Dnyansons Assistant — Project Scoping & Tech Stack Chatbot | Dnyansons';
+    description =
+      'Chat with the Dnyansons Assistant for software service details, stack recommendations, project timelines, and quick navigation to tools and study guides.';
+  } else if (route.page === 'tools-hub') {
+    title = 'Free Developer Tools Hub — JSON, Base64, JWT, SQL, URL, Cron & Regex | Dnyansons';
+    description =
+      'Zero-clutter online developer utilities for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron scheduling, and Regex testing.';
+  } else if (route.page === 'tool') {
     const tool = findToolByIdOrSlug(route.id);
     if (tool) {
       title = tool.seoTitle;
       description = tool.seoDescription;
     }
+  } else if (route.page === 'study') {
+    title = 'Developer Study Material & Engineering Cheatsheets | Dnyansons';
+    description =
+      'Structured study guides and cheatsheets for Go, React JS, MySQL/SQL, PHP 8, Node.js, and web application security.';
+  } else if (route.page === 'study-detail') {
+    const guide = studyGuides.find((g) => g.slug === route.slug);
+    if (guide) {
+      title = `${guide.title} | Dnyansons`;
+      description = guide.summary || DEFAULT_DESC;
+    }
+  } else if (route.page === 'sitemap') {
+    title = 'Sitemap & URL Directory | Dnyansons';
+    description =
+      'Browse all services, free developer tools, study guides, tech comparisons, and interview questions on Dnyansons.';
   } else if (route.page === 'ai-hub') {
     title = 'AI Developer Tools — Code Explainer & SQL Generator | Dnyansons';
     description = 'AI-assisted developer tools for instant code explanations and schema-aware SQL generation.';

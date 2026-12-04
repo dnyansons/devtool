@@ -1,6 +1,7 @@
 package aitools
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -62,5 +63,17 @@ func TestGenerateSQLFromPrompt(t *testing.T) {
 	avg := GenerateSQLFromPrompt("Average salary and headcount per department", DefaultSandboxSchemaDDL, "mysql")
 	if !strings.Contains(avg.SQL, "AVG(e.salary)") || !strings.Contains(avg.SQL, "GROUP BY") {
 		t.Fatalf("expected AVG/GROUP BY query, got:\n%s", avg.SQL)
+	}
+}
+
+func TestInvokeOpenAICompatibleBlocksSSRF(t *testing.T) {
+	for _, badBase := range []string{
+		"http://127.0.0.1:8080/v1",
+		"https://169.254.169.254/latest",
+		"https://localhost/v1",
+	} {
+		if _, err := invokeOpenAICompatible(context.Background(), badBase, "gpt-4o-mini", "sk-test", "sys", "user"); err == nil {
+			t.Fatalf("expected SSRF rejection for %q", badBase)
+		}
 	}
 }

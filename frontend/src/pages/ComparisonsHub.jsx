@@ -65,8 +65,8 @@ export default function ComparisonsHub({ slug, onNavigate }) {
             <span style={{ color: 'var(--text-dim)', fontWeight: 700, fontSize: 12 }}>VS</span>
             <span className="badge badge-accent">{selected.right_name}</span>
           </div>
-          <h1 style={{ margin: '0 0 8px 0', fontSize: 22, fontWeight: 800 }}>{selected.title}</h1>
-          <p style={{ margin: '0 0 12px 0', color: 'var(--text-muted)', fontSize: 14 }}>{selected.summary}</p>
+          <h1 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 800 }}>{selected.title}</h1>
+          <p style={{ margin: '0 0 12px 0', color: 'var(--text-muted)', fontSize: 13.5 }}>{selected.summary}</p>
           <div className="alert alert-info">
             <Scale size={17} style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
@@ -159,8 +159,8 @@ export default function ComparisonsHub({ slug, onNavigate }) {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Scale size={22} color="#f59e0b" /> Developer Tech Comparisons
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Scale size={18} color="#f59e0b" /> Developer Tech Comparisons
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Side-by-side engineering tradeoffs across languages, databases, APIs, security, and concurrency.

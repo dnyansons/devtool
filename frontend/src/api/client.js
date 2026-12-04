@@ -79,4 +79,26 @@ export const api = {
     return request(`/api/comparisons${qs ? `?${qs}` : ''}`);
   },
   getComparison: (slug) => request(`/api/comparisons/${encodeURIComponent(slug)}`),
+
+  // Study Guides
+  listStudyGuides: (params = {}) => {
+    const sp = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'all') {
+        sp.set(k, String(v));
+      }
+    });
+    const qs = sp.toString();
+    return request(`/api/study${qs ? `?${qs}` : ''}`);
+  },
+  getStudyGuide: (slug) => request(`/api/study/${encodeURIComponent(slug)}`),
+
+  // Company Contact Inquiry
+  submitContact: (payload) =>
+    request('/api/contact', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Company & Engineering Assistant Chatbot
+  sendChat: (payload) =>
+    request('/api/chat', { method: 'POST', body: JSON.stringify(payload) }),
 };
+

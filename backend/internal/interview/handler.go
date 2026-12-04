@@ -4,11 +4,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"Dnyansons/internal/models"
+	"Dnyansons/internal/security"
 )
 
 // Handler serves programming interview questions, progress tracking, stats, and code runs.
@@ -37,14 +39,23 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 	_ = json.NewEncoder(w).Encode(payload)
 }
 
+func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
+	log.Printf("interview handler error (%s): %v", contextMsg, err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+}
+
 func sessionKeyFromRequest(r *http.Request) string {
-	if s := strings.TrimSpace(r.Header.Get("X-Session-Key")); s != "" {
-		return s
+	s := strings.TrimSpace(r.Header.Get("X-Session-Key"))
+	if s == "" {
+		s = strings.TrimSpace(r.URL.Query().Get("session_key"))
 	}
-	if s := strings.TrimSpace(r.URL.Query().Get("session_key")); s != "" {
-		return s
+	if s == "" {
+		return "default-workspace"
 	}
-	return "default-workspace"
+	if len(s) > 120 {
+		return s[:120]
+	}
+	return s
 }
 
 func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
@@ -74,7 +85,7 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "listQuestions", err)
 		return
 	}
 	defer rows.Close()
@@ -88,7 +99,7 @@ func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
 			q, err = scanQuestionRow(rows)
 		}
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "scanQuestionRow", err)
 			return
 		}
 		questions = append(questions, q)
@@ -161,7 +172,7 @@ func (h *Handler) getQuestion(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "question not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "getQuestion", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, q)
@@ -181,9 +192,17 @@ func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
 		UserCode   *string `json:"user_code"`
 		Notes      *string `json:"notes"`
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&body); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &body); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
+	}
+	if body.Status != nil {
+		switch *body.Status {
+		case "unsolved", "attempted", "solved":
+		default:
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid status value"})
+			return
+		}
 	}
 
 	// Ensure row exists first
@@ -192,14 +211,14 @@ func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
 		VALUES (?, ?, 'unsolved', 0, '', '')
 	`, sessionKey, qid)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "saveProgress:init", err)
 		return
 	}
 
 	if body.Status != nil {
 		_, err = h.db.Exec(`UPDATE user_progress SET status = ? WHERE session_key = ? AND question_id = ?`, *body.Status, sessionKey, qid)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "saveProgress:status", err)
 			return
 		}
 	}
@@ -210,21 +229,21 @@ func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
 		}
 		_, err = h.db.Exec(`UPDATE user_progress SET bookmarked = ? WHERE session_key = ? AND question_id = ?`, bm, sessionKey, qid)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "saveProgress:bookmark", err)
 			return
 		}
 	}
 	if body.UserCode != nil {
 		_, err = h.db.Exec(`UPDATE user_progress SET user_code = ? WHERE session_key = ? AND question_id = ?`, *body.UserCode, sessionKey, qid)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "saveProgress:code", err)
 			return
 		}
 	}
 	if body.Notes != nil {
 		_, err = h.db.Exec(`UPDATE user_progress SET notes = ? WHERE session_key = ? AND question_id = ?`, *body.Notes, sessionKey, qid)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "saveProgress:notes", err)
 			return
 		}
 	}
@@ -244,8 +263,8 @@ func (h *Handler) runQuestion(w http.ResponseWriter, r *http.Request) {
 		Code           string `json:"code"`
 		SelectedOption string `json:"selected_option"`
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&body); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &body); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
 
@@ -268,7 +287,7 @@ func (h *Handler) runQuestion(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "question not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "runQuestion", err)
 		return
 	}
 
@@ -304,7 +323,7 @@ func (h *Handler) getStats(w http.ResponseWriter, r *http.Request) {
 		GROUP BY q.category
 	`, sessionKey)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "getStats", err)
 		return
 	}
 	defer rows.Close()
@@ -313,7 +332,7 @@ func (h *Handler) getStats(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var cs models.CategoryStats
 		if err := rows.Scan(&cs.Category, &cs.Total, &cs.Solved, &cs.Attempt, &cs.Bookmarks); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "getStats:scan", err)
 			return
 		}
 		stats.TotalQuestions += cs.Total

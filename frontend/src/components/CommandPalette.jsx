@@ -1,8 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Wrench, BookOpen, CornerDownLeft, Sparkles, Scale } from 'lucide-react';
+import { Search, Wrench, BookOpen, CornerDownLeft, Sparkles, Scale, Building2, GraduationCap } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
-export default function CommandPalette({ open, onClose, onNavigate, questions = [], comparisons = [] }) {
+export default function CommandPalette({
+  open,
+  onClose,
+  onNavigate,
+  questions = [],
+  comparisons = [],
+  studyGuides = [],
+}) {
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -12,6 +19,48 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     const all = [
+      {
+        kind: 'Company',
+        title: 'Dnyansons — Company Home',
+        subtitle: 'Overview of web & application software engineering and free developer ecosystem',
+        action: () => onNavigate({ page: 'home' }),
+      },
+      {
+        kind: 'Company',
+        title: 'About Us — Engineering Team & Stack',
+        subtitle: 'Who we are, engineering principles, React/Go/PHP/Node.js/MySQL expertise',
+        action: () => onNavigate({ page: 'about' }),
+      },
+      {
+        kind: 'Company',
+        title: 'Services — Web & Application Software Development',
+        subtitle: 'Custom web apps, business software, backend APIs, and MySQL tuning',
+        action: () => onNavigate({ page: 'services' }),
+      },
+      {
+        kind: 'Company',
+        title: 'Contact Us / Start a Project',
+        subtitle: 'Submit web or application software project requirements',
+        action: () => onNavigate({ page: 'contact' }),
+      },
+      {
+        kind: 'Company',
+        title: 'Dnyansons Assistant Chatbot',
+        subtitle: 'Interactive Q&A for project scoping, timelines, tech stacks, and tools',
+        action: () => onNavigate({ page: 'chatbot' }),
+      },
+      {
+        kind: 'Tools Hub',
+        title: 'Free Developer Tools Hub',
+        subtitle: 'All 7 utilities, AI assistants, study guides, and interview categories',
+        action: () => onNavigate({ page: 'tools-hub' }),
+      },
+      {
+        kind: 'Study Hub',
+        title: 'Study Material & Engineering Cheatsheets',
+        subtitle: 'Structured guides for Go, React, MySQL, PHP, Node.js, and Web Security',
+        action: () => onNavigate({ page: 'study' }),
+      },
       ...DEVELOPER_TOOLS.map((t) => ({
         kind: 'Tool',
         title: t.name,
@@ -23,6 +72,12 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
         title: t.name,
         subtitle: t.tagline,
         action: () => onNavigate({ page: 'ai-tool', id: t.id }),
+      })),
+      ...studyGuides.map((g) => ({
+        kind: 'Study Guide',
+        title: g.title,
+        subtitle: g.summary,
+        action: () => onNavigate({ page: 'study-detail', slug: g.slug }),
       })),
       ...comparisons.map((c) => ({
         kind: 'Comparison',
@@ -47,7 +102,7 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
     return all
       .filter((x) => x.title.toLowerCase().includes(q) || x.subtitle.toLowerCase().includes(q) || x.kind.toLowerCase().includes(q))
       .slice(0, 14);
-  }, [query, questions, comparisons, onNavigate]);
+  }, [query, questions, comparisons, studyGuides, onNavigate]);
 
   if (!open) return null;
 
@@ -68,7 +123,7 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to any developer tool, interview category, or question..."
+            placeholder="Jump to services, dev tools, study guides, or interview questions..."
             style={{
               border: 'none',
               background: 'transparent',
@@ -91,7 +146,7 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
         <div style={{ maxHeight: '55vh', overflowY: 'auto', padding: 8 }}>
           {items.length === 0 ? (
             <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-dim)', fontSize: 13 }}>
-              No matching tools or interview topics.
+              No matching pages, tools, or study topics.
             </div>
           ) : (
             items.map((item, idx) => (
@@ -106,10 +161,14 @@ export default function CommandPalette({ open, onClose, onNavigate, questions = 
                 }}
               >
                 <div className="nav-item-left" style={{ alignItems: 'flex-start', flex: 1 }}>
-                  {item.kind === 'Tool' ? (
+                  {item.kind === 'Company' ? (
+                    <Building2 size={15} color="var(--cyan)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  ) : item.kind === 'Tool' || item.kind === 'Tools Hub' ? (
                     <Wrench size={15} color="var(--accent-hover)" style={{ flexShrink: 0, marginTop: 2 }} />
                   ) : item.kind === 'AI Tool' ? (
                     <Sparkles size={15} color="#8b5cf6" style={{ flexShrink: 0, marginTop: 2 }} />
+                  ) : item.kind === 'Study Guide' || item.kind === 'Study Hub' ? (
+                    <GraduationCap size={15} color="var(--green)" style={{ flexShrink: 0, marginTop: 2 }} />
                   ) : item.kind === 'Comparison' ? (
                     <Scale size={15} color="#f59e0b" style={{ flexShrink: 0, marginTop: 2 }} />
                   ) : (

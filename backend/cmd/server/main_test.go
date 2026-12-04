@@ -114,4 +114,91 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("GET /.hidden status = %d, want 404", rec.Code)
 	}
+
+	// 6. Company pages, Tools hub, and Study hub return 200 OK with canonical tags
+	for _, tc := range []struct {
+		path      string
+		canonical string
+	}{
+		{"/about", "https://www.dnyansons.com/about"},
+		{"/services", "https://www.dnyansons.com/services"},
+		{"/contact", "https://www.dnyansons.com/contact"},
+		{"/chatbot", "https://www.dnyansons.com/chatbot"},
+		{"/tools", "https://www.dnyansons.com/tools"},
+		{"/study", "https://www.dnyansons.com/study"},
+	} {
+		req = httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec = httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s status = %d, want 200", tc.path, rec.Code)
+		}
+		if !strings.Contains(rec.Body.String(), tc.canonical) {
+			t.Fatalf("GET %s expected canonical %s in body, got %s", tc.path, tc.canonical, rec.Body.String())
+		}
+	}
 }
+
+func TestRestrictedCORSHeadersAndRateLimit(t *testing.T) {
+	dist := setupTestDist(t)
+	cfg := config.Config{
+		DistDir:         dist,
+		CanonicalOrigin: "https://www.dnyansons.com",
+		AllowedOrigins:  []string{"https://www.dnyansons.com"},
+	}
+	h := buildHandler(cfg, nil, nil)
+
+	// 1. CSP and Permissions-Policy headers are present
+	reqHome := httptest.NewRequest(http.MethodGet, "/", nil)
+	recHome := httptest.NewRecorder()
+	h.ServeHTTP(recHome, reqHome)
+	if got := recHome.Header().Get("Content-Security-Policy"); !strings.Contains(got, "script-src 'self'") {
+		t.Fatalf("expected CSP header, got %q", got)
+	}
+	if got := recHome.Header().Get("Permissions-Policy"); got == "" {
+		t.Fatalf("expected Permissions-Policy header")
+	}
+
+	// 2. Disallowed cross-origin request returns 403 Forbidden
+	reqBadOrigin := httptest.NewRequest(http.MethodPost, "/api/chat", strings.NewReader(`{"message":"hi"}`))
+	reqBadOrigin.Header.Set("Origin", "https://evil.example")
+	reqBadOrigin.RemoteAddr = "203.0.113.10:1234"
+	recBadOrigin := httptest.NewRecorder()
+	h.ServeHTTP(recBadOrigin, reqBadOrigin)
+	if recBadOrigin.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for disallowed origin, got %d", recBadOrigin.Code)
+	}
+
+	// 3. Allowed origin echoes origin and sets Vary: Origin
+	reqGoodOrigin := httptest.NewRequest(http.MethodPost, "/api/chat", strings.NewReader(`{"message":"hello"}`))
+	reqGoodOrigin.Header.Set("Origin", "https://www.dnyansons.com")
+	reqGoodOrigin.RemoteAddr = "203.0.113.11:1234"
+	recGoodOrigin := httptest.NewRecorder()
+	h.ServeHTTP(recGoodOrigin, reqGoodOrigin)
+	if recGoodOrigin.Code != http.StatusOK {
+		t.Fatalf("expected 200 for allowed origin, got %d (%s)", recGoodOrigin.Code, recGoodOrigin.Body.String())
+	}
+	if got := recGoodOrigin.Header().Get("Access-Control-Allow-Origin"); got != "https://www.dnyansons.com" {
+		t.Fatalf("expected allowed origin echoed, got %q", got)
+	}
+
+	// 4. Rate limit kicks in on /api/contact after burst (3)
+	for i := 0; i < 3; i++ {
+		r := httptest.NewRequest(http.MethodPost, "/api/contact", strings.NewReader(`{"name":"A"}`))
+		r.RemoteAddr = "203.0.113.77:5555"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("contact attempt %d expected 400 validation failure, got %d", i+1, w.Code)
+		}
+	}
+	r4 := httptest.NewRequest(http.MethodPost, "/api/contact", strings.NewReader(`{"name":"A"}`))
+	r4.RemoteAddr = "203.0.113.77:5555"
+	w4 := httptest.NewRecorder()
+	h.ServeHTTP(w4, r4)
+	if w4.Code != http.StatusTooManyRequests {
+		t.Fatalf("4th contact attempt expected 429 rate limit, got %d", w4.Code)
+	}
+}
+
+

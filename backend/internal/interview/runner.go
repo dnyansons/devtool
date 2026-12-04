@@ -13,7 +13,41 @@ import (
 
 	"Dnyansons/internal/config"
 	"Dnyansons/internal/models"
+	"Dnyansons/internal/security"
 )
+
+const (
+	maxUserCodeBytes  = 32 * 1024 // 32 KiB
+	maxExecOutputByte = 64 * 1024 // 64 KiB
+)
+
+type limitedBuffer struct {
+	buf       bytes.Buffer
+	limit     int
+	truncated bool
+}
+
+func (lb *limitedBuffer) Write(p []byte) (int, error) {
+	if lb.buf.Len() >= lb.limit {
+		lb.truncated = true
+		return len(p), nil
+	}
+	rem := lb.limit - lb.buf.Len()
+	if len(p) > rem {
+		lb.buf.Write(p[:rem])
+		lb.truncated = true
+		return len(p), nil
+	}
+	return lb.buf.Write(p)
+}
+
+func (lb *limitedBuffer) String() string {
+	s := lb.buf.String()
+	if lb.truncated {
+		return s + "\n...[output truncated]"
+	}
+	return s
+}
 
 // Runner evaluates user submissions for Go, PHP, SQL, and Output Prediction questions.
 type Runner struct {
@@ -37,6 +71,14 @@ func (r *Runner) Evaluate(ctx context.Context, q models.InterviewQuestion, code,
 			Output:     selectedOption,
 			DurationMs: time.Since(start).Milliseconds(),
 			Explain:    q.Explanation,
+		}
+	}
+
+	if len(code) > maxUserCodeBytes {
+		return models.RunResult{
+			Passed:     false,
+			Error:      fmt.Sprintf("code exceeds maximum length of %d bytes", maxUserCodeBytes),
+			DurationMs: time.Since(start).Milliseconds(),
 		}
 	}
 
@@ -99,10 +141,84 @@ func (r *Runner) Evaluate(ctx context.Context, q models.InterviewQuestion, code,
 	}
 }
 
+func sanitizedExecEnv(tmpDir string) []string {
+	allow := []string{
+		"PATH", "SYSTEMROOT", "COMSPEC", "WINDIR",
+		"LOCALAPPDATA", "APPDATA", "USERPROFILE",
+		"GOPATH", "GOCACHE", "GOMODCACHE",
+	}
+	env := []string{
+		"TMP=" + tmpDir,
+		"TEMP=" + tmpDir,
+		"TMPDIR=" + tmpDir,
+		"HOME=" + tmpDir,
+	}
+	for _, k := range allow {
+		if v := os.Getenv(k); v != "" {
+			env = append(env, k+"="+v)
+		}
+	}
+	return env
+}
+
+func execBounded(ctx context.Context, timeout time.Duration, dir string, env []string, name string, args ...string) (string, string) {
+	runCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(runCtx, name, args...)
+	cmd.Dir = dir
+	if env != nil {
+		cmd.Env = env
+	}
+	stdout := &limitedBuffer{limit: maxExecOutputByte}
+	stderr := &limitedBuffer{limit: maxExecOutputByte}
+	cmd.Stdout = stdout
+	cmd.Stderr = stderr
+
+	if err := cmd.Run(); err != nil {
+		if runCtx.Err() == context.DeadlineExceeded {
+			return stdout.String(), fmt.Sprintf("Execution timed out (%s limit)", timeout)
+		}
+		errMsg := strings.TrimSpace(stderr.String())
+		if errMsg == "" {
+			if outStr := strings.TrimSpace(stdout.String()); outStr != "" {
+				errMsg = outStr + "\n" + err.Error()
+			} else {
+				errMsg = err.Error()
+			}
+		}
+		return stdout.String(), strings.TrimSpace(errMsg)
+	}
+	return stdout.String(), ""
+}
+
+func (r *Runner) runInDocker(ctx context.Context, timeout time.Duration, tmpDir, image string, innerCmd ...string) (string, string) {
+	args := []string{
+		"run", "--rm",
+		"--network=none",
+		"--read-only",
+		"--tmpfs", "/tmp:rw,exec,nosuid,size=64m",
+		"--memory=128m",
+		"--cpus=0.5",
+		"--pids-limit=64",
+		"--cap-drop=ALL",
+		"--security-opt=no-new-privileges",
+		"-v", tmpDir + ":/work:ro",
+		"-w", "/work",
+		image,
+	}
+	args = append(args, innerCmd...)
+	return execBounded(ctx, timeout, tmpDir, sanitizedExecEnv(tmpDir), "docker", args...)
+}
+
 func (r *Runner) runGo(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
+	if r.cfg.CodeRunnerMode == "disabled" {
+		return "", "Go code execution is disabled in this environment"
+	}
+
 	tmpDir, err := os.MkdirTemp("", "Dnyansons-go-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
@@ -114,32 +230,20 @@ func (r *Runner) runGo(ctx context.Context, code string) (string, string) {
 		return "", fmt.Sprintf("write main.go: %v", err)
 	}
 
-	runCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-
-	cmd := exec.CommandContext(runCtx, r.cfg.GoBin, "run", mainFile)
-	cmd.Dir = tmpDir
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		if runCtx.Err() == context.DeadlineExceeded {
-			return stdout.String(), "Execution timed out (10s limit)"
-		}
-		errMsg := strings.TrimSpace(stderr.String())
-		if errMsg == "" {
-			errMsg = err.Error()
-		}
-		return stdout.String(), errMsg
+	if r.cfg.CodeRunnerMode == "docker" {
+		return r.runInDocker(ctx, 10*time.Second, tmpDir, r.cfg.DockerGoImage, "go", "run", "/work/main.go")
 	}
-	return stdout.String(), ""
+	return execBounded(ctx, 10*time.Second, tmpDir, sanitizedExecEnv(tmpDir), r.cfg.GoBin, "run", mainFile)
 }
 
 func (r *Runner) runPHP(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
+	if r.cfg.CodeRunnerMode == "disabled" {
+		return "", "PHP code execution is disabled in this environment"
+	}
+
 	tmpDir, err := os.MkdirTemp("", "Dnyansons-php-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
@@ -151,32 +255,39 @@ func (r *Runner) runPHP(ctx context.Context, code string) (string, string) {
 		return "", fmt.Sprintf("write main.php: %v", err)
 	}
 
-	runCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
-	defer cancel()
-
-	cmd := exec.CommandContext(runCtx, r.cfg.PHPBin, "-f", mainFile)
-	cmd.Dir = tmpDir
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		if runCtx.Err() == context.DeadlineExceeded {
-			return stdout.String(), "Execution timed out (8s limit)"
-		}
-		errMsg := strings.TrimSpace(stderr.String())
-		if errMsg == "" {
-			errMsg = stdout.String() + "\n" + err.Error()
-		}
-		return stdout.String(), strings.TrimSpace(errMsg)
+	const disabledFuncs = "exec,shell_exec,system,passthru,proc_open,popen,curl_exec,curl_multi_exec,parse_ini_file,show_source,fsockopen,pfsockopen,stream_socket_client,dl"
+	if r.cfg.CodeRunnerMode == "docker" {
+		return r.runInDocker(
+			ctx, 8*time.Second, tmpDir, r.cfg.DockerPHPImage,
+			"php",
+			"-d", "open_basedir=/work",
+			"-d", "disable_functions="+disabledFuncs,
+			"-d", "allow_url_fopen=0",
+			"-d", "allow_url_include=0",
+			"-d", "memory_limit=64M",
+			"-f", "/work/main.php",
+		)
 	}
-	return stdout.String(), ""
+
+	return execBounded(
+		ctx, 8*time.Second, tmpDir, sanitizedExecEnv(tmpDir), r.cfg.PHPBin,
+		"-d", "open_basedir="+tmpDir,
+		"-d", "disable_functions="+disabledFuncs,
+		"-d", "allow_url_fopen=0",
+		"-d", "allow_url_include=0",
+		"-d", "memory_limit=64M",
+		"-f", mainFile,
+	)
 }
 
 func (r *Runner) runNode(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
+	if r.cfg.CodeRunnerMode == "disabled" {
+		return "", "Node.js code execution is disabled in this environment"
+	}
+
 	tmpDir, err := os.MkdirTemp("", "Dnyansons-node-*")
 	if err != nil {
 		return "", fmt.Sprintf("create temp dir: %v", err)
@@ -188,26 +299,10 @@ func (r *Runner) runNode(ctx context.Context, code string) (string, string) {
 		return "", fmt.Sprintf("write main.js: %v", err)
 	}
 
-	runCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
-	defer cancel()
-
-	cmd := exec.CommandContext(runCtx, r.cfg.NodeBin, mainFile)
-	cmd.Dir = tmpDir
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		if runCtx.Err() == context.DeadlineExceeded {
-			return stdout.String(), "Execution timed out (8s limit)"
-		}
-		errMsg := strings.TrimSpace(stderr.String())
-		if errMsg == "" {
-			errMsg = stdout.String() + "\n" + err.Error()
-		}
-		return stdout.String(), strings.TrimSpace(errMsg)
+	if r.cfg.CodeRunnerMode == "docker" {
+		return r.runInDocker(ctx, 8*time.Second, tmpDir, r.cfg.DockerNodeImage, "node", "--max-old-space-size=64", "/work/main.js")
 	}
-	return stdout.String(), ""
+	return execBounded(ctx, 8*time.Second, tmpDir, sanitizedExecEnv(tmpDir), r.cfg.NodeBin, "--max-old-space-size=64", mainFile)
 }
 
 func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
@@ -215,18 +310,14 @@ func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 		return "", "SQL sandbox database is unavailable"
 	}
 	q := strings.TrimSpace(query)
-	if q == "" {
-		return "", "SQL query cannot be empty"
-	}
-
-	if err := validateReadOnlySQL(q); err != nil {
+	if err := security.ValidateReadOnlySQL(q); err != nil {
 		return "", err.Error()
 	}
 
 	runCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	rows, err := r.sandboxDB.QueryContext(runCtx, q)
+	rows, err := r.sandboxDB.QueryContext(runCtx, strings.TrimSuffix(q, ";"))
 	if err != nil {
 		return "", err.Error()
 	}
@@ -275,24 +366,6 @@ func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 	}
 
 	return strings.Join(lines, "\n"), ""
-}
-
-func validateReadOnlySQL(q string) error {
-	trimmed := strings.TrimSpace(strings.TrimSuffix(q, ";"))
-	if strings.Contains(trimmed, ";") {
-		return fmt.Errorf("only a single SELECT/WITH query is allowed in the sandbox")
-	}
-	upper := strings.ToUpper(trimmed)
-	if !strings.HasPrefix(upper, "SELECT") && !strings.HasPrefix(upper, "WITH") && !strings.HasPrefix(upper, "EXPLAIN") {
-		return fmt.Errorf("sandbox only allows read-only SELECT, WITH, or EXPLAIN queries")
-	}
-	forbidden := []string{"INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "TRUNCATE ", "CREATE ", "GRANT ", "REVOKE ", "INTO OUTFILE"}
-	for _, kw := range forbidden {
-		if strings.Contains(upper, kw) {
-			return fmt.Errorf("forbidden keyword %q in read-only SQL sandbox", strings.TrimSpace(kw))
-		}
-	}
-	return nil
 }
 
 func normalizeOutput(s string) string {

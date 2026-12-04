@@ -29,8 +29,8 @@ export default function SqlTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Database size={22} color="#10b981" /> SQL Formatter
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Database size={18} color="#10b981" /> SQL Formatter
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Beautify SQL queries with clause indentation and keyword casing, or minify to a single line.

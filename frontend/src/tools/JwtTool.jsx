@@ -37,8 +37,8 @@ export default function JwtTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <KeyRound size={22} color="#8b5cf6" /> JWT Decoder & Inspector
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <KeyRound size={18} color="#8b5cf6" /> JWT Decoder & Inspector
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Decode JSON Web Token headers and claims, check expiration timestamps, and verify HMAC signatures.

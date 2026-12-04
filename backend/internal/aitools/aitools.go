@@ -17,8 +17,11 @@ import (
 	"strings"
 	"time"
 
+	"Dnyansons/internal/security"
 	"Dnyansons/internal/tools"
 )
+
+var safeLLMClient = security.NewSafeExternalHTTPClient(20 * time.Second)
 
 // Handler exposes /api/ai/* endpoints for Explain Code, SQL Generator, and Live SQL Sandbox preview.
 type Handler struct {
@@ -85,8 +88,8 @@ type ExplainResponse struct {
 
 func (h *Handler) handleExplainCode(w http.ResponseWriter, r *http.Request) {
 	var req explainRequest
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &req); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
 	if strings.TrimSpace(req.Code) == "" {
@@ -650,8 +653,8 @@ CREATE TABLE orders (
 
 func (h *Handler) handleSQLGenerator(w http.ResponseWriter, r *http.Request) {
 	var req sqlGenRequest
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &req); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
 	if strings.TrimSpace(req.Prompt) == "" {
@@ -890,8 +893,8 @@ type sqlRunResponse struct {
 
 func (h *Handler) handleSQLRun(w http.ResponseWriter, r *http.Request) {
 	var req sqlRunRequest
-	if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &req); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
 		return
 	}
 	if h.sandboxDB == nil {
@@ -899,26 +902,11 @@ func (h *Handler) handleSQLRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := security.ValidateReadOnlySQL(req.SQL); err != nil {
+		writeJSON(w, http.StatusOK, sqlRunResponse{Error: err.Error()})
+		return
+	}
 	q := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(req.SQL), ";"))
-	if q == "" {
-		writeJSON(w, http.StatusOK, sqlRunResponse{Error: "SQL query cannot be empty"})
-		return
-	}
-	if strings.Contains(q, ";") {
-		writeJSON(w, http.StatusOK, sqlRunResponse{Error: "Only a single read-only SELECT, WITH, or EXPLAIN statement is allowed"})
-		return
-	}
-	upper := strings.ToUpper(q)
-	if !strings.HasPrefix(upper, "SELECT") && !strings.HasPrefix(upper, "WITH") && !strings.HasPrefix(upper, "EXPLAIN") {
-		writeJSON(w, http.StatusOK, sqlRunResponse{Error: "Sandbox only allows read-only SELECT, WITH, or EXPLAIN queries"})
-		return
-	}
-	for _, kw := range []string{"INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "TRUNCATE ", "CREATE ", "GRANT ", "REVOKE ", "INTO OUTFILE"} {
-		if strings.Contains(upper, kw) {
-			writeJSON(w, http.StatusOK, sqlRunResponse{Error: fmt.Sprintf("Forbidden keyword %q in read-only sandbox", strings.TrimSpace(kw))})
-			return
-		}
-	}
 
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
@@ -1006,10 +994,14 @@ func invokeOpenAICompatible(ctx context.Context, base, model, apiKey, sys, user 
 	if strings.TrimSpace(base) == "" {
 		base = "https://api.openai.com/v1"
 	}
+	parsedBase, err := security.ValidatePublicHTTPSURL(base)
+	if err != nil {
+		return "", err
+	}
 	if strings.TrimSpace(model) == "" {
 		model = "gpt-4o-mini"
 	}
-	endpoint := strings.TrimRight(base, "/") + "/chat/completions"
+	endpoint := strings.TrimRight(parsedBase.String(), "/") + "/chat/completions"
 
 	bodyMap := map[string]any{
 		"model": model,
@@ -1031,7 +1023,7 @@ func invokeOpenAICompatible(ctx context.Context, base, model, apiKey, sys, user 
 	httpReq.Header.Set("Content-Type", "application/json")
 	httpReq.Header.Set("Authorization", "Bearer "+apiKey)
 
-	resp, err := http.DefaultClient.Do(httpReq)
+	resp, err := safeLLMClient.Do(httpReq)
 	if err != nil {
 		return "", err
 	}

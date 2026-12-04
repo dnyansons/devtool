@@ -143,7 +143,7 @@ export default function QuestionDetail({ slug, onNavigate, onStatsChange }) {
                 <span key={t} className="badge badge-accent">#{t}</span>
               ))}
             </div>
-            <h1 style={{ margin: '0 0 10px 0', fontSize: 21, fontWeight: 800 }}>{q.title}</h1>
+            <h1 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 800 }}>{q.title}</h1>
             <MarkdownLite text={q.prompt} />
 
             {q.code_snippet && (

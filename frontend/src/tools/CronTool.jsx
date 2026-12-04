@@ -42,8 +42,8 @@ export default function CronTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Clock size={22} color="#ec4899" /> Cron Expression Generator
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Clock size={18} color="#ec4899" /> Cron Expression Generator
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Build 5-field cron schedules visually, translate to plain English, and preview next 10 run timestamps.
@@ -79,7 +79,7 @@ export default function CronTool() {
 
         <input
           className="input mono"
-          style={{ fontSize: 'clamp(16px, 4vw, 22px)', fontWeight: 700, textAlign: 'center', letterSpacing: '0.06em', padding: '12px' }}
+          style={{ fontSize: 16, fontWeight: 700, textAlign: 'center', letterSpacing: '0.06em', padding: '10px 12px' }}
           value={expr}
           onChange={(e) => setExpr(e.target.value)}
         />
@@ -139,7 +139,7 @@ export default function CronTool() {
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8 }}>
               HUMAN READABLE SCHEDULE
             </div>
-            <div style={{ fontSize: 19, fontWeight: 700, color: 'var(--accent-hover)', marginBottom: 12 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--accent-hover)', marginBottom: 12 }}>
               {res.description}
             </div>
             <div className="alert alert-info" style={{ fontSize: 12 }}>

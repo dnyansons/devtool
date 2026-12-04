@@ -91,8 +91,8 @@ export default function ExplainCodeTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <FileCode2 size={22} color="#8b5cf6" /> AI Code Explainer
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <FileCode2 size={18} color="#8b5cf6" /> AI Code Explainer
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Instant line-by-line walkthrough, AST symbol extraction, complexity check, and pitfall alerts.

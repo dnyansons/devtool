@@ -2,25 +2,33 @@ package main
 
 import (
 	"compress/gzip"
+	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"Dnyansons/internal/aitools"
+	"Dnyansons/internal/chat"
 	"Dnyansons/internal/comparisons"
 	"Dnyansons/internal/config"
+	"Dnyansons/internal/contact"
 	"Dnyansons/internal/db"
 	"Dnyansons/internal/interview"
+	"Dnyansons/internal/security"
 	"Dnyansons/internal/seed"
 	"Dnyansons/internal/seo"
+	"Dnyansons/internal/study"
 	"Dnyansons/internal/tools"
 )
 
@@ -39,25 +47,57 @@ func main() {
 	}
 
 	handler := buildHandler(cfg, appDB, sandboxDB)
+	srv := &http.Server{
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20, // 1 MiB
+	}
+
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	var ln net.Listener
 	if cfg.UnixSocket != "" {
 		_ = os.Remove(cfg.UnixSocket)
-		ln, err := net.Listen("unix", cfg.UnixSocket)
+		ln, err = net.Listen("unix", cfg.UnixSocket)
 		if err != nil {
 			log.Fatalf("unix socket listen error: %v", err)
 		}
 		_ = os.Chmod(cfg.UnixSocket, 0o600)
 		defer os.Remove(cfg.UnixSocket)
 		log.Printf("Dnyansons Go API listening on unix://%s (MySQL: %s:%s/%s)", cfg.UnixSocket, cfg.DBHost, cfg.DBPort, cfg.DBName)
-		if err := http.Serve(ln, handler); err != nil {
-			log.Fatalf("server error: %v", err)
+	} else {
+		srv.Addr = ":" + cfg.Port
+		ln, err = net.Listen("tcp", srv.Addr)
+		if err != nil {
+			log.Fatalf("tcp listen error: %v", err)
 		}
-		return
+		log.Printf("Dnyansons Go API listening on http://localhost%s (MySQL: %s:%s/%s)", srv.Addr, cfg.DBHost, cfg.DBPort, cfg.DBName)
 	}
 
-	addr := ":" + cfg.Port
-	log.Printf("Dnyansons Go API listening on http://localhost%s (MySQL: %s:%s/%s)", addr, cfg.DBHost, cfg.DBPort, cfg.DBName)
-	if err := http.ListenAndServe(addr, handler); err != nil {
-		log.Fatalf("server error: %v", err)
+	errCh := make(chan error, 1)
+	go func() {
+		if serveErr := srv.Serve(ln); serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
+			errCh <- serveErr
+		}
+		close(errCh)
+	}()
+
+	select {
+	case serveErr := <-errCh:
+		if serveErr != nil {
+			log.Fatalf("server error: %v", serveErr)
+		}
+	case <-sigCtx.Done():
+		log.Printf("shutting down gracefully...")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			log.Printf("graceful shutdown error: %v", err)
+		}
 	}
 }
 
@@ -87,6 +127,15 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 
 	comparisonsHandler := comparisons.NewHandler(appDB)
 	comparisonsHandler.RegisterRoutes(mux)
+
+	studyHandler := study.NewHandler(appDB)
+	studyHandler.RegisterRoutes(mux)
+
+	contactHandler := contact.NewHandler(appDB)
+	contactHandler.RegisterRoutes(mux)
+
+	chatHandler := chat.NewHandler(appDB)
+	chatHandler.RegisterRoutes(mux)
 
 	seoHandler := seo.NewHandler(appDB, cfg.CanonicalOrigin)
 	seoHandler.RegisterRoutes(mux)
@@ -132,7 +181,9 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 		seoHandler.ServeSPAWithMeta(w, r, distDir)
 	})
 
-	return securityHeadersMiddleware(corsMiddleware(gzipMiddleware(mux)))
+	limiter := security.NewRateLimiter()
+	rateLimited := security.RateLimitMiddleware(limiter, cfg.TrustProxy, cfg.RateLimitDisabled, mux)
+	return securityHeadersMiddleware(corsMiddleware(cfg, gzipMiddleware(rateLimited)))
 }
 
 func resolveDistDir(configured string) string {
@@ -152,11 +203,16 @@ func resolveDistDir(configured string) string {
 	return ""
 }
 
+const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+
 func securityHeadersMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
 		if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
@@ -164,10 +220,33 @@ func securityHeadersMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func corsMiddleware(next http.Handler) http.Handler {
+func isOriginAllowed(origin string, allowed []string) bool {
+	for _, item := range allowed {
+		if item == "*" || strings.EqualFold(origin, item) {
+			return true
+		}
+	}
+	return false
+}
+
+func corsMiddleware(cfg config.Config, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/") {
-			w.Header().Set("Access-Control-Allow-Origin", "*")
+		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/api" {
+			origin := strings.TrimRight(strings.TrimSpace(r.Header.Get("Origin")), "/")
+			if len(cfg.AllowedOrigins) == 0 {
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+			} else {
+				w.Header().Add("Vary", "Origin")
+				if origin != "" {
+					if !isOriginAllowed(origin, cfg.AllowedOrigins) {
+						w.Header().Set("Content-Type", "application/json")
+						w.WriteHeader(http.StatusForbidden)
+						_ = json.NewEncoder(w).Encode(map[string]string{"error": "origin not allowed"})
+						return
+					}
+					w.Header().Set("Access-Control-Allow-Origin", origin)
+				}
+			}
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Session-Key")
 			if r.Method == http.MethodOptions {

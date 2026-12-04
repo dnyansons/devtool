@@ -47,8 +47,8 @@ export default function UrlTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Link2 size={22} color="#f59e0b" /> URL Encoder / Decoder & Inspector
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Link2 size={18} color="#f59e0b" /> URL Encoder / Decoder & Inspector
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Encode or decode URLs/query components and edit query parameters interactively.

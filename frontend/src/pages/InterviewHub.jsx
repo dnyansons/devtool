@@ -52,8 +52,8 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
     <div>
       <div className="toolbar" style={{ marginBottom: 18 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{meta.name}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{meta.name}</h1>
             <span className="badge" style={{ background: `${meta.accent}22`, color: meta.accent }}>
               {questions.length} items
             </span>
@@ -79,7 +79,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
       {/* Filter bar */}
       <div className="card-flat" style={{ padding: 14, marginBottom: 18 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
+          <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
             <Search
               size={15}
               color="var(--text-dim)"

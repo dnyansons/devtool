@@ -52,3 +52,27 @@ func TestAllQuestionsIntegrityAndCounts(t *testing.T) {
 	}
 	t.Logf("total=%d", len(all))
 }
+
+func TestDefaultStudyGuidesIntegrity(t *testing.T) {
+	guides := DefaultStudyGuides()
+	if len(guides) < 6 {
+		t.Fatalf("expected at least 6 study guides, got %d", len(guides))
+	}
+	seen := make(map[string]bool)
+	for _, g := range guides {
+		if g.Slug == "" || g.Title == "" || g.Stack == "" || g.Summary == "" {
+			t.Fatalf("study guide missing required metadata: %+v", g)
+		}
+		if seen[g.Slug] {
+			t.Fatalf("duplicate study guide slug: %s", g.Slug)
+		}
+		seen[g.Slug] = true
+		if len(g.Sections) == 0 {
+			t.Fatalf("study guide %s has no sections", g.Slug)
+		}
+		if len(g.Cheatsheet) == 0 {
+			t.Fatalf("study guide %s has no cheatsheet items", g.Slug)
+		}
+	}
+}
+

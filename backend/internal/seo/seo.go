@@ -184,6 +184,12 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 
 	urls := []xmlURL{
 		{Loc: origin + "/", LastMod: today, ChangeFreq: "weekly", Priority: "1.0"},
+		{Loc: origin + "/about", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
+		{Loc: origin + "/services", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/contact", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
+		{Loc: origin + "/chatbot", LastMod: today, ChangeFreq: "monthly", Priority: "0.8"},
+		{Loc: origin + "/tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/study", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/explain-code", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/sql-generator", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
@@ -208,40 +214,59 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	rows, err := h.db.Query(`SELECT slug, category, created_at FROM interview_questions ORDER BY id ASC`)
-	if err == nil {
-		defer rows.Close()
-		for rows.Next() {
-			var qSlug, cat string
-			var created time.Time
-			if err := rows.Scan(&qSlug, &cat, &created); err == nil {
-				catSlug := categorySlugMap[cat]
-				if catSlug == "" {
-					catSlug = cat
+	if h.db != nil {
+		rows, err := h.db.Query(`SELECT slug, category, created_at FROM interview_questions ORDER BY id ASC`)
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var qSlug, cat string
+				var created time.Time
+				if err := rows.Scan(&qSlug, &cat, &created); err == nil {
+					catSlug := categorySlugMap[cat]
+					if catSlug == "" {
+						catSlug = cat
+					}
+					urls = append(urls, xmlURL{
+						Loc:        fmt.Sprintf("%s/interview/%s/%s", origin, catSlug, qSlug),
+						LastMod:    created.UTC().Format("2006-01-02"),
+						ChangeFreq: "monthly",
+						Priority:   "0.7",
+					})
 				}
-				urls = append(urls, xmlURL{
-					Loc:        fmt.Sprintf("%s/interview/%s/%s", origin, catSlug, qSlug),
-					LastMod:    created.UTC().Format("2006-01-02"),
-					ChangeFreq: "monthly",
-					Priority:   "0.7",
-				})
 			}
 		}
-	}
 
-	cmpRows, err := h.db.Query(`SELECT slug, created_at FROM tech_comparisons ORDER BY id ASC`)
-	if err == nil {
-		defer cmpRows.Close()
-		for cmpRows.Next() {
-			var cSlug string
-			var created time.Time
-			if err := cmpRows.Scan(&cSlug, &created); err == nil {
-				urls = append(urls, xmlURL{
-					Loc:        fmt.Sprintf("%s/comparisons/%s", origin, cSlug),
-					LastMod:    created.UTC().Format("2006-01-02"),
-					ChangeFreq: "monthly",
-					Priority:   "0.8",
-				})
+		cmpRows, err := h.db.Query(`SELECT slug, created_at FROM tech_comparisons ORDER BY id ASC`)
+		if err == nil {
+			defer cmpRows.Close()
+			for cmpRows.Next() {
+				var cSlug string
+				var created time.Time
+				if err := cmpRows.Scan(&cSlug, &created); err == nil {
+					urls = append(urls, xmlURL{
+						Loc:        fmt.Sprintf("%s/comparisons/%s", origin, cSlug),
+						LastMod:    created.UTC().Format("2006-01-02"),
+						ChangeFreq: "monthly",
+						Priority:   "0.8",
+					})
+				}
+			}
+		}
+
+		studyRows, err := h.db.Query(`SELECT slug, created_at FROM study_guides ORDER BY id ASC`)
+		if err == nil {
+			defer studyRows.Close()
+			for studyRows.Next() {
+				var sSlug string
+				var created time.Time
+				if err := studyRows.Scan(&sSlug, &created); err == nil {
+					urls = append(urls, xmlURL{
+						Loc:        fmt.Sprintf("%s/study/%s", origin, sSlug),
+						LastMod:    created.UTC().Format("2006-01-02"),
+						ChangeFreq: "monthly",
+						Priority:   "0.8",
+					})
+				}
 			}
 		}
 	}
@@ -304,20 +329,88 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	clean := strings.Trim(reqPath, "/")
 	if clean == "" {
 		return metaInfo{
-			Title:       "Dnyansons — Free Developer Tools & Programming Interview Platform",
-			Description: "Free online developer tools for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron generation, and Regex testing—plus Go, PHP, and SQL interview prep.",
+			Title:       "Dnyansons — Custom Web & Application Software Development + Free Dev Tools",
+			Description: "Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.",
 			Canonical:   "/",
 		}, true
 	}
 
 	parts := strings.Split(clean, "/")
-	if parts[0] == "tools" && len(parts) == 2 {
-		key := parts[1]
-		if slug, ok := toolIDToSlug[key]; ok {
-			key = slug
+	if len(parts) == 1 {
+		switch parts[0] {
+		case "about":
+			return metaInfo{
+				Title:       "About Us — Engineering Team, Stack & Philosophy | Dnyansons",
+				Description: "Learn about Dnyansons Software & Web Engineering—our React, Go, PHP, Node.js, and MySQL stack, delivery standards, and open developer ecosystem.",
+				Canonical:   "/about",
+			}, true
+		case "services":
+			return metaInfo{
+				Title:       "Web & Application Software Development Services | Dnyansons",
+				Description: "Custom web apps, business application software, Go/Node.js/PHP backend APIs, and MySQL performance architecture delivered iteratively.",
+				Canonical:   "/services",
+			}, true
+		case "contact":
+			return metaInfo{
+				Title:       "Contact Us & Start a Software Project | Dnyansons",
+				Description: "Send your custom web application, backend API, or software project requirements to Dnyansons for an architecture plan and estimate.",
+				Canonical:   "/contact",
+			}, true
+		case "chatbot", "chat":
+			return metaInfo{
+				Title:       "Dnyansons Assistant — Project Scoping & Tech Stack Chatbot | Dnyansons",
+				Description: "Chat with the Dnyansons Assistant for software service details, stack recommendations, project timelines, and quick navigation to tools and study guides.",
+				Canonical:   "/chatbot",
+			}, true
+		case "sitemap":
+			return metaInfo{
+				Title:       "Sitemap & URL Directory | Dnyansons",
+				Description: "Browse all services, free developer tools, study guides, tech comparisons, and interview questions on Dnyansons.",
+				Canonical:   "/sitemap",
+			}, true
 		}
-		if m, ok := toolMeta[key]; ok {
-			return m, true
+	}
+
+	if parts[0] == "tools" {
+		if len(parts) == 1 {
+			return metaInfo{
+				Title:       "Free Developer Tools Hub — JSON, Base64, JWT, SQL, URL, Cron & Regex | Dnyansons",
+				Description: "Zero-clutter online developer utilities for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron scheduling, and Regex testing.",
+				Canonical:   "/tools",
+			}, true
+		}
+		if len(parts) == 2 {
+			key := parts[1]
+			if slug, ok := toolIDToSlug[key]; ok {
+				key = slug
+			}
+			if m, ok := toolMeta[key]; ok {
+				return m, true
+			}
+		}
+	}
+
+	if parts[0] == "study" {
+		if len(parts) == 1 {
+			return metaInfo{
+				Title:       "Developer Study Material & Engineering Cheatsheets | Dnyansons",
+				Description: "Structured study guides and cheatsheets for Go, React JS, MySQL/SQL, PHP 8, Node.js, and web application security.",
+				Canonical:   "/study",
+			}, true
+		}
+		if len(parts) == 2 && h.db != nil {
+			var title, summary string
+			err := h.db.QueryRow(
+				`SELECT title, summary FROM study_guides WHERE slug = ?`,
+				parts[1],
+			).Scan(&title, &summary)
+			if err == nil {
+				return metaInfo{
+					Title:       title + " | Dnyansons",
+					Description: summary,
+					Canonical:   "/study/" + parts[1],
+				}, true
+			}
 		}
 	}
 
@@ -353,7 +446,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				Canonical:   "/comparisons",
 			}, true
 		}
-		if len(parts) == 2 {
+		if len(parts) == 2 && h.db != nil {
 			var title, summary string
 			err := h.db.QueryRow(
 				`SELECT title, summary FROM tech_comparisons WHERE slug = ?`,
@@ -386,7 +479,7 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 		qSlug = parts[1]
 	}
 
-	if qSlug != "" {
+	if qSlug != "" && h.db != nil {
 		var title, summary, cat string
 		err := h.db.QueryRow(
 			`SELECT title, summary, category FROM interview_questions WHERE slug = ?`,

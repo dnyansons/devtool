@@ -3,11 +3,19 @@ import { api } from './api/client';
 import { parsePathToRoute, routeToPath, applyDocumentSEO } from './utils/seoRouter';
 import Layout from './components/Layout';
 import CommandPalette from './components/CommandPalette';
+import { INITIAL_CHAT_MESSAGES } from './components/ChatbotPanel';
 import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
+import ServicesPage from './pages/ServicesPage';
+import ContactPage from './pages/ContactPage';
+import ChatbotPage from './pages/ChatbotPage';
+import ToolsHubPage from './pages/ToolsHubPage';
+import StudyHubPage from './pages/StudyHubPage';
 import InterviewHub from './pages/InterviewHub';
 import QuestionDetail from './pages/QuestionDetail';
 import AiToolsHub from './pages/AiToolsHub';
 import ComparisonsHub from './pages/ComparisonsHub';
+import SitemapPage from './pages/SitemapPage';
 import JsonTool from './tools/JsonTool';
 import Base64Tool from './tools/Base64Tool';
 import JwtTool from './tools/JwtTool';
@@ -35,16 +43,19 @@ const AI_TOOL_COMPONENTS = {
 
 export default function App() {
   const [route, setRoute] = useState(() => parsePathToRoute(window.location.pathname));
-  const [theme, setTheme] = useState(() => localStorage.getItem('Dnyansons_theme') || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('Dnyansons_theme_v2') || 'light');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState(INITIAL_CHAT_MESSAGES);
   const [health, setHealth] = useState(null);
   const [stats, setStats] = useState(null);
   const [allQuestions, setAllQuestions] = useState([]);
   const [allComparisons, setAllComparisons] = useState([]);
+  const [allStudyGuides, setAllStudyGuides] = useState([]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('Dnyansons_theme', theme);
+    localStorage.setItem('Dnyansons_theme_v2', theme);
   }, [theme]);
 
   const refreshStats = useCallback(() => {
@@ -56,6 +67,7 @@ export default function App() {
     refreshStats();
     api.listQuestions().then((r) => setAllQuestions(r.questions || [])).catch(() => {});
     api.listComparisons().then((r) => setAllComparisons(r.comparisons || [])).catch(() => {});
+    api.listStudyGuides().then((r) => setAllStudyGuides(r.guides || [])).catch(() => {});
   }, [refreshStats]);
 
   const navigate = useCallback(
@@ -79,13 +91,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    applyDocumentSEO(route, allQuestions, allComparisons);
+    applyDocumentSEO(route, allQuestions, allComparisons, allStudyGuides);
     // Normalize legacy/short URLs (e.g. /tools/json -> /tools/json-formatter-validator)
     const canonicalPath = routeToPath(route, allQuestions);
     if (canonicalPath && window.location.pathname !== canonicalPath && allQuestions.length > 0) {
       window.history.replaceState(route, '', canonicalPath);
     }
-  }, [route, allQuestions, allComparisons]);
+  }, [route, allQuestions, allComparisons, allStudyGuides]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -99,9 +111,36 @@ export default function App() {
   }, []);
 
   const renderPage = () => {
+    if (route.page === 'about') {
+      return <AboutPage onNavigate={navigate} stats={stats} />;
+    }
+    if (route.page === 'services') {
+      return <ServicesPage onNavigate={navigate} />;
+    }
+    if (route.page === 'contact') {
+      return <ContactPage preselectedService={route.service} onNavigate={navigate} />;
+    }
+    if (route.page === 'chatbot') {
+      return (
+        <ChatbotPage
+          messages={chatMessages}
+          setMessages={setChatMessages}
+          onNavigate={navigate}
+        />
+      );
+    }
+    if (route.page === 'tools-hub') {
+      return <ToolsHubPage onNavigate={navigate} stats={stats} />;
+    }
     if (route.page === 'tool') {
       const ToolComp = TOOL_COMPONENTS[route.id] || JsonTool;
       return <ToolComp />;
+    }
+    if (route.page === 'study') {
+      return <StudyHubPage onNavigate={navigate} />;
+    }
+    if (route.page === 'study-detail') {
+      return <StudyHubPage slug={route.slug} onNavigate={navigate} />;
     }
     if (route.page === 'ai-hub') {
       return <AiToolsHub onNavigate={navigate} />;
@@ -122,7 +161,23 @@ export default function App() {
     if (route.page === 'question') {
       return <QuestionDetail slug={route.slug} onNavigate={navigate} onStatsChange={refreshStats} />;
     }
-    return <HomePage onNavigate={navigate} stats={stats} />;
+    if (route.page === 'sitemap') {
+      return (
+        <SitemapPage
+          onNavigate={navigate}
+          questions={allQuestions}
+          comparisons={allComparisons}
+          studyGuides={allStudyGuides}
+        />
+      );
+    }
+    return (
+      <HomePage
+        onNavigate={navigate}
+        stats={stats}
+        onOpenChat={() => setChatOpen(true)}
+      />
+    );
   };
 
   return (
@@ -134,6 +189,10 @@ export default function App() {
       onOpenPalette={() => setPaletteOpen(true)}
       health={health}
       stats={stats}
+      chatOpen={chatOpen}
+      onToggleChat={setChatOpen}
+      chatMessages={chatMessages}
+      setChatMessages={setChatMessages}
     >
       {renderPage()}
       <CommandPalette
@@ -142,6 +201,7 @@ export default function App() {
         onNavigate={navigate}
         questions={allQuestions}
         comparisons={allComparisons}
+        studyGuides={allStudyGuides}
       />
     </Layout>
   );

@@ -1,214 +1,586 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
+  ArrowRight,
+  CheckCircle2,
+  Wrench,
+  BookOpen,
+  Terminal,
+  Sparkles,
+  Scale,
+  MessageSquare,
+  MessageCircle,
+  Mail,
+  Building2,
   Braces,
-  Binary,
   KeyRound,
   Database,
-  Link2,
-  Clock,
   Regex,
-  ArrowRight,
-  Sparkles,
-  CheckCircle2,
-  Bookmark,
-  Terminal,
-  FileCode2,
-  Wand2,
-  Scale,
+  Briefcase,
+  Code2,
+  GraduationCap,
 } from 'lucide-react';
-import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
-
-const TOOL_ICONS = {
+import { COMPANY_SERVICES, COMPANY_CONTACT, ENGINEERING_PROCESS, DEVELOPER_TOOLS } from '../data/catalog';
+const QUICK_TOOL_ICONS = {
   json: Braces,
-  base64: Binary,
   jwt: KeyRound,
   sql: Database,
-  url: Link2,
-  cron: Clock,
   regex: Regex,
 };
 
-export default function HomePage({ onNavigate, stats }) {
-  const catMap = {};
-  (stats?.categories || []).forEach((c) => {
-    catMap[c.category] = c;
-  });
+const SERVICE_IMAGES = {
+  'web-apps': {
+    src: '/images/about-web-mobile.jpg',
+    alt: 'Custom Web Applications flat vector illustration showing browser and mobile layouts',
+  },
+  'application-software': {
+    src: '/images/about-software-dev.jpg',
+    alt: 'Application and Business Software flat vector illustration showing code architecture',
+  },
+  'backend-apis': {
+    src: '/images/about-devops-infra.jpg',
+    alt: 'Backend Systems and API Engineering flat vector illustration showing build and deploy pipeline',
+  },
+  'database-architecture': {
+    src: '/images/home-database-perf.jpg',
+    alt: 'MySQL and Performance Optimization flat vector illustration showing database and speed metrics',
+  },
+};
+
+function useRevealOnScroll(containerRef) {
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return undefined;
+
+    const nodes = Array.from(root.querySelectorAll('[data-reveal]'));
+    if (!nodes.length) return undefined;
+
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion || typeof IntersectionObserver === 'undefined') {
+      nodes.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const viewportLimit = window.innerHeight * 0.94;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+            entry.target.classList.remove('reveal-pending');
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    nodes.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportLimit) {
+        el.classList.add('is-visible');
+      } else {
+        el.classList.add('reveal-pending');
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [containerRef]);
+}
+
+export default function HomePage({ onNavigate, stats, onOpenChat }) {
+  const pageRef = useRef(null);
+  const heroStageRef = useRef(null);
+  const featuredTools = DEVELOPER_TOOLS.filter((t) => ['json', 'jwt', 'sql', 'regex'].includes(t.id));
+  const questionTotal = stats?.total_questions || 205;
+
+  useRevealOnScroll(pageRef);
+
+  const handleHeroMove = (e) => {
+    const el = heroStageRef.current;
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.classList.add('is-tilting');
+    el.style.setProperty('--rx', `${(-ny * 8).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${(nx * 9).toFixed(2)}deg`);
+    el.style.setProperty('--glare-x', `${((nx + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--glare-y', `${((ny + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const handleHeroLeave = () => {
+    const el = heroStageRef.current;
+    if (!el) return;
+    el.classList.remove('is-tilting');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
 
   return (
-    <div>
-      <section className="hero-banner">
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 10 }} className="badge badge-accent">
-            <Sparkles size={12} /> Go + MySQL + React Developer Workspace
+    <div ref={pageRef} className="company-container home-page">
+      {/* Hero Section */}
+      <section className="company-hero">
+        <div className="company-hero-card">
+          <div>
+            <div className="badge badge-accent home-hero-stagger" style={{ marginBottom: 10, '--hero-delay': '0ms' }}>
+              <Sparkles size={12} /> Software &amp; Web Development Company
+            </div>
+            <h1 className="company-h1 home-hero-stagger" style={{ '--hero-delay': '60ms' }}>
+              We Build Reliable <span className="text-gradient">Websites, Web Apps &amp; Business Software</span>.
+            </h1>
+            <p className="company-lead home-hero-stagger" style={{ marginBottom: 12, '--hero-delay': '120ms' }}>
+              Looking to launch a custom website, SaaS platform, or business management application? Dnyansons builds
+              fast, secure software in <strong>React, Go, PHP, Node.js &amp; MySQL</strong>—and backs it with free
+              developer tools and study guides anyone can try live.
+            </p>
+
+            <div className="hero-checks home-hero-stagger" style={{ '--hero-delay': '180ms' }}>
+              <span className="hero-check-item">
+                <CheckCircle2 size={14} color="var(--green)" /> 2–4 Week MVP Delivery
+              </span>
+              <span className="hero-check-item">
+                <CheckCircle2 size={14} color="var(--green)" /> 100% Code Ownership
+              </span>
+              <span className="hero-check-item">
+                <CheckCircle2 size={14} color="var(--green)" /> Direct WhatsApp Support
+              </span>
+            </div>
+
+            <div className="hero-cta-row home-hero-stagger" style={{ '--hero-delay': '240ms' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onNavigate({ page: 'contact' })}
+              >
+                Start Your Project <ArrowRight size={14} />
+              </button>
+              <a
+                href={COMPANY_CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <MessageCircle size={14} /> WhatsApp Chat
+              </a>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onNavigate({ page: 'services' })}
+              >
+                Explore Services
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => (onOpenChat ? onOpenChat() : onNavigate({ page: 'chatbot' }))}
+              >
+                <MessageSquare size={14} color="var(--cyan)" /> Ask Bot
+              </button>
+            </div>
           </div>
-          <h1 className="hero-title">Free Developer Tools & Interview Mastery</h1>
-          <p className="hero-desc">
-            Zero-clutter utilities for JSON, Base64, JWT, SQL, URLs, Cron, and Regex—paired with AI Code & SQL
-            assistants, tech comparisons, and a Go, PHP, and MySQL programming interview platform.
-          </p>
+
+          <div className="hero-visual-wrap">
+            <div
+              ref={heroStageRef}
+              className="home-hero-stage"
+              onMouseMove={handleHeroMove}
+              onMouseLeave={handleHeroLeave}
+            >
+              <div className="home-hero-orbit-glow" aria-hidden="true" />
+
+              <div className="hero-float-chip hero-float-chip-top" aria-hidden="true">
+                <span className="hero-live-dot" />
+                <span>React · Go · PHP · MySQL</span>
+              </div>
+
+              <div className="home-hero-float">
+                <div className="home-hero-tilt">
+                  <div className="home-hero-img-frame">
+                    <img
+                      src="/images/home-hero-studio.jpg"
+                      alt="Custom web applications, mobile screens, and software architecture illustration"
+                      className="about-illustration-img home-hero-img"
+                    />
+                    <div className="home-hero-glare" aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="hero-float-chip hero-float-chip-bottom" aria-hidden="true">
+                <Sparkles size={12} color="var(--cyan)" />
+                <span>Custom Code &amp; Fast Launch</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div className="card-flat" style={{ padding: '12px 16px', minWidth: 130 }}>
-            <div style={{ fontSize: 11, color: 'var(--text-dim)', fontWeight: 700 }}>INTERVIEW SOLVED</div>
-            <div style={{ fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <CheckCircle2 size={18} color="var(--green)" />
-              {stats ? `${stats.total_solved}/${stats.total_questions}` : '—'}
+        {/* 3 Clear Paths: Easy to Understand Who Each Section Serves */}
+        <div className="audience-strip">
+          <div
+            data-reveal
+            className="audience-card home-reveal"
+            style={{ '--reveal-delay': '60ms' }}
+            onClick={() => onNavigate({ page: 'services' })}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="badge badge-accent" style={{ width: 'fit-content' }}>
+                <Briefcase size={11} /> For Businesses
+              </span>
+              <strong style={{ fontSize: 13.5 }}>Custom Websites &amp; Software</strong>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                Need a web portal, SaaS app, API, or database optimization? View services &amp; timelines.
+              </span>
             </div>
+            <ArrowRight size={15} color="var(--accent-hover)" style={{ flexShrink: 0, marginTop: 4 }} />
           </div>
-          <div className="card-flat" style={{ padding: '12px 16px', minWidth: 120 }}>
-            <div style={{ fontSize: 11, color: 'var(--text-dim)', fontWeight: 700 }}>BOOKMARKS</div>
-            <div style={{ fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Bookmark size={18} color="var(--amber)" />
-              {stats ? stats.total_bookmarks : '—'}
+
+          <div
+            data-reveal
+            className="audience-card home-reveal"
+            style={{ '--reveal-delay': '130ms' }}
+            onClick={() => onNavigate({ page: 'tools-hub' })}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="badge badge-cyan" style={{ width: 'fit-content' }}>
+                <Code2 size={11} /> For Developers
+              </span>
+              <strong style={{ fontSize: 13.5 }}>Free Daily Developer Tools</strong>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                Format JSON/SQL, decode JWTs, test Regex, generate Cron schedules, and explain code.
+              </span>
             </div>
+            <ArrowRight size={15} color="var(--cyan)" style={{ flexShrink: 0, marginTop: 4 }} />
+          </div>
+
+          <div
+            data-reveal
+            className="audience-card home-reveal"
+            style={{ '--reveal-delay': '200ms' }}
+            onClick={() => onNavigate({ page: 'study' })}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="badge badge-easy" style={{ width: 'fit-content' }}>
+                <GraduationCap size={11} /> For Learners
+              </span>
+              <strong style={{ fontSize: 13.5 }}>Study Material &amp; Interview Prep</strong>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                Read stack cheatsheets, compare technologies, and practice {questionTotal}+ coding questions.
+              </span>
+            </div>
+            <ArrowRight size={15} color="var(--green)" style={{ flexShrink: 0, marginTop: 4 }} />
           </div>
         </div>
       </section>
 
-      {/* Highest Priority: Free Developer Tools */}
-      <div className="toolbar">
-        <div>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Free Developer Tools</h2>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            Highest priority daily utilities with MySQL preset saving
+      {/* Services Section with Flat-Vector Illustrations */}
+      <section className="company-section">
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span className="priority-pill">WHAT WE BUILD FOR YOU</span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Web &amp; Application Software Services
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 640 }}>
+              Clear scope, clean code, and reliable databases—pick a service below or ask our team what fits best.
+            </p>
           </div>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'services' })}>
+            View All Services <ArrowRight size={13} />
+          </button>
         </div>
-        <span className="priority-pill">7 ESSENTIAL TOOLS</span>
-      </div>
 
-      <div className="grid-cards" style={{ marginBottom: 32 }}>
-        {DEVELOPER_TOOLS.map((tool) => {
-          const Icon = TOOL_ICONS[tool.id] || Braces;
-          return (
+        <div className="company-grid-2">
+          {COMPANY_SERVICES.map((svc, idx) => (
             <div
-              key={tool.id}
-              className="tool-card"
-              onClick={() => onNavigate({ page: 'tool', id: tool.id })}
+              key={svc.id}
+              data-reveal
+              className="service-card home-reveal"
+              style={{ '--reveal-delay': `${idx * 75}ms` }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div
-                  className="icon-box"
-                  style={{ background: `${tool.accent}22`, border: `1px solid ${tool.accent}44` }}
-                >
-                  <Icon size={18} color={tool.accent} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span className="badge" style={{ background: `${svc.accent}22`, color: svc.accent, width: 'fit-content' }}>
+                    {svc.badge}
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{svc.title}</h3>
                 </div>
-                <ArrowRight size={15} color="var(--text-dim)" />
+                {SERVICE_IMAGES[svc.id] && (
+                  <div className="home-service-thumb">
+                    <img
+                      src={SERVICE_IMAGES[svc.id].src}
+                      alt={SERVICE_IMAGES[svc.id].alt}
+                      className="about-illustration-img"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
               </div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>{tool.name}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{tool.tagline}</div>
-            </div>
-          );
-        })}
-      </div>
 
-      {/* AI Tools & Tech Comparisons */}
-      <div className="toolbar">
-        <div>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={18} color="#8b5cf6" /> AI Tools & Tech Comparisons
-          </h2>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            AST-powered code explainer, natural-language SQL builder, and architecture tradeoff guides
-          </div>
-        </div>
-      </div>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                {svc.description}
+              </p>
 
-      <div className="grid-cards" style={{ marginBottom: 32 }}>
-        {AI_TOOLS.map((tool) => {
-          const Icon = tool.id === 'explain-code' ? FileCode2 : Wand2;
-          return (
-            <div
-              key={tool.id}
-              className="tool-card"
-              onClick={() => onNavigate({ page: 'ai-tool', id: tool.id })}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div
-                  className="icon-box"
-                  style={{ background: `${tool.accent}22`, border: `1px solid ${tool.accent}44` }}
-                >
-                  <Icon size={18} color={tool.accent} />
-                </div>
-                <ArrowRight size={15} color="var(--text-dim)" />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                {svc.deliverables.map((item) => (
+                  <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                    <CheckCircle2 size={13} color="var(--green)" style={{ flexShrink: 0 }} />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>{tool.name}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{tool.tagline}</div>
-            </div>
-          );
-        })}
-        <div
-          className="tool-card"
-          onClick={() => onNavigate({ page: 'comparisons' })}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div
-              className="icon-box"
-              style={{ background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.35)' }}
-            >
-              <Scale size={18} color="#f59e0b" />
-            </div>
-            <ArrowRight size={15} color="var(--text-dim)" />
-          </div>
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Developer Tech Comparisons</div>
-          <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            Go vs PHP, MySQL vs PostgreSQL, REST vs GraphQL, JWT vs Cookies, and Mutex vs Channels.
-          </div>
-        </div>
-      </div>
 
-      {/* Programming Interview Platform */}
-      <div className="toolbar">
-        <div>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Terminal size={18} color="var(--cyan)" /> Programming Interview Platform
-          </h2>
-          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            Curated Go, PHP, SQL questions, live coding challenges, output prediction, and practical exercises
-          </div>
-        </div>
-      </div>
-
-      <div className="grid-cards">
-        {INTERVIEW_CATEGORIES.map((cat) => {
-          const st = catMap[cat.id];
-          const pct = st && st.total > 0 ? Math.round((st.solved / st.total) * 100) : 0;
-          return (
-            <div
-              key={cat.id}
-              className="tool-card"
-              onClick={() => onNavigate({ page: 'interview', category: cat.id })}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="badge" style={{ background: `${cat.accent}22`, color: cat.accent }}>
-                  {st ? `${st.total} Questions` : 'Explore'}
-                </span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>{pct}% done</span>
-              </div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>{cat.name}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{cat.description}</div>
               <div
                 style={{
-                  height: 6,
-                  borderRadius: 999,
-                  background: 'var(--surface-3)',
-                  overflow: 'hidden',
                   marginTop: 'auto',
+                  paddingTop: 10,
+                  borderTop: '1px solid var(--border)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
                 }}
               >
-                <div
-                  style={{
-                    width: `${pct}%`,
-                    height: '100%',
-                    background: cat.accent,
-                    transition: 'width 0.3s ease',
-                  }}
-                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                  {svc.stacks.map((st) => (
+                    <span key={st} className="nav-badge">
+                      {st}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => onNavigate({ page: 'contact', service: svc.title })}
+                >
+                  Inquire <ArrowRight size={13} />
+                </button>
               </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Simple 4-Step Delivery Process */}
+      <section className="company-section" style={{ paddingTop: 10 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span className="badge badge-cyan">HOW IT WORKS</span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              4 Simple Steps From Idea to Launch
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 660 }}>
+              No hidden complexity—you see working progress every week and own the entire codebase.
+            </p>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'about' })}>
+            <Building2 size={14} /> About Us
+          </button>
+        </div>
+
+        <div className="company-grid-4">
+          {ENGINEERING_PROCESS.map((p, idx) => (
+            <div
+              key={p.step}
+              data-reveal
+              className="process-card home-reveal"
+              style={{ '--reveal-delay': `${idx * 75}ms` }}
+            >
+              <span className="process-step-pill mono">STEP {p.step}</span>
+              <strong style={{ fontSize: 14 }}>{p.title}</strong>
+              <span style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>{p.detail}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Free Developer Ecosystem Section with Flat-Vector Illustrations */}
+      <section className="company-section" style={{ paddingTop: 8 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span className="badge badge-accent">FREE DEVELOPER STUDIO</span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Explore Our Tools, Study Material &amp; Interview Hub
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 680 }}>
+              Built in-house on Go, MySQL, and React—try our utilities or practice programming interviews for free.
+            </p>
+          </div>
+        </div>
+
+        <div className="company-grid-3" style={{ marginBottom: 14 }}>
+          <div
+            data-reveal
+            className="service-card home-reveal"
+            style={{ cursor: 'pointer', '--reveal-delay': '0ms' }}
+            onClick={() => onNavigate({ page: 'tools-hub' })}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <span className="priority-pill">7 TOOLS + AI</span>
+              <Wrench size={16} color="var(--accent-hover)" />
+            </div>
+            <div className="home-studio-img-frame">
+              <img
+                src="/images/home-dev-tools.jpg"
+                alt="Free Developer Tools and AI Code Utilities flat vector illustration"
+                className="about-illustration-img"
+                loading="lazy"
+              />
+            </div>
+            <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800 }}>Free Developer Tools</h3>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              JSON formatter, Base64 codec, JWT verifier, SQL formatter, URL builder, Cron scheduler, Regex tester, plus
+              AI Code Explainer &amp; SQL Generator.
+            </p>
+            <div style={{ marginTop: 'auto', fontSize: 12.5, fontWeight: 700, color: 'var(--accent-hover)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Open Tools Workspace <ArrowRight size={13} className="studio-link-arrow" />
+            </div>
+          </div>
+
+          <div
+            data-reveal
+            className="service-card home-reveal"
+            style={{ cursor: 'pointer', '--reveal-delay': '80ms' }}
+            onClick={() => onNavigate({ page: 'study' })}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <span className="badge badge-easy">STUDY GUIDES</span>
+              <BookOpen size={16} color="var(--green)" />
+            </div>
+            <div className="home-studio-img-frame">
+              <img
+                src="/images/home-study-guides.jpg"
+                alt="Technical Study Material and Cheatsheets flat vector illustration"
+                className="about-illustration-img"
+                loading="lazy"
+              />
+            </div>
+            <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800 }}>Study Material &amp; Cheatsheets</h3>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Structured lessons, code patterns, and production cheatsheets for Go, React JS, MySQL, PHP 8, Node.js,
+              and Web Security.
+            </p>
+            <div style={{ marginTop: 'auto', fontSize: 12.5, fontWeight: 700, color: 'var(--green)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Browse Study Guides <ArrowRight size={13} className="studio-link-arrow" />
+            </div>
+          </div>
+
+          <div
+            data-reveal
+            className="service-card home-reveal"
+            style={{ cursor: 'pointer', '--reveal-delay': '160ms' }}
+            onClick={() => onNavigate({ page: 'interview', category: 'go' })}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <span className="badge badge-cyan">{questionTotal}+ QUESTIONS</span>
+              <Terminal size={16} color="var(--cyan)" />
+            </div>
+            <div className="home-studio-img-frame">
+              <img
+                src="/images/home-interview-prep.jpg"
+                alt="Interview Prep platform flat vector illustration"
+                className="about-illustration-img"
+                loading="lazy"
+              />
+            </div>
+            <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800 }}>Interview Prep Platform</h3>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Go, PHP, SQL, React, and Node.js interview questions, live code execution challenges, output prediction,
+              and MySQL practical exercises.
+            </p>
+            <div style={{ marginTop: 'auto', fontSize: 12.5, fontWeight: 700, color: 'var(--cyan)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Start Interview Practice <ArrowRight size={13} className="studio-link-arrow" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-reveal
+          className="card-flat home-reveal"
+          style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+        >
+          <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-muted)' }}>Quick Launch Utilities:</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {featuredTools.map((tool) => {
+              const Icon = QUICK_TOOL_ICONS[tool.id] || Wrench;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => onNavigate({ page: 'tool', id: tool.id })}
+                >
+                  <Icon size={13} color={tool.accent} /> {tool.shortName}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => onNavigate({ page: 'comparisons' })}
+            >
+              <Scale size={13} color="#f59e0b" /> Tech Comparisons
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom Consultation CTA Banner with Flat-Vector Illustration */}
+      <section className="company-section" style={{ paddingTop: 10, paddingBottom: 42 }}>
+        <div data-reveal className="hero-banner home-reveal" style={{ marginBottom: 0 }}>
+          <div className="cta-banner-grid">
+            <div>
+              <span className="badge badge-easy" style={{ marginBottom: 8 }}>
+                DIRECT CONTACT: {COMPANY_CONTACT.name} · {COMPANY_CONTACT.phoneDisplay} · {COMPANY_CONTACT.email}
+              </span>
+              <h2 style={{ margin: '0 0 6px 0', fontSize: 16, fontWeight: 800 }}>
+                Ready to Build Your Next Web App or Software Platform?
+              </h2>
+              <p className="hero-desc" style={{ marginBottom: 14 }}>
+                Send your project requirements on our Contact page, email {COMPANY_CONTACT.email}, chat directly with{' '}
+                {COMPANY_CONTACT.name} on WhatsApp, or ask our interactive Assistant Bot.
+              </p>
+              <div className="hero-cta-row">
+                <button type="button" className="btn btn-primary" onClick={() => onNavigate({ page: 'contact' })}>
+                  Go to Contact Page <ArrowRight size={14} />
+                </button>
+                <a
+                  href={COMPANY_CONTACT.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                >
+                  <MessageCircle size={14} /> WhatsApp Chat
+                </a>
+                <a
+                  href={COMPANY_CONTACT.emailHref}
+                  className="btn"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Mail size={14} color="var(--accent-hover)" /> {COMPANY_CONTACT.email}
+                </a>
+                <button type="button" className="btn" onClick={() => onNavigate({ page: 'chatbot' })}>
+                  <MessageSquare size={14} color="var(--cyan)" /> Open Assistant
+                </button>
+              </div>
+            </div>
+            <div className="home-cta-img-frame">
+              <img
+                src="/images/about-it-consulting.jpg"
+                alt="Project consultation and IT strategy flat vector illustration"
+                className="about-illustration-img"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"hash"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -53,6 +54,11 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
+	log.Printf("tools handler error (%s): %v", contextMsg, err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 }
 
 func decodeBody(r *http.Request, dst any) error {
@@ -1331,13 +1337,17 @@ func TestRegex(req regexRequest) regexResponse {
 // --- Saved Tool Snippets (MySQL) ---
 
 func sessionKeyFromRequest(r *http.Request) string {
-	if s := strings.TrimSpace(r.Header.Get("X-Session-Key")); s != "" {
-		return s
+	s := strings.TrimSpace(r.Header.Get("X-Session-Key"))
+	if s == "" {
+		s = strings.TrimSpace(r.URL.Query().Get("session_key"))
 	}
-	if s := strings.TrimSpace(r.URL.Query().Get("session_key")); s != "" {
-		return s
+	if s == "" {
+		return "default-workspace"
 	}
-	return "default-workspace"
+	if len(s) > 120 {
+		return s[:120]
+	}
+	return s
 }
 
 func (h *Handler) listSnippets(w http.ResponseWriter, r *http.Request) {
@@ -1355,7 +1365,7 @@ func (h *Handler) listSnippets(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "listSnippets", err)
 		return
 	}
 	defer rows.Close()
@@ -1364,7 +1374,7 @@ func (h *Handler) listSnippets(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var s models.ToolSnippet
 		if err := rows.Scan(&s.ID, &s.SessionKey, &s.ToolSlug, &s.Title, &s.Input, &s.ConfigJSON, &s.CreatedAt); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "listSnippets:scan", err)
 			return
 		}
 		items = append(items, s)
@@ -1390,13 +1400,16 @@ func (h *Handler) createSnippet(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.ConfigJSON == "" {
 		body.ConfigJSON = "{}"
+	} else if !json.Valid([]byte(body.ConfigJSON)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "config_json must be valid JSON"})
+		return
 	}
 	res, err := h.db.Exec(
 		`INSERT INTO tool_snippets (session_key, tool_slug, title, input_payload, config_json) VALUES (?, ?, ?, ?, ?)`,
 		sessionKey, body.ToolSlug, body.Title, body.Input, body.ConfigJSON,
 	)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "createSnippet", err)
 		return
 	}
 	id, _ := res.LastInsertId()
@@ -1412,7 +1425,7 @@ func (h *Handler) deleteSnippet(w http.ResponseWriter, r *http.Request) {
 	}
 	_, err = h.db.Exec(`DELETE FROM tool_snippets WHERE id = ? AND session_key = ?`, id, sessionKey)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "deleteSnippet", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

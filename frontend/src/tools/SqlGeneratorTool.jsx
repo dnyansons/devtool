@@ -83,8 +83,8 @@ export default function SqlGeneratorTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Wand2 size={22} color="#06b6d4" /> AI SQL Generator
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Wand2 size={18} color="#06b6d4" /> AI SQL Generator
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Describe your query in plain English, inspect clause reasoning, and execute directly on live MySQL sandbox tables.

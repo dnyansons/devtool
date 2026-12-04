@@ -184,3 +184,92 @@ export const AI_TOOLS = [
   },
 ];
 
+export const COMPANY_SERVICES = [
+  {
+    id: 'web-apps',
+    title: 'Custom Web Applications',
+    badge: 'Core Service',
+    accent: '#6366f1',
+    description:
+      'Responsive SaaS products, customer portals, and internal dashboards engineered with React JS, Go, PHP, and Node.js.',
+    deliverables: ['React SPA & SSR UIs', 'Role-Based Access & Auth', 'High-Speed REST APIs'],
+    stacks: ['React JS', 'Go', 'PHP 8', 'Node.js'],
+  },
+  {
+    id: 'application-software',
+    title: 'Application & Business Software',
+    badge: 'End-to-End',
+    accent: '#06b6d4',
+    description:
+      'Tailored software systems for operations, workflow automation, billing, inventory, and multi-tenant B2B platforms.',
+    deliverables: ['Custom Business Logic', 'Automated Reporting', 'Legacy Modernization'],
+    stacks: ['Go', 'MySQL', 'PHP', 'REST JSON'],
+  },
+  {
+    id: 'backend-apis',
+    title: 'Backend Systems & API Engineering',
+    badge: 'High Concurrency',
+    accent: '#10b981',
+    description:
+      'Resilient backend services, webhook processors, scheduled background workers, and clean third-party integrations.',
+    deliverables: ['Microservices & Monoliths', 'JWT / Session Auth', 'Rate Limiting & Security'],
+    stacks: ['Go 1.22+', 'Node.js', 'Docker / Linux'],
+  },
+  {
+    id: 'database-architecture',
+    title: 'MySQL & Performance Optimization',
+    badge: 'Reliability',
+    accent: '#f59e0b',
+    description:
+      'Schema design, composite indexing, slow-query elimination, and safe database migrations built for growing workloads.',
+    deliverables: ['Schema & Index Audits', 'Query Tuning (EXPLAIN)', 'Zero-Downtime Rollouts'],
+    stacks: ['MySQL / InnoDB', 'SQL Tuning', 'Caching'],
+  },
+];
+
+export const ENGINEERING_PROCESS = [
+  {
+    step: '01',
+    title: 'Discovery & Architecture',
+    detail: 'We align on business goals, user flows, MySQL schema design, and stack tradeoffs before writing code.',
+  },
+  {
+    step: '02',
+    title: 'Iterative Sprint Builds',
+    detail: 'Weekly working releases with clean Go, PHP, Node.js, and React codebases you can inspect and test live.',
+  },
+  {
+    step: '03',
+    title: 'Automated QA & Security',
+    detail: 'Unit and integration tests, query safety checks, input validation, and performance profiling built in.',
+  },
+  {
+    step: '04',
+    title: 'Launch & Long-Term Care',
+    detail: 'Smooth production rollout, SEO/monitoring setup, documentation, and ongoing feature velocity.',
+  },
+];
+
+export const STUDY_STACKS = [
+  { id: 'all', label: 'All Guides', accent: '#6366f1' },
+  { id: 'go', label: 'Go (Golang)', accent: '#06b6d4' },
+  { id: 'react', label: 'React JS', accent: '#38bdf8' },
+  { id: 'sql', label: 'MySQL / SQL', accent: '#10b981' },
+  { id: 'php', label: 'PHP 8+', accent: '#8b5cf6' },
+  { id: 'nodejs', label: 'Node.js', accent: '#22c55e' },
+  { id: 'architecture', label: 'Security & Architecture', accent: '#f59e0b' },
+];
+
+export const COMPANY_CONTACT = {
+  name: 'Manoj Manohar ',
+  email: 'support@dnyansons.com',
+  emailHref: 'mailto:support@dnyansons.com',
+  phoneDisplay: '+91 8459504084',
+  phoneHref: 'tel:+918459504084',
+  whatsappNumber: '918459504084',
+  whatsappUrl:
+    'https://wa.me/918459504084?text=Hello%20Manoj%20Manohar %20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
+};
+
+
+

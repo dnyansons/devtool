@@ -138,3 +138,46 @@ type TechComparison struct {
 	CreatedAt    time.Time       `json:"created_at"`
 }
 
+// ContactInquiry stores inbound software/web project inquiries from the company homepage.
+type ContactInquiry struct {
+	ID         int64     `json:"id"`
+	SessionKey string    `json:"session_key,omitempty"`
+	Name       string    `json:"name"`
+	Email      string    `json:"email"`
+	Company    string    `json:"company,omitempty"`
+	Service    string    `json:"service"`
+	TechStack  string    `json:"tech_stack,omitempty"`
+	Budget     string    `json:"budget,omitempty"`
+	Message    string    `json:"message"`
+	Status     string    `json:"status"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+// StudySection represents a structured lesson unit within a study guide.
+type StudySection struct {
+	Heading     string `json:"heading"`
+	Body        string `json:"body"`
+	CodeSnippet string `json:"code_snippet,omitempty"`
+	Language    string `json:"language,omitempty"`
+	KeyTakeaway string `json:"key_takeaway,omitempty"`
+}
+
+// StudyGuide models a stack-specific study guide and cheatsheet stored in MySQL.
+type StudyGuide struct {
+	ID                int64          `json:"id"`
+	Slug              string         `json:"slug"`
+	Title             string         `json:"title"`
+	Stack             string         `json:"stack"`
+	Level             string         `json:"level"`
+	ReadMinutes       int            `json:"read_minutes"`
+	Summary           string         `json:"summary"`
+	Sections          []StudySection `json:"sections"`
+	Cheatsheet        []string       `json:"cheatsheet"`
+	Tags              []string       `json:"tags"`
+	InterviewCategory string         `json:"interview_category,omitempty"`
+	RelatedToolID     string         `json:"related_tool_id,omitempty"`
+	RelatedComparison string         `json:"related_comparison,omitempty"`
+	CreatedAt         time.Time      `json:"created_at"`
+}
+
+

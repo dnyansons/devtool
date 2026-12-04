@@ -45,8 +45,8 @@ export default function Base64Tool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Binary size={22} color="#06b6d4" /> Base64 Encoder / Decoder
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Binary size={18} color="#06b6d4" /> Base64 Encoder / Decoder
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Encode or decode UTF-8 text and URL-safe Base64 payloads with live hex byte preview.

@@ -70,7 +70,10 @@ func EnsureSeeded(db *sql.DB) error {
 			return fmt.Errorf("seed question %s: %w", q.Slug, err)
 		}
 	}
-	return ensureSeededComparisons(db)
+	if err := ensureSeededComparisons(db); err != nil {
+		return err
+	}
+	return ensureSeededStudyGuides(db)
 }
 
 func mustJSON(v any) string {

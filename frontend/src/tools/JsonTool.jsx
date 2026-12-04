@@ -95,8 +95,8 @@ export default function JsonTool() {
     <div>
       <div className="toolbar">
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Braces size={22} color="#6366f1" /> JSON Formatter & Validator
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Braces size={18} color="#6366f1" /> JSON Formatter & Validator
           </h1>
           <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>
             Validate syntax with exact line/column diagnostics, beautify, minify, sort keys, or browse tree view.
