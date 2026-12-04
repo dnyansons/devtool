@@ -14,6 +14,7 @@ type Config struct {
 	CanonicalOrigin   string
 	GAMeasurementID   string
 	AnalyticsToken    string
+	AdminToken        string
 	AllowedOrigins    []string
 	TrustProxy        bool
 	RateLimitDisabled bool
@@ -39,13 +40,20 @@ func Load() Config {
 		mode = "local"
 	}
 
+	analyticsToken := strings.TrimSpace(getEnv("ANALYTICS_TOKEN", ""))
+	adminToken := strings.TrimSpace(getEnv("ADMIN_TOKEN", ""))
+	if adminToken == "" {
+		adminToken = analyticsToken
+	}
+
 	return Config{
 		Port:              getEnv("PORT", "8080"),
 		UnixSocket:        getEnv("UNIX_SOCKET", ""),
 		DistDir:           getEnv("DIST_DIR", ""),
 		CanonicalOrigin:   strings.TrimRight(strings.TrimSpace(getEnv("CANONICAL_ORIGIN", "")), "/"),
 		GAMeasurementID:   strings.TrimSpace(getEnv("GA_MEASUREMENT_ID", "")),
-		AnalyticsToken:    strings.TrimSpace(getEnv("ANALYTICS_TOKEN", "")),
+		AnalyticsToken:    analyticsToken,
+		AdminToken:        adminToken,
 		AllowedOrigins:    parseCSV(getEnv("ALLOWED_ORIGINS", "")),
 		TrustProxy:        parseBoolEnv("TRUST_PROXY"),
 		RateLimitDisabled: parseBoolEnv("RATE_LIMIT_DISABLED"),

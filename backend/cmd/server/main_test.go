@@ -241,5 +241,67 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 	}
 }
 
+func TestAdminRouteNoIndexFailClosedAndCORS(t *testing.T) {
+	distDir := t.TempDir()
+	indexHTML := `<!doctype html><html><head><title>Dnyansons</title></head><body><div id="root"><!--ssr-outlet--></div></body></html>`
+	if err := os.WriteFile(filepath.Join(distDir, "index.html"), []byte(indexHTML), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := config.Config{
+		DistDir:        distDir,
+		CanonicalOrigin: "https://www.dnyansons.com",
+		AllowedOrigins: []string{"https://www.dnyansons.com"},
+		CodeRunnerMode: "mock",
+	}
+	h := buildHandler(cfg, nil, nil)
+
+	// 1. /admin returns 200 OK for SPA hydration with strict noindex, nofollow
+	adminReq := httptest.NewRequest(http.MethodGet, "/admin", nil)
+	adminRec := httptest.NewRecorder()
+	h.ServeHTTP(adminRec, adminReq)
+	if adminRec.Code != http.StatusOK {
+		t.Fatalf("/admin status = %d, want 200", adminRec.Code)
+	}
+	adminBody := adminRec.Body.String()
+	if !strings.Contains(adminBody, `name="robots" content="noindex, nofollow"`) {
+		t.Fatalf("expected noindex meta tag on /admin, got:\n%s", adminBody)
+	}
+
+	// 2. /sitemap.xml must never list /admin
+	smReq := httptest.NewRequest(http.MethodGet, "/sitemap.xml", nil)
+	smRec := httptest.NewRecorder()
+	h.ServeHTTP(smRec, smReq)
+	if smRec.Code != http.StatusOK {
+		t.Fatalf("/sitemap.xml status = %d, want 200", smRec.Code)
+	}
+	if strings.Contains(smRec.Body.String(), "/admin") {
+		t.Fatalf("sitemap.xml must not expose /admin")
+	}
+
+	// 3. /api/admin/overview fails closed (503) when ADMIN_TOKEN is unset
+	apiReq := httptest.NewRequest(http.MethodGet, "/api/admin/overview", nil)
+	apiRec := httptest.NewRecorder()
+	h.ServeHTTP(apiRec, apiReq)
+	if apiRec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("/api/admin/overview status = %d, want 503", apiRec.Code)
+	}
+
+	// 4. Preflight CORS allows PATCH and X-Admin-Token
+	preReq := httptest.NewRequest(http.MethodOptions, "/api/admin/inquiries/1", nil)
+	preReq.Header.Set("Origin", "https://www.dnyansons.com")
+	preRec := httptest.NewRecorder()
+	h.ServeHTTP(preRec, preReq)
+	if preRec.Code != http.StatusNoContent {
+		t.Fatalf("OPTIONS status = %d, want 204", preRec.Code)
+	}
+	if methods := preRec.Header().Get("Access-Control-Allow-Methods"); !strings.Contains(methods, "PATCH") {
+		t.Fatalf("expected PATCH in Access-Control-Allow-Methods, got %q", methods)
+	}
+	if hdrs := preRec.Header().Get("Access-Control-Allow-Headers"); !strings.Contains(hdrs, "X-Admin-Token") || !strings.Contains(hdrs, "Authorization") {
+		t.Fatalf("expected X-Admin-Token and Authorization in Access-Control-Allow-Headers, got %q", hdrs)
+	}
+}
+
 
 

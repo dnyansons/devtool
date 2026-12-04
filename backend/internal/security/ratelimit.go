@@ -21,6 +21,7 @@ var (
 	tierContact = tierConfig{name: "contact", requestsPerMn: 5, burst: 3}
 	tierExec    = tierConfig{name: "exec", requestsPerMn: 15, burst: 5}
 	tierAI      = tierConfig{name: "ai", requestsPerMn: 30, burst: 10}
+	tierAdmin   = tierConfig{name: "admin", requestsPerMn: 60, burst: 20}
 	tierAPI     = tierConfig{name: "api", requestsPerMn: 120, burst: 30}
 )
 
@@ -54,6 +55,9 @@ func classifyRoute(method, path string) (tierConfig, bool) {
 	}
 	if method == http.MethodGet && path == "/api/health" {
 		return tierConfig{}, false
+	}
+	if strings.HasPrefix(path, "/api/admin/") {
+		return tierAdmin, true
 	}
 	if method == http.MethodPost && path == "/api/contact" {
 		return tierContact, true

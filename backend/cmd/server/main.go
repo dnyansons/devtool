@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"Dnyansons/internal/admin"
 	"Dnyansons/internal/aitools"
 	"Dnyansons/internal/analytics"
 	"Dnyansons/internal/chat"
@@ -141,6 +142,9 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 	analyticsHandler := analytics.NewHandler(appDB, cfg.AnalyticsToken)
 	analyticsHandler.RegisterRoutes(mux)
 
+	adminHandler := admin.NewHandler(appDB, sandboxDB, cfg)
+	adminHandler.RegisterRoutes(mux)
+
 	seoHandler := seo.NewHandler(appDB, cfg.CanonicalOrigin, cfg.GAMeasurementID)
 	seoHandler.RegisterRoutes(mux)
 
@@ -262,8 +266,8 @@ func corsMiddleware(cfg config.Config, next http.Handler) http.Handler {
 					w.Header().Set("Access-Control-Allow-Origin", origin)
 				}
 			}
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Session-Key")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Session-Key, X-Admin-Token, X-Analytics-Token")
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return

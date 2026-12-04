@@ -4,7 +4,7 @@ const DEFAULT_TITLE = 'Dnyansons — Custom Web & Application Software Developme
 const DEFAULT_DESC =
   'Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.';
 
-export const COMPANY_PAGES = ['home', 'about', 'services', 'contact', 'chatbot'];
+export const COMPANY_PAGES = ['home', 'about', 'services', 'contact', 'chatbot', 'admin'];
 
 export function isCompanyPage(page) {
   return COMPANY_PAGES.includes(page);
@@ -36,6 +36,7 @@ export function parsePathToRoute(pathname) {
     if (parts[0] === 'contact') return { page: 'contact' };
     if (parts[0] === 'chatbot' || parts[0] === 'chat') return { page: 'chatbot' };
     if (parts[0] === 'sitemap') return { page: 'sitemap' };
+    if (parts[0] === 'admin') return { page: 'admin' };
   }
 
   if (parts[0] === 'tools') {
@@ -95,6 +96,7 @@ export function routeToPath(route, questions = []) {
   if (route.page === 'contact') return '/contact';
   if (route.page === 'chatbot') return '/chatbot';
   if (route.page === 'sitemap') return '/sitemap';
+  if (route.page === 'admin') return '/admin';
   if (route.page === 'tools-hub') return '/tools';
 
   if (route.page === 'tool') {
@@ -184,6 +186,9 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
     title = 'Sitemap & URL Directory | Dnyansons';
     description =
       'Browse all services, free developer tools, study guides, tech comparisons, and interview questions on Dnyansons.';
+  } else if (route.page === 'admin') {
+    title = 'Admin Console | Dnyansons';
+    description = 'Protected Dnyansons operations console.';
   } else if (route.page === 'ai-hub') {
     title = 'AI Developer Tools — Code Explainer & SQL Generator | Dnyansons';
     description = 'AI-assisted developer tools for instant code explanations and schema-aware SQL generation.';
@@ -230,6 +235,11 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
   };
 
   setMeta('name', 'description', description);
+  setMeta(
+    'name',
+    'robots',
+    route.page === 'admin' ? 'noindex, nofollow' : 'index, follow'
+  );
   setMeta('property', 'og:title', title);
   setMeta('property', 'og:description', description);
   setMeta('name', 'twitter:title', title);

@@ -19,6 +19,7 @@ const QuestionDetail = lazy(() => import('./pages/QuestionDetail'));
 const AiToolsHub = lazy(() => import('./pages/AiToolsHub'));
 const ComparisonsHub = lazy(() => import('./pages/ComparisonsHub'));
 const SitemapPage = lazy(() => import('./pages/SitemapPage'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 const JsonTool = lazy(() => import('./tools/JsonTool'));
 const Base64Tool = lazy(() => import('./tools/Base64Tool'));
@@ -193,6 +194,9 @@ export default function App() {
           studyGuides={allStudyGuides}
         />
       );
+    }
+    if (route.page === 'admin') {
+      return <AdminDashboard onNavigate={navigate} />;
     }
     return (
       <HomePage

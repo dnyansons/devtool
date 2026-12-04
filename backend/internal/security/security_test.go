@@ -162,3 +162,28 @@ func TestValidatePublicHTTPSURL(t *testing.T) {
 	}
 }
 
+func TestIsTokenAuthorized(t *testing.T) {
+	reqEmpty := httptest.NewRequest(http.MethodGet, "/api/admin/overview", nil)
+	if IsTokenAuthorized(reqEmpty, "", "X-Admin-Token") {
+		t.Fatalf("empty expected token must never authorize")
+	}
+
+	reqHeader := httptest.NewRequest(http.MethodGet, "/api/admin/overview", nil)
+	reqHeader.Header.Set("X-Admin-Token", "my-secret")
+	if !IsTokenAuthorized(reqHeader, "my-secret", "X-Admin-Token") {
+		t.Fatalf("expected matching X-Admin-Token to authorize")
+	}
+
+	reqBearer := httptest.NewRequest(http.MethodGet, "/api/admin/overview", nil)
+	reqBearer.Header.Set("Authorization", "Bearer my-secret")
+	if !IsTokenAuthorized(reqBearer, "my-secret", "X-Admin-Token") {
+		t.Fatalf("expected matching Bearer token to authorize")
+	}
+
+	reqBad := httptest.NewRequest(http.MethodGet, "/api/admin/overview", nil)
+	reqBad.Header.Set("Authorization", "Bearer wrong")
+	if IsTokenAuthorized(reqBad, "my-secret", "X-Admin-Token") {
+		t.Fatalf("expected mismatched token to fail")
+	}
+}
+

@@ -463,7 +463,7 @@ func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distD
 		pageHTML = strings.Replace(pageHTML, "</head>", gaTags, 1)
 	}
 
-	if !found {
+	if !found || meta.Canonical == "/admin" {
 		pageHTML = strings.Replace(pageHTML, "</head>", "    <meta name=\"robots\" content=\"noindex, nofollow\" />\n  </head>", 1)
 	}
 	if strings.Contains(pageHTML, "<!--ssr-outlet-->") {
@@ -520,6 +520,12 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				Title:       "Sitemap & URL Directory | Dnyansons",
 				Description: "Browse all services, free developer tools, study guides, tech comparisons, and interview questions on Dnyansons.",
 				Canonical:   "/sitemap",
+			}, true
+		case "admin":
+			return metaInfo{
+				Title:       "Admin Console | Dnyansons",
+				Description: "Protected Dnyansons operations console.",
+				Canonical:   "/admin",
 			}, true
 		}
 	}

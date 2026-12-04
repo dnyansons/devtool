@@ -1,7 +1,6 @@
 package analytics
 
 import (
-	"crypto/subtle"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -105,20 +104,7 @@ func (h *Handler) handleEvent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) isAuthorized(r *http.Request) bool {
-	if h.token == "" {
-		return false
-	}
-	candidate := strings.TrimSpace(r.Header.Get("X-Analytics-Token"))
-	if candidate == "" {
-		auth := strings.TrimSpace(r.Header.Get("Authorization"))
-		if len(auth) > 7 && strings.EqualFold(auth[:7], "Bearer ") {
-			candidate = strings.TrimSpace(auth[7:])
-		}
-	}
-	if len(candidate) != len(h.token) {
-		return false
-	}
-	return subtle.ConstantTimeCompare([]byte(candidate), []byte(h.token)) == 1
+	return security.IsTokenAuthorized(r, h.token, "X-Analytics-Token")
 }
 
 type pathStat struct {
