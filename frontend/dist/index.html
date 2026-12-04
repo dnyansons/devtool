@@ -17,11 +17,113 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index.6d43fe33.js"></script>
-    <link rel="stylesheet" href="/assets/index.b0db56c7.css">
+    <style>
+      body {
+        margin: 0;
+      }
+      .boot-loader {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        gap: 14px;
+        background: #f4f6fb;
+        color: #0f172a;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .boot-orb {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+      }
+      .boot-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 3px solid rgba(79, 70, 229, 0.16);
+        border-top-color: #4f46e5;
+        border-right-color: #0891b2;
+        animation: bootSpin 0.85s linear infinite;
+      }
+      .boot-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+      }
+      .boot-title {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .boot-sub {
+        font-size: 12.5px;
+        color: #64748b;
+        font-weight: 500;
+      }
+      @keyframes bootSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        .boot-loader {
+          background: #080c14;
+          color: #f1f5f9;
+        }
+        .boot-ring {
+          border-color: rgba(99, 102, 241, 0.2);
+          border-top-color: #6366f1;
+          border-right-color: #06b6d4;
+        }
+        .boot-sub {
+          color: #94a3b8;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-ring {
+          animation: none;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index.00833b65.js"></script>
+    <link rel="stylesheet" href="/assets/index.8a873cfe.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-loader" role="status" aria-live="polite" aria-label="Loading Dnyansons">
+        <div class="boot-orb" aria-hidden="true">
+          <div class="boot-ring"></div>
+          <svg class="boot-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="boot-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4338ca" />
+                <stop offset="60%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#0891b2" />
+              </linearGradient>
+              <linearGradient id="boot-spark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#cffafe" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#boot-bg)" />
+            <path d="M22.5 20L11.5 32L22.5 44" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M41.5 20L52.5 32L41.5 44" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M32 16.5C33.2 26.8 35.2 28.8 43.5 32C35.2 35.2 33.2 37.2 32 47.5C30.8 37.2 28.8 35.2 20.5 32C28.8 28.8 30.8 26.8 32 16.5Z" fill="url(#boot-spark)" />
+          </svg>
+        </div>
+        <div class="boot-title">Dnyansons</div>
+        <div class="boot-sub">Loading workspace...</div>
+      </div>
+    </div>
     
   </body>
 </html>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Search, Bookmark, CheckCircle2, Circle, Clock, ArrowRight } from 'lucide-react';
 import { api } from '../api/client';
 import { INTERVIEW_CATEGORIES } from '../data/catalog';
+import { PageLoader } from '../components/Loader';
 
 export default function InterviewHub({ category, onNavigate, onStatsChange }) {
   const [questions, setQuestions] = useState([]);
@@ -94,7 +95,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
             />
           </div>
 
-          <select className="select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+          <select className="select interview-filter-select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
             <option value="all">All Difficulty</option>
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
@@ -102,7 +103,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
           </select>
 
           {(category === 'coding_challenge' || category === 'output_prediction' || category === 'practical_exercise') && (
-            <select className="select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <select className="select interview-filter-select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={language} onChange={(e) => setLanguage(e.target.value)}>
               <option value="all">All Languages</option>
               <option value="go">Go</option>
               <option value="php">PHP</option>
@@ -112,7 +113,7 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
             </select>
           )}
 
-          <select className="select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select className="select interview-filter-select" style={{ flex: '1 1 130px', maxWidth: 160 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">All Status</option>
             <option value="unsolved">Unsolved</option>
             <option value="attempted">Attempted</option>
@@ -130,9 +131,12 @@ export default function InterviewHub({ category, onNavigate, onStatsChange }) {
       </div>
 
       {loading ? (
-        <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading questions from MySQL...
-        </div>
+        <PageLoader
+          label="Loading interview questions"
+          sublabel="Fetching challenges and progress from MySQL..."
+          variant="list"
+          count={4}
+        />
       ) : questions.length === 0 ? (
         <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           No questions match the current filters.

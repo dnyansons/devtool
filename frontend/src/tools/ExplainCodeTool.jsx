@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FileCode2, Sparkles, AlertTriangle, CheckCircle2, Settings2 } from 'lucide-react';
 import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
+import { InlineSpinner } from '../components/Loader';
 
 const SAMPLES = {
   go: `package main
@@ -120,7 +121,8 @@ export default function ExplainCodeTool() {
             <Settings2 size={14} /> LLM Key
           </button>
           <button type="button" className="btn btn-primary btn-sm" disabled={loading} onClick={() => analyze()}>
-            <Sparkles size={14} /> {loading ? 'Analyzing...' : 'Explain Code'}
+            {loading ? <InlineSpinner size={14} /> : <Sparkles size={14} />}
+            {loading ? 'Analyzing...' : 'Explain Code'}
           </button>
         </div>
       </div>

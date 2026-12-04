@@ -68,14 +68,20 @@ export function BrandLogo({ size = 36, className = 'brand-logo' }) {
 /**
  * Shared Dnyansons brand mark + wordmark lockup used across header, sidebar, and footer.
  */
-export function BrandLockup({ subtitle = 'Software & Web Engineering', onClick, style }) {
+export function BrandLockup({ subtitle = 'Software & Web Engineering', onClick, style, href = '/' }) {
+  const handleClick = (e) => {
+    if (!onClick) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onClick(e);
+  };
   return (
-    <div className="brand" style={style} onClick={onClick}>
+    <a href={href} className="brand" style={{ textDecoration: 'none', color: 'inherit', ...style }} onClick={handleClick}>
       <BrandLogo />
       <div>
         <div className="brand-title">Dnyansons</div>
         <div className="brand-sub">{subtitle}</div>
       </div>
-    </div>
+    </a>
   );
 }

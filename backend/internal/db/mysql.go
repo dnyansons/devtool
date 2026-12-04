@@ -208,6 +208,20 @@ CREATE TABLE IF NOT EXISTS study_guides (
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	INDEX idx_study_stack (stack)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_analytics (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	session_key VARCHAR(120) NOT NULL DEFAULT '',
+	event_type VARCHAR(40) NOT NULL DEFAULT 'pageview',
+	path VARCHAR(255) NOT NULL,
+	title VARCHAR(255) NOT NULL DEFAULT '',
+	referrer VARCHAR(255) NOT NULL DEFAULT '',
+	meta_json JSON NOT NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_analytics_created (created_at),
+	INDEX idx_analytics_path (path),
+	INDEX idx_analytics_type (event_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `
 	_, err := d.Exec(schema)
 	return err

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Wand2, Sparkles, Play, Copy, Check, Settings2 } from 'lucide-react';
 import { api } from '../api/client';
 import SnippetBar from '../components/SnippetBar';
+import { InlineSpinner } from '../components/Loader';
 
 const DEFAULT_SCHEMA = `CREATE TABLE departments (
   id INT PRIMARY KEY,
@@ -49,19 +50,25 @@ export default function SqlGeneratorTool() {
   const [apiKey, setApiKey] = useState('');
   const [res, setRes] = useState(null);
   const [runRes, setRunRes] = useState(null);
+  const [generating, setGenerating] = useState(false);
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const generate = async (nextPrompt = prompt) => {
     if (!nextPrompt.trim()) return;
+    setGenerating(true);
     setRunRes(null);
-    const data = await api.sqlGenerator({
-      prompt: nextPrompt,
-      schema_sql: schemaSQL,
-      dialect,
-      api_key: apiKey,
-    });
-    setRes(data);
+    try {
+      const data = await api.sqlGenerator({
+        prompt: nextPrompt,
+        schema_sql: schemaSQL,
+        dialect,
+        api_key: apiKey,
+      });
+      setRes(data);
+    } finally {
+      setGenerating(false);
+    }
   };
 
   useEffect(() => {
@@ -145,8 +152,9 @@ export default function SqlGeneratorTool() {
               if (e.key === 'Enter') generate();
             }}
           />
-          <button type="button" className="btn btn-primary" onClick={() => generate()}>
-            <Sparkles size={15} /> Generate SQL
+          <button type="button" className="btn btn-primary" disabled={generating} onClick={() => generate()}>
+            {generating ? <InlineSpinner size={15} /> : <Sparkles size={15} />}
+            {generating ? 'Generating...' : 'Generate SQL'}
           </button>
         </div>
       </div>
@@ -185,7 +193,8 @@ export default function SqlGeneratorTool() {
                   {copied ? <Check size={13} color="var(--green)" /> : <Copy size={13} />} Copy
                 </button>
                 <button type="button" className="btn btn-sm btn-primary" disabled={running} onClick={runLiveSandbox}>
-                  <Play size={13} /> {running ? 'Running...' : 'Test in Live MySQL'}
+                  {running ? <InlineSpinner size={13} /> : <Play size={13} />}
+                  {running ? 'Running...' : 'Test in Live MySQL'}
                 </button>
               </div>
             </div>

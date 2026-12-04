@@ -37,6 +37,7 @@ import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS, COMPANY_CONTACT } from
 import { isCompanyPage } from '../utils/seoRouter';
 import ChatbotWidget from './ChatbotWidget';
 import { BrandLockup } from './BrandLogo';
+import SpaLink from './SpaLink';
 
 const TOOL_ICONS = {
   json: Braces,
@@ -102,62 +103,62 @@ export default function Layout({
             />
 
             <nav className="company-nav-links" aria-label="Primary navigation">
-              <button
-                type="button"
+              <SpaLink
+                route={{ page: 'home' }}
+                onNavigate={navClick}
                 className={`company-nav-link ${route.page === 'home' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'home' })}
               >
                 Home
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'about' }}
+                onNavigate={navClick}
                 className={`company-nav-link ${route.page === 'about' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'about' })}
               >
                 About Us
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'services' }}
+                onNavigate={navClick}
                 className={`company-nav-link ${route.page === 'services' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'services' })}
               >
                 Services
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'chatbot' }}
+                onNavigate={navClick}
                 className={`company-nav-link ${route.page === 'chatbot' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'chatbot' })}
               >
                 Chatbot
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'contact' }}
+                onNavigate={navClick}
                 className={`company-nav-link ${route.page === 'contact' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'contact' })}
               >
                 Contact
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'tools-hub' }}
+                onNavigate={navClick}
                 className="company-nav-link"
-                onClick={() => navClick({ page: 'tools-hub' })}
               >
                 Dev Tools
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'study' }}
+                onNavigate={navClick}
                 className="company-nav-link"
-                onClick={() => navClick({ page: 'study' })}
               >
                 Study
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'interview', category: 'go' }}
+                onNavigate={navClick}
                 className="company-nav-link"
-                onClick={() => navClick({ page: 'interview', category: 'go' })}
               >
                 Interview
-              </button>
+              </SpaLink>
             </nav>
 
             <div className="company-nav-actions">
@@ -180,13 +181,14 @@ export default function Layout({
               >
                 {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
               </button>
-              <button
-                type="button"
+              <SpaLink
+                route={{ page: 'contact' }}
+                onNavigate={navClick}
                 className="btn btn-primary btn-sm company-hire-desktop"
-                onClick={() => navClick({ page: 'contact' })}
+                style={{ textDecoration: 'none' }}
               >
                 Hire Us
-              </button>
+              </SpaLink>
               <button
                 type="button"
                 className="btn btn-sm mobile-menu-btn"
@@ -201,56 +203,56 @@ export default function Layout({
           {mobileOpen && (
             <div className="company-mobile-drawer">
               <div className="company-mobile-section-label">Company</div>
-              <button
-                type="button"
+              <SpaLink
+                route={{ page: 'home' }}
+                onNavigate={navClick}
                 className={`nav-item ${route.page === 'home' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'home' })}
               >
                 Home
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'about' }}
+                onNavigate={navClick}
                 className={`nav-item ${route.page === 'about' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'about' })}
               >
                 About Us
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'services' }}
+                onNavigate={navClick}
                 className={`nav-item ${route.page === 'services' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'services' })}
               >
                 Services
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'chatbot' }}
+                onNavigate={navClick}
                 className={`nav-item ${route.page === 'chatbot' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'chatbot' })}
               >
                 Chatbot Assistant
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'contact' }}
+                onNavigate={navClick}
                 className={`nav-item ${route.page === 'contact' ? 'active' : ''}`}
-                onClick={() => navClick({ page: 'contact' })}
               >
                 Contact
-              </button>
+              </SpaLink>
 
               <div className="company-mobile-section-label">Developer Ecosystem</div>
-              <button type="button" className="nav-item" onClick={() => navClick({ page: 'tools-hub' })}>
+              <SpaLink route={{ page: 'tools-hub' }} onNavigate={navClick} className="nav-item">
                 Dev Tools Hub
-              </button>
-              <button type="button" className="nav-item" onClick={() => navClick({ page: 'study' })}>
+              </SpaLink>
+              <SpaLink route={{ page: 'study' }} onNavigate={navClick} className="nav-item">
                 Study Material
-              </button>
-              <button
-                type="button"
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'interview', category: 'go' }}
+                onNavigate={navClick}
                 className="nav-item"
-                onClick={() => navClick({ page: 'interview', category: 'go' })}
               >
                 Interview Prep
-              </button>
+              </SpaLink>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
                 <a
@@ -262,14 +264,14 @@ export default function Layout({
                 >
                   <MessageCircle size={15} /> WhatsApp Chat ({COMPANY_CONTACT.phoneDisplay})
                 </a>
-                <button
-                  type="button"
+                <SpaLink
+                  route={{ page: 'contact' }}
+                  onNavigate={navClick}
                   className="btn btn-primary"
-                  style={{ width: '100%' }}
-                  onClick={() => navClick({ page: 'contact' })}
+                  style={{ width: '100%', textDecoration: 'none' }}
                 >
                   Start a Project <ArrowRight size={15} />
-                </button>
+                </SpaLink>
               </div>
             </div>
           )}
@@ -347,51 +349,51 @@ export default function Layout({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Company</strong>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'home' })}>
+                <SpaLink route={{ page: 'home' }} onNavigate={navClick} className="company-footer-link">
                   Home
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'about' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'about' }} onNavigate={navClick} className="company-footer-link">
                   About Us
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'services' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'services' }} onNavigate={navClick} className="company-footer-link">
                   Web &amp; Software Services
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'contact' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'contact' }} onNavigate={navClick} className="company-footer-link">
                   Contact / Start a Project
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'chatbot' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'chatbot' }} onNavigate={navClick} className="company-footer-link">
                   Assistant Chatbot
-                </button>
+                </SpaLink>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Developer Tools</strong>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'tools-hub' })}>
+                <SpaLink route={{ page: 'tools-hub' }} onNavigate={navClick} className="company-footer-link">
                   All 7 Developer Tools
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'ai-hub' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'ai-hub' }} onNavigate={navClick} className="company-footer-link">
                   AI Code &amp; SQL Tools
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'comparisons' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'comparisons' }} onNavigate={navClick} className="company-footer-link">
                   Tech Comparisons
-                </button>
+                </SpaLink>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Learn &amp; Practice</strong>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'study' })}>
+                <SpaLink route={{ page: 'study' }} onNavigate={navClick} className="company-footer-link">
                   Study Material &amp; Cheatsheets
-                </button>
-                <button
-                  type="button"
+                </SpaLink>
+                <SpaLink
+                  route={{ page: 'interview', category: 'go' }}
+                  onNavigate={navClick}
                   className="company-footer-link"
-                  onClick={() => navClick({ page: 'interview', category: 'go' })}
                 >
                   Interview Platform
-                </button>
-                <button type="button" className="company-footer-link" onClick={() => navClick({ page: 'sitemap' })}>
+                </SpaLink>
+                <SpaLink route={{ page: 'sitemap' }} onNavigate={navClick} className="company-footer-link">
                   Sitemap Directory
-                </button>
+                </SpaLink>
               </div>
             </div>
 
@@ -452,36 +454,32 @@ export default function Layout({
         </div>
 
         <div className="nav-list">
-          <button
-            type="button"
-            className="nav-item"
-            onClick={() => navClick({ page: 'home' })}
-          >
+          <SpaLink route={{ page: 'home' }} onNavigate={navClick} className="nav-item">
             <span className="nav-item-left">
               <Building2 size={15} color="var(--cyan)" />
               <span>Company Home</span>
             </span>
-          </button>
-          <button
-            type="button"
+          </SpaLink>
+          <SpaLink
+            route={{ page: 'tools-hub' }}
+            onNavigate={navClick}
             className={`nav-item ${route.page === 'tools-hub' ? 'active' : ''}`}
-            onClick={() => navClick({ page: 'tools-hub' })}
           >
             <span className="nav-item-left">
               <LayoutDashboard size={15} />
               <span>Tools Hub</span>
             </span>
-          </button>
-          <button
-            type="button"
+          </SpaLink>
+          <SpaLink
+            route={{ page: 'study' }}
+            onNavigate={navClick}
             className={`nav-item ${route.page === 'study' || route.page === 'study-detail' ? 'active' : ''}`}
-            onClick={() => navClick({ page: 'study' })}
           >
             <span className="nav-item-left">
               <BookOpen size={15} color="var(--green)" />
               <span>Study Material</span>
             </span>
-          </button>
+          </SpaLink>
         </div>
 
         <div>
@@ -494,17 +492,17 @@ export default function Layout({
               const Icon = TOOL_ICONS[tool.id] || Braces;
               const active = route.page === 'tool' && route.id === tool.id;
               return (
-                <button
+                <SpaLink
                   key={tool.id}
-                  type="button"
+                  route={{ page: 'tool', id: tool.id }}
+                  onNavigate={navClick}
                   className={`nav-item ${active ? 'active' : ''}`}
-                  onClick={() => navClick({ page: 'tool', id: tool.id })}
                 >
                   <span className="nav-item-left">
                     <Icon size={15} color={active ? 'var(--accent-hover)' : tool.accent} />
                     <span>{tool.shortName}</span>
                   </span>
-                </button>
+                </SpaLink>
               );
             })}
           </div>
@@ -516,31 +514,31 @@ export default function Layout({
             <span className="nav-badge">NEW</span>
           </div>
           <div className="nav-list">
-            <button
-              type="button"
+            <SpaLink
+              route={{ page: 'ai-hub' }}
+              onNavigate={navClick}
               className={`nav-item ${route.page === 'ai-hub' ? 'active' : ''}`}
-              onClick={() => navClick({ page: 'ai-hub' })}
             >
               <span className="nav-item-left">
                 <Sparkles size={15} color="#8b5cf6" />
                 <span>AI Tools Hub</span>
               </span>
-            </button>
+            </SpaLink>
             {AI_TOOLS.map((tool) => {
               const Icon = AI_ICONS[tool.id] || Sparkles;
               const active = route.page === 'ai-tool' && route.id === tool.id;
               return (
-                <button
+                <SpaLink
                   key={tool.id}
-                  type="button"
+                  route={{ page: 'ai-tool', id: tool.id }}
+                  onNavigate={navClick}
                   className={`nav-item ${active ? 'active' : ''}`}
-                  onClick={() => navClick({ page: 'ai-tool', id: tool.id })}
                 >
                   <span className="nav-item-left">
                     <Icon size={15} color={active ? 'var(--accent-hover)' : tool.accent} />
                     <span>{tool.shortName}</span>
                   </span>
-                </button>
+                </SpaLink>
               );
             })}
           </div>
@@ -551,36 +549,32 @@ export default function Layout({
             <span>Resources</span>
           </div>
           <div className="nav-list">
-            <button
-              type="button"
+            <SpaLink
+              route={{ page: 'comparisons' }}
+              onNavigate={navClick}
               className={`nav-item ${route.page === 'comparisons' || route.page === 'comparison' ? 'active' : ''}`}
-              onClick={() => navClick({ page: 'comparisons' })}
             >
               <span className="nav-item-left">
                 <Scale size={15} color="#f59e0b" />
                 <span>Tech Comparisons</span>
               </span>
-            </button>
-            <button
-              type="button"
-              className="nav-item"
-              onClick={() => navClick({ page: 'chatbot' })}
-            >
+            </SpaLink>
+            <SpaLink route={{ page: 'chatbot' }} onNavigate={navClick} className="nav-item">
               <span className="nav-item-left">
                 <MessageSquare size={15} color="var(--accent-hover)" />
                 <span>Assistant Chatbot</span>
               </span>
-            </button>
-            <button
-              type="button"
+            </SpaLink>
+            <SpaLink
+              route={{ page: 'sitemap' }}
+              onNavigate={navClick}
               className={`nav-item ${route.page === 'sitemap' ? 'active' : ''}`}
-              onClick={() => navClick({ page: 'sitemap' })}
             >
               <span className="nav-item-left">
                 <Map size={15} color="var(--text-muted)" />
                 <span>Sitemap</span>
               </span>
-            </button>
+            </SpaLink>
           </div>
         </div>
 
@@ -597,11 +591,11 @@ export default function Layout({
               const active = route.page === 'interview' && route.category === cat.id;
               const st = catCounts[cat.id];
               return (
-                <button
+                <SpaLink
                   key={cat.id}
-                  type="button"
+                  route={{ page: 'interview', category: cat.id }}
+                  onNavigate={navClick}
                   className={`nav-item ${active ? 'active' : ''}`}
-                  onClick={() => navClick({ page: 'interview', category: cat.id })}
                 >
                   <span className="nav-item-left">
                     <Icon size={15} color={active ? 'var(--accent-hover)' : cat.accent} />
@@ -612,7 +606,7 @@ export default function Layout({
                       {st.solved}/{st.total}
                     </span>
                   )}
-                </button>
+                </SpaLink>
               );
             })}
           </div>
@@ -642,14 +636,15 @@ export default function Layout({
           </div>
 
           <div className="topbar-actions">
-            <button
-              type="button"
+            <SpaLink
+              route={{ page: 'contact' }}
+              onNavigate={navClick}
               className="btn btn-sm"
-              onClick={() => navClick({ page: 'contact' })}
+              style={{ textDecoration: 'none' }}
             >
               <Building2 size={14} color="var(--accent-hover)" />
               <span className="theme-label">Contact Dnyansons</span>
-            </button>
+            </SpaLink>
             
             <button
               type="button"
@@ -674,13 +669,14 @@ export default function Layout({
                 — Need custom React, Go, PHP, or Node.js web &amp; application software?
               </span>
             </div>
-            <button
-              type="button"
+            <SpaLink
+              route={{ page: 'contact' }}
+              onNavigate={navClick}
               className="btn btn-primary btn-sm"
-              onClick={() => navClick({ page: 'contact' })}
+              style={{ textDecoration: 'none' }}
             >
               Discuss a Project <ArrowRight size={13} />
-            </button>
+            </SpaLink>
           </div>
         </main>
       </div>

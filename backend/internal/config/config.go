@@ -12,6 +12,8 @@ type Config struct {
 	UnixSocket        string
 	DistDir           string
 	CanonicalOrigin   string
+	GAMeasurementID   string
+	AnalyticsToken    string
 	AllowedOrigins    []string
 	TrustProxy        bool
 	RateLimitDisabled bool
@@ -42,6 +44,8 @@ func Load() Config {
 		UnixSocket:        getEnv("UNIX_SOCKET", ""),
 		DistDir:           getEnv("DIST_DIR", ""),
 		CanonicalOrigin:   strings.TrimRight(strings.TrimSpace(getEnv("CANONICAL_ORIGIN", "")), "/"),
+		GAMeasurementID:   strings.TrimSpace(getEnv("GA_MEASUREMENT_ID", "")),
+		AnalyticsToken:    strings.TrimSpace(getEnv("ANALYTICS_TOKEN", "")),
 		AllowedOrigins:    parseCSV(getEnv("ALLOWED_ORIGINS", "")),
 		TrustProxy:        parseBoolEnv("TRUST_PROXY"),
 		RateLimitDisabled: parseBoolEnv("RATE_LIMIT_DISABLED"),

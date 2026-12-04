@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"Dnyansons/internal/aitools"
+	"Dnyansons/internal/analytics"
 	"Dnyansons/internal/chat"
 	"Dnyansons/internal/comparisons"
 	"Dnyansons/internal/config"
@@ -137,7 +138,10 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 	chatHandler := chat.NewHandler(appDB)
 	chatHandler.RegisterRoutes(mux)
 
-	seoHandler := seo.NewHandler(appDB, cfg.CanonicalOrigin)
+	analyticsHandler := analytics.NewHandler(appDB, cfg.AnalyticsToken)
+	analyticsHandler.RegisterRoutes(mux)
+
+	seoHandler := seo.NewHandler(appDB, cfg.CanonicalOrigin, cfg.GAMeasurementID)
 	seoHandler.RegisterRoutes(mux)
 
 	distDir := resolveDistDir(cfg.DistDir)
@@ -172,7 +176,7 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 		if st, err := os.Stat(target); err == nil && !st.IsDir() {
 			if strings.HasPrefix(r.URL.Path, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			} else if r.URL.Path == "/favicon.ico" || r.URL.Path == "/favicon.svg" {
+			} else if strings.HasPrefix(r.URL.Path, "/images/") || r.URL.Path == "/favicon.ico" || r.URL.Path == "/favicon.svg" {
 				w.Header().Set("Cache-Control", "public, max-age=86400")
 			}
 			fileServer.ServeHTTP(w, r)
@@ -183,7 +187,7 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 
 	limiter := security.NewRateLimiter()
 	rateLimited := security.RateLimitMiddleware(limiter, cfg.TrustProxy, cfg.RateLimitDisabled, mux)
-	return securityHeadersMiddleware(corsMiddleware(cfg, gzipMiddleware(rateLimited)))
+	return securityHeadersMiddleware(cfg.GAMeasurementID, corsMiddleware(cfg, gzipMiddleware(rateLimited)))
 }
 
 func resolveDistDir(configured string) string {
@@ -203,16 +207,27 @@ func resolveDistDir(configured string) string {
 	return ""
 }
 
-const contentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+func buildContentSecurityPolicy(gaMeasurementID string) string {
+	scriptSrc := "'self'"
+	imgSrc := "'self' data: blob:"
+	connectSrc := "'self'"
+	if strings.TrimSpace(gaMeasurementID) != "" {
+		scriptSrc = "'self' https://www.googletagmanager.com"
+		imgSrc = "'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com"
+		connectSrc = "'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
+	}
+	return "default-src 'self'; script-src " + scriptSrc + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src " + imgSrc + "; connect-src " + connectSrc + "; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+}
 
-func securityHeadersMiddleware(next http.Handler) http.Handler {
+func securityHeadersMiddleware(gaMeasurementID string, next http.Handler) http.Handler {
+	csp := buildContentSecurityPolicy(gaMeasurementID)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
 		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
-		w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
+		w.Header().Set("Content-Security-Policy", csp)
 		if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}

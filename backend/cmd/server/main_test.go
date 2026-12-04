@@ -201,4 +201,45 @@ func TestRestrictedCORSHeadersAndRateLimit(t *testing.T) {
 	}
 }
 
+func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
+	dist := t.TempDir()
+	html := `<!DOCTYPE html><html><head><title>Dnyansons</title><meta name="description" content="desc" /><link rel="canonical" href="https://example.com/" /></head><body><div id="root"><!--ssr-outlet--></div></body></html>`
+	if err := os.WriteFile(filepath.Join(dist, "index.html"), []byte(html), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := config.Config{
+		DistDir:         dist,
+		CanonicalOrigin: "https://www.dnyansons.com",
+		GAMeasurementID: "G-TEST12345",
+	}
+	h := buildHandler(cfg, nil, nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/tools/json-formatter-validator", nil)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	body := rec.Body.String()
+	for _, want := range []string{
+		`property="og:title"`,
+		`property="og:image"`,
+		`name="twitter:title"`,
+		`application/ld+json`,
+		`SoftwareApplication`,
+		`name="ga-measurement-id" content="G-TEST12345"`,
+		`https://www.googletagmanager.com/gtag/js?id=G-TEST12345`,
+		`<main `,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("expected %q in rendered HTML, got:\n%s", want, body)
+		}
+	}
+	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "https://www.googletagmanager.com") {
+		t.Fatalf("expected GA domain in CSP when GA_MEASUREMENT_ID is set, got %q", csp)
+	}
+}
+
+
 

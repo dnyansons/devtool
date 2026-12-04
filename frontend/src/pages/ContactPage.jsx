@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { COMPANY_SERVICES, COMPANY_CONTACT } from '../data/catalog';
+import { InlineSpinner } from '../components/Loader';
+import { trackAnalyticsEvent } from '../utils/analytics';
 
 const CONTACT_FAQS = [
   {
@@ -71,6 +73,7 @@ export default function ContactPage({ preselectedService, onNavigate }) {
     setSubmitting(true);
     try {
       const res = await api.submitContact(form);
+      trackAnalyticsEvent('contact_submit', { service: form.service, tech_stack: form.tech_stack });
       setSubmitted(res);
       setForm((prev) => ({
         ...prev,
@@ -455,7 +458,8 @@ export default function ContactPage({ preselectedService, onNavigate }) {
             )}
 
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <Send size={15} /> {submitting ? 'Sending Inquiry...' : 'Send Project Inquiry'}
+              {submitting ? <InlineSpinner size={15} /> : <Send size={15} />}
+              {submitting ? 'Sending Inquiry...' : 'Send Project Inquiry'}
             </button>
           </form>
         </div>

@@ -100,5 +100,22 @@ export const api = {
   // Company & Engineering Assistant Chatbot
   sendChat: (payload) =>
     request('/api/chat', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // First-Party Analytics
+  trackAnalyticsEvent: (payload) => {
+    try {
+      fetch('/api/analytics/event', {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Key': getSessionKey(),
+        },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    } catch {
+      // ignore analytics transport errors
+    }
+  },
 };
 

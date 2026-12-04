@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Scale, Search, ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { api } from '../api/client';
+import { PageLoader } from '../components/Loader';
 
 export default function ComparisonsHub({ slug, onNavigate }) {
   const [items, setItems] = useState([]);
@@ -34,9 +35,11 @@ export default function ComparisonsHub({ slug, onNavigate }) {
   if (slug) {
     if (loading) {
       return (
-        <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading comparison...
-        </div>
+        <PageLoader
+          label="Loading comparison"
+          sublabel="Fetching benchmark criteria & code examples..."
+          variant="detail"
+        />
       );
     }
     if (!selected) {
@@ -201,9 +204,12 @@ export default function ComparisonsHub({ slug, onNavigate }) {
       </div>
 
       {loading ? (
-        <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading comparisons from MySQL...
-        </div>
+        <PageLoader
+          label="Loading comparisons"
+          sublabel="Fetching side-by-side architecture benchmarks from MySQL..."
+          variant="cards"
+          count={3}
+        />
       ) : items.length === 0 ? (
         <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           No comparisons match your search.

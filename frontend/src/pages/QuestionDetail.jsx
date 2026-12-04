@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import MarkdownLite from '../components/MarkdownLite';
+import { InlineSpinner, PageLoader } from '../components/Loader';
 
 export default function QuestionDetail({ slug, onNavigate, onStatsChange }) {
   const [q, setQ] = useState(null);
@@ -47,9 +48,11 @@ export default function QuestionDetail({ slug, onNavigate, onStatsChange }) {
 
   if (loading) {
     return (
-      <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-        Loading question...
-      </div>
+      <PageLoader
+        label="Loading question"
+        sublabel="Preparing prompt, code editor & test cases..."
+        variant="detail"
+      />
     );
   }
 
@@ -197,7 +200,8 @@ export default function QuestionDetail({ slug, onNavigate, onStatsChange }) {
                   disabled={!selectedOpt || running}
                   onClick={handleRun}
                 >
-                  <Play size={14} /> Check Prediction
+                  {running ? <InlineSpinner size={14} /> : <Play size={14} />}
+                  {running ? 'Checking...' : 'Check Prediction'}
                 </button>
               </div>
 
@@ -296,7 +300,8 @@ export default function QuestionDetail({ slug, onNavigate, onStatsChange }) {
                     <RotateCcw size={13} /> Reset
                   </button>
                   <button type="button" className="btn btn-sm btn-primary" disabled={running} onClick={handleRun}>
-                    <Play size={14} /> {running ? 'Running...' : 'Run & Verify'}
+                    {running ? <InlineSpinner size={14} /> : <Play size={14} />}
+                    {running ? 'Running...' : 'Run & Verify'}
                   </button>
                 </div>
               </div>

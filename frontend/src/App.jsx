@@ -1,30 +1,34 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { api } from './api/client';
 import { parsePathToRoute, routeToPath, applyDocumentSEO } from './utils/seoRouter';
+import { trackPageView } from './utils/analytics';
 import Layout from './components/Layout';
 import CommandPalette from './components/CommandPalette';
 import { INITIAL_CHAT_MESSAGES } from './components/ChatbotPanel';
+import { PageLoader, TopProgressBar } from './components/Loader';
 import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import ServicesPage from './pages/ServicesPage';
-import ContactPage from './pages/ContactPage';
-import ChatbotPage from './pages/ChatbotPage';
-import ToolsHubPage from './pages/ToolsHubPage';
-import StudyHubPage from './pages/StudyHubPage';
-import InterviewHub from './pages/InterviewHub';
-import QuestionDetail from './pages/QuestionDetail';
-import AiToolsHub from './pages/AiToolsHub';
-import ComparisonsHub from './pages/ComparisonsHub';
-import SitemapPage from './pages/SitemapPage';
-import JsonTool from './tools/JsonTool';
-import Base64Tool from './tools/Base64Tool';
-import JwtTool from './tools/JwtTool';
-import SqlTool from './tools/SqlTool';
-import UrlTool from './tools/UrlTool';
-import CronTool from './tools/CronTool';
-import RegexTool from './tools/RegexTool';
-import ExplainCodeTool from './tools/ExplainCodeTool';
-import SqlGeneratorTool from './tools/SqlGeneratorTool';
+
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const ChatbotPage = lazy(() => import('./pages/ChatbotPage'));
+const ToolsHubPage = lazy(() => import('./pages/ToolsHubPage'));
+const StudyHubPage = lazy(() => import('./pages/StudyHubPage'));
+const InterviewHub = lazy(() => import('./pages/InterviewHub'));
+const QuestionDetail = lazy(() => import('./pages/QuestionDetail'));
+const AiToolsHub = lazy(() => import('./pages/AiToolsHub'));
+const ComparisonsHub = lazy(() => import('./pages/ComparisonsHub'));
+const SitemapPage = lazy(() => import('./pages/SitemapPage'));
+
+const JsonTool = lazy(() => import('./tools/JsonTool'));
+const Base64Tool = lazy(() => import('./tools/Base64Tool'));
+const JwtTool = lazy(() => import('./tools/JwtTool'));
+const SqlTool = lazy(() => import('./tools/SqlTool'));
+const UrlTool = lazy(() => import('./tools/UrlTool'));
+const CronTool = lazy(() => import('./tools/CronTool'));
+const RegexTool = lazy(() => import('./tools/RegexTool'));
+const ExplainCodeTool = lazy(() => import('./tools/ExplainCodeTool'));
+const SqlGeneratorTool = lazy(() => import('./tools/SqlGeneratorTool'));
 
 const TOOL_COMPONENTS = {
   json: JsonTool,
@@ -52,6 +56,8 @@ export default function App() {
   const [allQuestions, setAllQuestions] = useState([]);
   const [allComparisons, setAllComparisons] = useState([]);
   const [allStudyGuides, setAllStudyGuides] = useState([]);
+  const [bootLoading, setBootLoading] = useState(true);
+  const [navLoading, setNavLoading] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -63,15 +69,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth({ mysql: false }));
-    refreshStats();
-    api.listQuestions().then((r) => setAllQuestions(r.questions || [])).catch(() => {});
-    api.listComparisons().then((r) => setAllComparisons(r.comparisons || [])).catch(() => {});
-    api.listStudyGuides().then((r) => setAllStudyGuides(r.guides || [])).catch(() => {});
-  }, [refreshStats]);
+    let active = true;
+    Promise.allSettled([
+      api.health().then((r) => active && setHealth(r)).catch(() => active && setHealth({ mysql: false })),
+      api.stats().then((r) => active && setStats(r)),
+      api.listQuestions().then((r) => active && setAllQuestions(r.questions || [])),
+      api.listComparisons().then((r) => active && setAllComparisons(r.comparisons || [])),
+      api.listStudyGuides().then((r) => active && setAllStudyGuides(r.guides || [])),
+    ]).finally(() => {
+      if (active) setBootLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!navLoading) return undefined;
+    const t = setTimeout(() => setNavLoading(false), 320);
+    return () => clearTimeout(t);
+  }, [navLoading]);
 
   const navigate = useCallback(
     (nextRoute) => {
+      setNavLoading(true);
       setRoute(nextRoute);
       const nextPath = routeToPath(nextRoute, allQuestions);
       if (window.location.pathname !== nextPath) {
@@ -84,6 +105,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      setNavLoading(true);
       setRoute(parsePathToRoute(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
@@ -97,6 +119,7 @@ export default function App() {
     if (canonicalPath && window.location.pathname !== canonicalPath && allQuestions.length > 0) {
       window.history.replaceState(route, '', canonicalPath);
     }
+    trackPageView(canonicalPath || window.location.pathname, document.title);
   }, [route, allQuestions, allComparisons, allStudyGuides]);
 
   useEffect(() => {
@@ -181,28 +204,43 @@ export default function App() {
   };
 
   return (
-    <Layout
-      route={route}
-      onNavigate={navigate}
-      theme={theme}
-      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      onOpenPalette={() => setPaletteOpen(true)}
-      health={health}
-      stats={stats}
-      chatOpen={chatOpen}
-      onToggleChat={setChatOpen}
-      chatMessages={chatMessages}
-      setChatMessages={setChatMessages}
-    >
-      {renderPage()}
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
+    <>
+      <TopProgressBar active={bootLoading || navLoading} />
+      <Layout
+        route={route}
         onNavigate={navigate}
-        questions={allQuestions}
-        comparisons={allComparisons}
-        studyGuides={allStudyGuides}
-      />
-    </Layout>
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onOpenPalette={() => setPaletteOpen(true)}
+        health={health}
+        stats={stats}
+        chatOpen={chatOpen}
+        onToggleChat={setChatOpen}
+        chatMessages={chatMessages}
+        setChatMessages={setChatMessages}
+      >
+        <Suspense
+          fallback={
+            <div className="company-container">
+              <PageLoader
+                label="Loading page"
+                sublabel="Preparing Dnyansons module..."
+                variant="detail"
+              />
+            </div>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onNavigate={navigate}
+          questions={allQuestions}
+          comparisons={allComparisons}
+          studyGuides={allStudyGuides}
+        />
+      </Layout>
+    </>
   );
 }

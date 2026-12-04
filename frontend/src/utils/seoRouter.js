@@ -219,16 +219,26 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
 
   document.title = title;
 
-  let metaDesc = document.querySelector('meta[name="description"]');
-  if (!metaDesc) {
-    metaDesc = document.createElement('meta');
-    metaDesc.setAttribute('name', 'description');
-    document.head.appendChild(metaDesc);
-  }
-  metaDesc.setAttribute('content', description);
+  const setMeta = (attrName, attrVal, content) => {
+    let tag = document.querySelector(`meta[${attrName}="${attrVal}"]`);
+    if (!tag) {
+      tag = document.createElement('meta');
+      tag.setAttribute(attrName, attrVal);
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', content);
+  };
+
+  setMeta('name', 'description', description);
+  setMeta('property', 'og:title', title);
+  setMeta('property', 'og:description', description);
+  setMeta('name', 'twitter:title', title);
+  setMeta('name', 'twitter:description', description);
 
   const canonicalPath = routeToPath(route, questions);
   const canonicalUrl = `${window.location.origin}${canonicalPath}`;
+  setMeta('property', 'og:url', canonicalUrl);
+
   let linkCanon = document.querySelector('link[rel="canonical"]');
   if (!linkCanon) {
     linkCanon = document.createElement('link');

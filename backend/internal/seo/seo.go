@@ -2,6 +2,7 @@ package seo
 
 import (
 	"database/sql"
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"html"
@@ -121,17 +122,28 @@ var toolIDToSlug = map[string]string{
 	"regex":  "regex-tester",
 }
 
+var validGAMeasurementID = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
+
 // Handler serves robots.txt, dynamic MySQL-backed sitemap.xml, and SEO-enriched SPA HTML.
 type Handler struct {
 	db              *sql.DB
 	canonicalOrigin string
+	gaMeasurementID string
 }
 
 // NewHandler creates an SEO handler backed by MySQL.
-func NewHandler(db *sql.DB, canonicalOrigin string) *Handler {
+func NewHandler(db *sql.DB, canonicalOrigin string, gaMeasurementID ...string) *Handler {
+	gaID := ""
+	if len(gaMeasurementID) > 0 {
+		cand := strings.ToUpper(strings.TrimSpace(gaMeasurementID[0]))
+		if validGAMeasurementID.MatchString(cand) {
+			gaID = cand
+		}
+	}
 	return &Handler{
 		db:              db,
 		canonicalOrigin: strings.TrimRight(strings.TrimSpace(canonicalOrigin), "/"),
+		gaMeasurementID: gaID,
 	}
 }
 
@@ -194,6 +206,7 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		{Loc: origin + "/ai-tools/explain-code", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/sql-generator", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/comparisons", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/sitemap", LastMod: today, ChangeFreq: "weekly", Priority: "0.5"},
 	}
 
 	for slug := range toolMeta {
@@ -289,9 +302,128 @@ var (
 	reTitle     = regexp.MustCompile(`(?is)<title>.*?</title>`)
 	reDesc      = regexp.MustCompile(`(?is)<meta\s+name="description"[^>]*>`)
 	reCanonical = regexp.MustCompile(`(?is)<link\s+rel="canonical"[^>]*>`)
+	reOGType    = regexp.MustCompile(`(?is)<meta\s+property="og:type"[^>]*>`)
+	reOGTitle   = regexp.MustCompile(`(?is)<meta\s+property="og:title"[^>]*>`)
+	reOGDesc    = regexp.MustCompile(`(?is)<meta\s+property="og:description"[^>]*>`)
+	reOGURL     = regexp.MustCompile(`(?is)<meta\s+property="og:url"[^>]*>`)
+	reOGImage   = regexp.MustCompile(`(?is)<meta\s+property="og:image"[^>]*>`)
+	reTWTitle   = regexp.MustCompile(`(?is)<meta\s+name="twitter:title"[^>]*>`)
+	reTWDesc    = regexp.MustCompile(`(?is)<meta\s+name="twitter:description"[^>]*>`)
+	reTWImage   = regexp.MustCompile(`(?is)<meta\s+name="twitter:image"[^>]*>`)
+	reLDJSON    = regexp.MustCompile(`(?is)<script\s+type="application/ld\+json"\s+id="ld-json-schema"[^>]*>.*?</script>`)
 )
 
-// ServeSPAWithMeta serves dist/index.html with route-specific SEO title, description, and canonical tags.
+func upsertHeadTag(pageHTML string, re *regexp.Regexp, tag string) string {
+	if re.MatchString(pageHTML) {
+		return re.ReplaceAllString(pageHTML, tag)
+	}
+	return strings.Replace(pageHTML, "</head>", "    "+tag+"\n  </head>", 1)
+}
+
+func resolveSocialAssets(reqPath string) (ogType, imgPath string) {
+	clean := strings.Trim(reqPath, "/")
+	ogType = "website"
+	imgPath = "/images/home-hero-studio.jpg"
+	switch {
+	case strings.HasPrefix(clean, "study"), strings.HasPrefix(clean, "comparisons"):
+		ogType = "article"
+		imgPath = "/images/home-study-guides.jpg"
+	case strings.HasPrefix(clean, "tools"), strings.HasPrefix(clean, "ai-tools"):
+		imgPath = "/images/home-dev-tools.jpg"
+	case strings.HasPrefix(clean, "interview"), strings.HasPrefix(clean, "questions"):
+		imgPath = "/images/home-interview-prep.jpg"
+	case clean == "about" || clean == "services":
+		imgPath = "/images/about-software-dev.jpg"
+	}
+	return ogType, imgPath
+}
+
+func buildJSONLD(origin string, meta metaInfo, reqPath, imageFull string, found bool) string {
+	if !found {
+		return "{}"
+	}
+	clean := strings.Trim(reqPath, "/")
+	canonicalFull := origin + meta.Canonical
+
+	org := map[string]any{
+		"@context":    "https://schema.org",
+		"@type":       "ProfessionalService",
+		"name":        "Dnyansons",
+		"url":         origin + "/",
+		"logo":        origin + "/favicon.svg",
+		"image":       origin + "/images/home-hero-studio.jpg",
+		"email":       "dnyaneshsonewane@gmail.com",
+		"telephone":   "+91 7768867779",
+		"description": "Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.",
+	}
+
+	var graph []any
+	graph = append(graph, org)
+
+	switch {
+	case clean == "":
+		graph = append(graph, map[string]any{
+			"@context":    "https://schema.org",
+			"@type":       "WebSite",
+			"name":        "Dnyansons",
+			"url":         origin + "/",
+			"description": meta.Description,
+		})
+	case strings.HasPrefix(clean, "tools/") || strings.HasPrefix(clean, "ai-tools/"):
+		graph = append(graph, map[string]any{
+			"@context":            "https://schema.org",
+			"@type":               "SoftwareApplication",
+			"name":                meta.Title,
+			"description":         meta.Description,
+			"url":                 canonicalFull,
+			"image":               imageFull,
+			"applicationCategory": "DeveloperApplication",
+			"operatingSystem":     "Web",
+			"offers": map[string]any{
+				"@type":         "Offer",
+				"price":         "0",
+				"priceCurrency": "USD",
+			},
+			"publisher": map[string]any{"@type": "Organization", "name": "Dnyansons"},
+		})
+	case strings.HasPrefix(clean, "study/") || strings.HasPrefix(clean, "comparisons/"):
+		graph = append(graph, map[string]any{
+			"@context":         "https://schema.org",
+			"@type":            "TechArticle",
+			"headline":         meta.Title,
+			"description":      meta.Description,
+			"url":              canonicalFull,
+			"image":            imageFull,
+			"mainEntityOfPage": canonicalFull,
+			"publisher":        map[string]any{"@type": "Organization", "name": "Dnyansons"},
+		})
+	default:
+		graph = append(graph, map[string]any{
+			"@context":    "https://schema.org",
+			"@type":       "WebPage",
+			"name":        meta.Title,
+			"description": meta.Description,
+			"url":         canonicalFull,
+			"image":       imageFull,
+		})
+	}
+
+	raw, err := json.Marshal(graph)
+	if err != nil {
+		return "{}"
+	}
+	return strings.ReplaceAll(string(raw), "<", `\u003c`)
+}
+
+func buildSSRFallback(meta metaInfo) string {
+	return fmt.Sprintf(
+		`<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif"><h1>%s</h1><p>%s</p><nav aria-label="Primary links"><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a> | <a href="/tools">Developer Tools</a> | <a href="/study">Study Material</a> | <a href="/comparisons">Tech Comparisons</a> | <a href="/interview/go-interview-questions">Interview Prep</a> | <a href="/sitemap">Sitemap</a></nav></main>`,
+		html.EscapeString(meta.Title),
+		html.EscapeString(meta.Description),
+	)
+}
+
+// ServeSPAWithMeta serves dist/index.html with route-specific SEO, Open Graph, JSON-LD, and analytics tags.
 func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distDir string) {
 	rawHTML, err := os.ReadFile(filepath.Join(distDir, "index.html"))
 	if err != nil {
@@ -302,19 +434,40 @@ func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distD
 	meta, found := h.resolveMeta(r.URL.Path)
 	origin := h.requestOrigin(r)
 	canonicalFull := origin + meta.Canonical
+	ogType, imgRel := resolveSocialAssets(r.URL.Path)
+	imageFull := origin + imgRel
 
 	pageHTML := string(rawHTML)
 	pageHTML = reTitle.ReplaceAllString(pageHTML, "<title>"+html.EscapeString(meta.Title)+"</title>")
-	pageHTML = reDesc.ReplaceAllString(
-		pageHTML,
-		fmt.Sprintf(`<meta name="description" content="%s" />`, html.EscapeString(meta.Description)),
-	)
-	pageHTML = reCanonical.ReplaceAllString(
-		pageHTML,
-		fmt.Sprintf(`<link rel="canonical" href="%s" />`, html.EscapeString(canonicalFull)),
-	)
+	pageHTML = upsertHeadTag(pageHTML, reDesc, fmt.Sprintf(`<meta name="description" content="%s" />`, html.EscapeString(meta.Description)))
+	pageHTML = upsertHeadTag(pageHTML, reCanonical, fmt.Sprintf(`<link rel="canonical" href="%s" />`, html.EscapeString(canonicalFull)))
+	pageHTML = upsertHeadTag(pageHTML, reOGType, fmt.Sprintf(`<meta property="og:type" content="%s" />`, html.EscapeString(ogType)))
+	pageHTML = upsertHeadTag(pageHTML, reOGTitle, fmt.Sprintf(`<meta property="og:title" content="%s" />`, html.EscapeString(meta.Title)))
+	pageHTML = upsertHeadTag(pageHTML, reOGDesc, fmt.Sprintf(`<meta property="og:description" content="%s" />`, html.EscapeString(meta.Description)))
+	pageHTML = upsertHeadTag(pageHTML, reOGURL, fmt.Sprintf(`<meta property="og:url" content="%s" />`, html.EscapeString(canonicalFull)))
+	pageHTML = upsertHeadTag(pageHTML, reOGImage, fmt.Sprintf(`<meta property="og:image" content="%s" />`, html.EscapeString(imageFull)))
+	pageHTML = upsertHeadTag(pageHTML, reTWTitle, fmt.Sprintf(`<meta name="twitter:title" content="%s" />`, html.EscapeString(meta.Title)))
+	pageHTML = upsertHeadTag(pageHTML, reTWDesc, fmt.Sprintf(`<meta name="twitter:description" content="%s" />`, html.EscapeString(meta.Description)))
+	pageHTML = upsertHeadTag(pageHTML, reTWImage, fmt.Sprintf(`<meta name="twitter:image" content="%s" />`, html.EscapeString(imageFull)))
+
+	ldJSON := buildJSONLD(origin, meta, r.URL.Path, imageFull, found)
+	ldScript := `<script type="application/ld+json" id="ld-json-schema">` + ldJSON + `</script>`
+	pageHTML = upsertHeadTag(pageHTML, reLDJSON, ldScript)
+
+	if h.gaMeasurementID != "" {
+		gaTags := fmt.Sprintf(
+			"    <meta name=\"ga-measurement-id\" content=\"%s\" />\n    <script async src=\"https://www.googletagmanager.com/gtag/js?id=%s\"></script>\n  </head>",
+			html.EscapeString(h.gaMeasurementID),
+			html.EscapeString(h.gaMeasurementID),
+		)
+		pageHTML = strings.Replace(pageHTML, "</head>", gaTags, 1)
+	}
+
 	if !found {
 		pageHTML = strings.Replace(pageHTML, "</head>", "    <meta name=\"robots\" content=\"noindex, nofollow\" />\n  </head>", 1)
+	}
+	if strings.Contains(pageHTML, "<!--ssr-outlet-->") {
+		pageHTML = strings.Replace(pageHTML, "<!--ssr-outlet-->", buildSSRFallback(meta), 1)
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

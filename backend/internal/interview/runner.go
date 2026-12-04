@@ -146,11 +146,13 @@ func sanitizedExecEnv(tmpDir string) []string {
 		"PATH", "SYSTEMROOT", "COMSPEC", "WINDIR",
 		"LOCALAPPDATA", "APPDATA", "USERPROFILE",
 		"GOPATH", "GOCACHE", "GOMODCACHE",
+		"GOMAXPROCS", "GOFLAGS", "GOMEMLIMIT", "UV_THREADPOOL_SIZE",
 	}
 	env := []string{
 		"TMP=" + tmpDir,
 		"TEMP=" + tmpDir,
 		"TMPDIR=" + tmpDir,
+		"GOTMPDIR=" + tmpDir,
 		"HOME=" + tmpDir,
 	}
 	for _, k := range allow {

@@ -16,6 +16,7 @@ import {
 import { api } from '../api/client';
 import { STUDY_STACKS, INTERVIEW_CATEGORIES, DEVELOPER_TOOLS } from '../data/catalog';
 import MarkdownLite from '../components/MarkdownLite';
+import { PageLoader } from '../components/Loader';
 
 function stackBadgeColor(stack) {
   const found = STUDY_STACKS.find((s) => s.id === stack);
@@ -64,9 +65,11 @@ export default function StudyHubPage({ slug, onNavigate }) {
   if (slug) {
     if (loading) {
       return (
-        <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading study guide...
-        </div>
+        <PageLoader
+          label="Loading study guide"
+          sublabel="Fetching lessons & production cheatsheets..."
+          variant="detail"
+        />
       );
     }
 
@@ -287,9 +290,12 @@ export default function StudyHubPage({ slug, onNavigate }) {
       </div>
 
       {loading ? (
-        <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          Loading study material...
-        </div>
+        <PageLoader
+          label="Loading study material"
+          sublabel="Fetching structured guides & stack cheatsheets..."
+          variant="cards"
+          count={3}
+        />
       ) : guides.length === 0 ? (
         <div className="card-flat" style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
           No study guides matched your filter.

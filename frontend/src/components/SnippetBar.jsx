@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bookmark, Trash2, Save } from 'lucide-react';
 import { api } from '../api/client';
+import { InlineSpinner } from './Loader';
 
 export default function SnippetBar({ toolSlug, currentInput, currentConfig = {}, onLoad }) {
   const [snippets, setSnippets] = useState([]);
@@ -55,7 +56,8 @@ export default function SnippetBar({ toolSlug, currentInput, currentConfig = {},
             onChange={(e) => setTitle(e.target.value)}
           />
           <button type="submit" className="btn btn-sm" disabled={saving || !title.trim() || !currentInput}>
-            <Save size={14} /> Save Preset
+            {saving ? <InlineSpinner size={13} /> : <Save size={14} />}
+            {saving ? 'Saving...' : 'Save Preset'}
           </button>
         </form>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen((v) => !v)}>
