@@ -131,23 +131,23 @@ async function adminRequest(path, token, options = {}) {
   });
 }
 
-api.adminOverview = (token) => adminRequest('/admin/overview', token);
+api.adminOverview = (token) => adminRequest('/api/admin/overview', token);
 api.adminListInquiries = (token, { status = 'all', q = '', limit = 100 } = {}) => {
   const params = new URLSearchParams();
   if (status && status !== 'all') params.set('status', status);
   if (q && q.trim()) params.set('search', q.trim());
   if (limit) params.set('limit', String(limit));
   const qs = params.toString();
-  return adminRequest(`/admin/inquiries${qs ? `?${qs}` : ''}`, token);
+  return adminRequest(`/api/admin/inquiries${qs ? `?${qs}` : ''}`, token);
 };
 api.adminUpdateInquiryStatus = (token, id, status) =>
-  adminRequest(`/admin/inquiries/${id}`, token, {
+  adminRequest(`/api/admin/inquiries/${id}`, token, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
   });
 api.adminDeleteInquiry = (token, id) =>
-  adminRequest(`/admin/inquiries/${id}`, token, {
+  adminRequest(`/api/admin/inquiries/${id}`, token, {
     method: 'DELETE',
   });
-api.adminContent = (token) => adminRequest('/admin/content', token);
+api.adminContent = (token) => adminRequest('/api/admin/content', token);
 

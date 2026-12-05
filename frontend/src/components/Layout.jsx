@@ -411,14 +411,6 @@ export default function Layout({
               }}
             >
               <span>&copy; {new Date().getFullYear()} Dnyansons. Custom Web &amp; Application Software.</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <SpaLink route={{ page: 'sitemap' }} onNavigate={navClick} className="footer-link">
-                  Sitemap
-                </SpaLink>
-                <SpaLink route={{ page: 'admin' }} onNavigate={navClick} className="footer-link">
-                  Admin
-                </SpaLink>
-              </div>
             </div>
           </div>
         </footer>
