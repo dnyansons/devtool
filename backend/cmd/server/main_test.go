@@ -303,5 +303,28 @@ func TestAdminRouteNoIndexFailClosedAndCORS(t *testing.T) {
 	}
 }
 
+func TestAdsTxtEndpoint(t *testing.T) {
+	cfg := config.Config{
+		CanonicalOrigin: "https://www.dnyansons.com",
+	}
+	h := buildHandler(cfg, nil, nil)
+
+	req := httptest.NewRequest(http.MethodGet, "/ads.txt", nil)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /ads.txt status = %d, want 200", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/plain") {
+		t.Fatalf("GET /ads.txt Content-Type = %q, want text/plain", ct)
+	}
+	want := "google.com, pub-6134201403224343, DIRECT, f08c47fec0942fa0"
+	if got := strings.TrimSpace(rec.Body.String()); got != want {
+		t.Fatalf("GET /ads.txt body = %q, want %q", got, want)
+	}
+}
+
+
 
 

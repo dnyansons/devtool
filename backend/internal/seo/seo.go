@@ -147,10 +147,11 @@ func NewHandler(db *sql.DB, canonicalOrigin string, gaMeasurementID ...string) *
 	}
 }
 
-// RegisterRoutes mounts /robots.txt and /sitemap.xml.
+// RegisterRoutes mounts /robots.txt, /sitemap.xml, and /ads.txt.
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /robots.txt", h.handleRobots)
 	mux.HandleFunc("GET /sitemap.xml", h.handleSitemap)
+	mux.HandleFunc("GET /ads.txt", h.handleAdsTxt)
 }
 
 func (h *Handler) requestOrigin(r *http.Request) string {
@@ -175,6 +176,12 @@ func (h *Handler) handleRobots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
 	_, _ = fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", h.requestOrigin(r))
+}
+
+func (h *Handler) handleAdsTxt(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	_, _ = fmt.Fprintln(w, "google.com, pub-6134201403224343, DIRECT, f08c47fec0942fa0")
 }
 
 type xmlURLSet struct {
