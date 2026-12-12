@@ -32,6 +32,9 @@ import {
   MessageCircle,
   Phone,
   Mail,
+  GitCompare,
+  Hash,
+  Key,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS, COMPANY_CONTACT } from '../data/catalog';
 import { isCompanyPage } from '../utils/seoRouter';
@@ -47,6 +50,10 @@ const TOOL_ICONS = {
   url: Link2,
   cron: Clock,
   regex: Regex,
+  diff: GitCompare,
+  'json-to-code': Code2,
+  hash: Hash,
+  'uuid-password': Key,
 };
 
 const AI_ICONS = {
@@ -123,6 +130,13 @@ export default function Layout({
                 className={`company-nav-link ${route.page === 'services' ? 'active' : ''}`}
               >
                 Services
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'case-studies' }}
+                onNavigate={navClick}
+                className={`company-nav-link ${route.page === 'case-studies' ? 'active' : ''}`}
+              >
+                Case Studies
               </SpaLink>
               <SpaLink
                 route={{ page: 'chatbot' }}
@@ -225,6 +239,13 @@ export default function Layout({
                 Services
               </SpaLink>
               <SpaLink
+                route={{ page: 'case-studies' }}
+                onNavigate={navClick}
+                className={`nav-item ${route.page === 'case-studies' ? 'active' : ''}`}
+              >
+                Case Studies &amp; Estimator
+              </SpaLink>
+              <SpaLink
                 route={{ page: 'chatbot' }}
                 onNavigate={navClick}
                 className={`nav-item ${route.page === 'chatbot' ? 'active' : ''}`}
@@ -237,6 +258,20 @@ export default function Layout({
                 className={`nav-item ${route.page === 'contact' ? 'active' : ''}`}
               >
                 Contact
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'privacy-policy' }}
+                onNavigate={navClick}
+                className={`nav-item ${route.page === 'privacy-policy' ? 'active' : ''}`}
+              >
+                Privacy Policy
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'terms' }}
+                onNavigate={navClick}
+                className={`nav-item ${route.page === 'terms' ? 'active' : ''}`}
+              >
+                Terms of Service
               </SpaLink>
 
               <div className="company-mobile-section-label">Developer Ecosystem</div>
@@ -358,6 +393,9 @@ export default function Layout({
                 <SpaLink route={{ page: 'services' }} onNavigate={navClick} className="company-footer-link">
                   Web &amp; Software Services
                 </SpaLink>
+                <SpaLink route={{ page: 'case-studies' }} onNavigate={navClick} className="company-footer-link">
+                  Case Studies &amp; Estimator
+                </SpaLink>
                 <SpaLink route={{ page: 'contact' }} onNavigate={navClick} className="company-footer-link">
                   Contact / Start a Project
                 </SpaLink>
@@ -369,7 +407,7 @@ export default function Layout({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Developer Tools</strong>
                 <SpaLink route={{ page: 'tools-hub' }} onNavigate={navClick} className="company-footer-link">
-                  All 7 Developer Tools
+                  All {DEVELOPER_TOOLS.length} Developer Tools
                 </SpaLink>
                 <SpaLink route={{ page: 'ai-hub' }} onNavigate={navClick} className="company-footer-link">
                   AI Code &amp; SQL Tools
@@ -380,7 +418,7 @@ export default function Layout({
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Learn &amp; Practice</strong>
+                <strong style={{ fontSize: 12.5, marginBottom: 6, color: 'var(--text)' }}>Learn &amp; Legal</strong>
                 <SpaLink route={{ page: 'study' }} onNavigate={navClick} className="company-footer-link">
                   Study Material &amp; Cheatsheets
                 </SpaLink>
@@ -393,6 +431,12 @@ export default function Layout({
                 </SpaLink>
                 <SpaLink route={{ page: 'sitemap' }} onNavigate={navClick} className="company-footer-link">
                   Sitemap Directory
+                </SpaLink>
+                <SpaLink route={{ page: 'privacy-policy' }} onNavigate={navClick} className="company-footer-link">
+                  Privacy Policy
+                </SpaLink>
+                <SpaLink route={{ page: 'terms' }} onNavigate={navClick} className="company-footer-link">
+                  Terms of Service
                 </SpaLink>
               </div>
             </div>
@@ -411,6 +455,17 @@ export default function Layout({
               }}
             >
               <span>&copy; {new Date().getFullYear()} Dnyansons. Custom Web &amp; Application Software.</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                <SpaLink route={{ page: 'privacy-policy' }} onNavigate={navClick} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  Privacy Policy
+                </SpaLink>
+                <SpaLink route={{ page: 'terms' }} onNavigate={navClick} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  Terms of Service
+                </SpaLink>
+                <a href="/ads.txt" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
+                  ads.txt
+                </a>
+              </div>
             </div>
           </div>
         </footer>

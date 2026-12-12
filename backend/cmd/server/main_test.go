@@ -122,9 +122,16 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 	}{
 		{"/about", "https://www.dnyansons.com/about"},
 		{"/services", "https://www.dnyansons.com/services"},
+		{"/case-studies", "https://www.dnyansons.com/case-studies"},
+		{"/privacy-policy", "https://www.dnyansons.com/privacy-policy"},
+		{"/terms", "https://www.dnyansons.com/terms"},
 		{"/contact", "https://www.dnyansons.com/contact"},
 		{"/chatbot", "https://www.dnyansons.com/chatbot"},
 		{"/tools", "https://www.dnyansons.com/tools"},
+		{"/tools/diff-checker", "https://www.dnyansons.com/tools/diff-checker"},
+		{"/tools/json-to-code", "https://www.dnyansons.com/tools/json-to-code"},
+		{"/tools/hash-hmac-generator", "https://www.dnyansons.com/tools/hash-hmac-generator"},
+		{"/tools/uuid-password-generator", "https://www.dnyansons.com/tools/uuid-password-generator"},
 		{"/study", "https://www.dnyansons.com/study"},
 	} {
 		req = httptest.NewRequest(http.MethodGet, tc.path, nil)

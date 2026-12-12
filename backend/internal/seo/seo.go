@@ -56,6 +56,26 @@ var toolMeta = map[string]metaInfo{
 		Description: "Test regular expressions with live match highlighting, capture group inspection, flags, and find-and-replace previews.",
 		Canonical:   "/tools/regex-tester",
 	},
+	"diff-checker": {
+		Title:       "Free Text & Code Diff Checker Online — Side-by-Side & Unified | Dnyansons",
+		Description: "Compare code, JSON configs, and SQL queries online with line-by-line additions, removals, split view, and patch export.",
+		Canonical:   "/tools/diff-checker",
+	},
+	"json-to-code": {
+		Title:       "Free JSON to Go Struct, TypeScript Interface & PHP 8 Class Generator | Dnyansons",
+		Description: "Instant JSON converter generating typed Go structs with json tags, TypeScript interfaces, and PHP 8 readonly classes.",
+		Canonical:   "/tools/json-to-code",
+	},
+	"hash-hmac-generator": {
+		Title:       "Free Hash & HMAC Generator Online (MD5, SHA-256, SHA-512) | Dnyansons",
+		Description: "Compute MD5, SHA-1, SHA-256, SHA-384, and SHA-512 cryptographic hashes and HMAC signatures locally in your browser.",
+		Canonical:   "/tools/hash-hmac-generator",
+	},
+	"uuid-password-generator": {
+		Title:       "Free UUID v4 / v7 & Strong Password / API Key Generator | Dnyansons",
+		Description: "Generate bulk cryptographic UUID v4 and time-ordered UUID v7 identifiers, API tokens, and high-entropy passwords.",
+		Canonical:   "/tools/uuid-password-generator",
+	},
 }
 
 var categorySlugMap = map[string]string{
@@ -113,13 +133,17 @@ var categoryMeta = map[string]metaInfo{
 }
 
 var toolIDToSlug = map[string]string{
-	"json":   "json-formatter-validator",
-	"base64": "base64-encoder-decoder",
-	"jwt":    "jwt-decoder",
-	"sql":    "sql-formatter",
-	"url":    "url-encoder-decoder",
-	"cron":   "cron-expression-generator",
-	"regex":  "regex-tester",
+	"json":          "json-formatter-validator",
+	"base64":        "base64-encoder-decoder",
+	"jwt":           "jwt-decoder",
+	"sql":           "sql-formatter",
+	"url":           "url-encoder-decoder",
+	"cron":          "cron-expression-generator",
+	"regex":         "regex-tester",
+	"diff":          "diff-checker",
+	"json-to-code":  "json-to-code",
+	"hash":          "hash-hmac-generator",
+	"uuid-password": "uuid-password-generator",
 }
 
 var validGAMeasurementID = regexp.MustCompile(`^G-[A-Z0-9]{4,20}$`)
@@ -205,6 +229,7 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		{Loc: origin + "/", LastMod: today, ChangeFreq: "weekly", Priority: "1.0"},
 		{Loc: origin + "/about", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/services", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/case-studies", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/contact", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/chatbot", LastMod: today, ChangeFreq: "monthly", Priority: "0.8"},
 		{Loc: origin + "/tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
@@ -213,6 +238,8 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		{Loc: origin + "/ai-tools/explain-code", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/sql-generator", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/comparisons", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/privacy-policy", LastMod: today, ChangeFreq: "monthly", Priority: "0.5"},
+		{Loc: origin + "/terms", LastMod: today, ChangeFreq: "monthly", Priority: "0.5"},
 		{Loc: origin + "/sitemap", LastMod: today, ChangeFreq: "weekly", Priority: "0.5"},
 	}
 
@@ -509,6 +536,24 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				Title:       "Web & Application Software Development Services | Dnyansons",
 				Description: "Custom web apps, business application software, Go/Node.js/PHP backend APIs, and MySQL performance architecture delivered iteratively.",
 				Canonical:   "/services",
+			}, true
+		case "case-studies":
+			return metaInfo{
+				Title:       "Case Studies & Project Scope Estimator (E-Commerce, Multimedia, Healthcare) | Dnyansons",
+				Description: "Explore 15+ years of production architecture case studies across E-Commerce, Multimedia/OTT, Healthcare, FinTech, Logistics, and EdTech, plus an interactive project scope estimator.",
+				Canonical:   "/case-studies",
+			}, true
+		case "privacy-policy":
+			return metaInfo{
+				Title:       "Privacy Policy & AdSense / Data Handling | Dnyansons",
+				Description: "Read Dnyansons Privacy Policy covering browser-first developer tool processing, Google AdSense cookies, analytics, and project inquiry confidentiality.",
+				Canonical:   "/privacy-policy",
+			}, true
+		case "terms":
+			return metaInfo{
+				Title:       "Terms of Service & Engineering Guidelines | Dnyansons",
+				Description: "Terms of use for Dnyansons free developer tools, coding sandbox, study guides, and custom software engineering services.",
+				Canonical:   "/terms",
 			}, true
 		case "contact":
 			return metaInfo{

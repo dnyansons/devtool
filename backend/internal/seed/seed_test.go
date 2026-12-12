@@ -55,10 +55,11 @@ func TestAllQuestionsIntegrityAndCounts(t *testing.T) {
 
 func TestDefaultStudyGuidesIntegrity(t *testing.T) {
 	guides := DefaultStudyGuides()
-	if len(guides) < 6 {
-		t.Fatalf("expected at least 6 study guides, got %d", len(guides))
+	if len(guides) < 12 {
+		t.Fatalf("expected at least 12 study guides, got %d", len(guides))
 	}
 	seen := make(map[string]bool)
+	stackCounts := make(map[string]int)
 	for _, g := range guides {
 		if g.Slug == "" || g.Title == "" || g.Stack == "" || g.Summary == "" {
 			t.Fatalf("study guide missing required metadata: %+v", g)
@@ -67,12 +68,19 @@ func TestDefaultStudyGuidesIntegrity(t *testing.T) {
 			t.Fatalf("duplicate study guide slug: %s", g.Slug)
 		}
 		seen[g.Slug] = true
+		stackCounts[g.Stack]++
 		if len(g.Sections) == 0 {
 			t.Fatalf("study guide %s has no sections", g.Slug)
 		}
 		if len(g.Cheatsheet) == 0 {
 			t.Fatalf("study guide %s has no cheatsheet items", g.Slug)
 		}
+	}
+	if stackCounts["go"] < 4 {
+		t.Fatalf("expected at least 4 Go study guides, got %d", stackCounts["go"])
+	}
+	if stackCounts["sql"] < 4 {
+		t.Fatalf("expected at least 4 MySQL/SQL study guides, got %d", stackCounts["sql"])
 	}
 }
 

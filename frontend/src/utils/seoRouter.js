@@ -4,7 +4,7 @@ const DEFAULT_TITLE = 'Dnyansons — Custom Web & Application Software Developme
 const DEFAULT_DESC =
   'Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.';
 
-export const COMPANY_PAGES = ['home', 'about', 'services', 'contact', 'chatbot', 'admin'];
+export const COMPANY_PAGES = ['home', 'about', 'services', 'case-studies', 'contact', 'chatbot', 'privacy-policy', 'terms', 'admin'];
 
 export function isCompanyPage(page) {
   return COMPANY_PAGES.includes(page);
@@ -33,6 +33,9 @@ export function parsePathToRoute(pathname) {
   if (parts.length === 1) {
     if (parts[0] === 'about') return { page: 'about' };
     if (parts[0] === 'services') return { page: 'services' };
+    if (parts[0] === 'case-studies') return { page: 'case-studies' };
+    if (parts[0] === 'privacy-policy') return { page: 'privacy-policy' };
+    if (parts[0] === 'terms') return { page: 'terms' };
     if (parts[0] === 'contact') return { page: 'contact' };
     if (parts[0] === 'chatbot' || parts[0] === 'chat') return { page: 'chatbot' };
     if (parts[0] === 'sitemap') return { page: 'sitemap' };
@@ -93,6 +96,9 @@ export function routeToPath(route, questions = []) {
   if (!route || route.page === 'home') return '/';
   if (route.page === 'about') return '/about';
   if (route.page === 'services') return '/services';
+  if (route.page === 'case-studies') return '/case-studies';
+  if (route.page === 'privacy-policy') return '/privacy-policy';
+  if (route.page === 'terms') return '/terms';
   if (route.page === 'contact') return '/contact';
   if (route.page === 'chatbot') return '/chatbot';
   if (route.page === 'sitemap') return '/sitemap';
@@ -154,6 +160,18 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
     title = 'Web & Application Software Development Services | Dnyansons';
     description =
       'Custom web apps, business application software, Go/Node.js/PHP backend APIs, and MySQL performance architecture delivered iteratively.';
+  } else if (route.page === 'case-studies') {
+    title = 'Case Studies & Project Scope Estimator (E-Commerce, Multimedia, Healthcare) | Dnyansons';
+    description =
+      'Explore 15+ years of production architecture case studies across E-Commerce, Multimedia/OTT, Healthcare, FinTech, Logistics, and EdTech, plus an interactive project scope estimator.';
+  } else if (route.page === 'privacy-policy') {
+    title = 'Privacy Policy & AdSense / Data Handling | Dnyansons';
+    description =
+      'Read Dnyansons Privacy Policy covering browser-first developer tool processing, Google AdSense cookies, analytics, and project inquiry confidentiality.';
+  } else if (route.page === 'terms') {
+    title = 'Terms of Service & Engineering Guidelines | Dnyansons';
+    description =
+      'Terms of use for Dnyansons free developer tools, coding sandbox, study guides, and custom software engineering services.';
   } else if (route.page === 'contact') {
     title = 'Contact Us & Start a Software Project | Dnyansons';
     description =
@@ -163,9 +181,9 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
     description =
       'Chat with the Dnyansons Assistant for software service details, stack recommendations, project timelines, and quick navigation to tools and study guides.';
   } else if (route.page === 'tools-hub') {
-    title = 'Free Developer Tools Hub — JSON, Base64, JWT, SQL, URL, Cron & Regex | Dnyansons';
+    title = 'Free Developer Tools Hub — JSON, Diff, Hash, UUID, SQL, JWT, Regex & More | Dnyansons';
     description =
-      'Zero-clutter online developer utilities for JSON formatting, Base64 encoding, JWT decoding, SQL formatting, URL encoding, Cron scheduling, and Regex testing.';
+      'Zero-clutter online developer utilities for JSON, Base64, JWT, SQL, URL, Cron, Regex, Diffing, Codegen, Hashing, and UUID/Password generation.';
   } else if (route.page === 'tool') {
     const tool = findToolByIdOrSlug(route.id);
     if (tool) {

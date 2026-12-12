@@ -24,7 +24,7 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
   }, [questions, q]);
 
   const totalUrls =
-    11 + // /, /about, /services, /contact, /chatbot, /tools, /study, /ai-tools, /ai-tools/explain-code, /ai-tools/sql-generator, /comparisons
+    14 + // /, /about, /services, /case-studies, /privacy-policy, /terms, /contact, /chatbot, /tools, /study, /ai-tools, /ai-tools/explain-code, /ai-tools/sql-generator, /comparisons
     DEVELOPER_TOOLS.length +
     studyGuides.length +
     INTERVIEW_CATEGORIES.length +
@@ -89,6 +89,10 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/services</span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Services</span>
               </SpaLink>
+              <SpaLink route={{ page: 'case-studies' }} onNavigate={onNavigate} className="nav-item">
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/case-studies</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Case Studies &amp; Estimator</span>
+              </SpaLink>
               <SpaLink route={{ page: 'contact' }} onNavigate={onNavigate} className="nav-item">
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/contact</span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Contact</span>
@@ -96,6 +100,14 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
               <SpaLink route={{ page: 'chatbot' }} onNavigate={onNavigate} className="nav-item">
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/chatbot</span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Assistant Chatbot</span>
+              </SpaLink>
+              <SpaLink route={{ page: 'privacy-policy' }} onNavigate={onNavigate} className="nav-item">
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/privacy-policy</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Privacy Policy</span>
+              </SpaLink>
+              <SpaLink route={{ page: 'terms' }} onNavigate={onNavigate} className="nav-item">
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/terms</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Terms of Service</span>
               </SpaLink>
               <SpaLink route={{ page: 'tools-hub' }} onNavigate={onNavigate} className="nav-item">
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/tools</span>

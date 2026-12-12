@@ -69,6 +69,13 @@ export default function ServicesPage({ onNavigate }) {
               <button
                 type="button"
                 className="btn"
+                onClick={() => onNavigate({ page: 'case-studies' })}
+              >
+                <Layers size={15} color="var(--accent-hover)" /> Case Studies &amp; Estimator
+              </button>
+              <button
+                type="button"
+                className="btn"
                 onClick={() => onNavigate({ page: 'chatbot' })}
               >
                 <MessageSquare size={15} color="var(--cyan)" /> Ask Chatbot About Scope

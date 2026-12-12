@@ -16,6 +16,10 @@ import {
   Wand2,
   Scale,
   BookOpen,
+  GitCompare,
+  Code2,
+  Hash,
+  Key,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
@@ -27,6 +31,10 @@ const TOOL_ICONS = {
   url: Link2,
   cron: Clock,
   regex: Regex,
+  diff: GitCompare,
+  'json-to-code': Code2,
+  hash: Hash,
+  'uuid-password': Key,
 };
 
 export default function ToolsHubPage({ onNavigate, stats }) {
@@ -44,7 +52,7 @@ export default function ToolsHubPage({ onNavigate, stats }) {
           </div>
           <h1 className="hero-title">Free Developer Tools &amp; Engineering Studio</h1>
           <p className="hero-desc">
-            Zero-clutter utilities for JSON, Base64, JWT, SQL, URLs, Cron, and Regex—paired with AI Code &amp; SQL
+            Zero-clutter utilities for JSON, Base64, JWT, SQL, URLs, Cron, Regex, Diffing, Hashing, UUIDs, and Codegen—paired with AI Code &amp; SQL
             assistants, structured study material, tech comparisons, and interview mastery.
           </p>
         </div>
@@ -75,7 +83,7 @@ export default function ToolsHubPage({ onNavigate, stats }) {
             Daily utilities with MySQL snippet &amp; preset persistence
           </div>
         </div>
-        <span className="priority-pill">7 ESSENTIAL TOOLS</span>
+        <span className="priority-pill">{DEVELOPER_TOOLS.length} ESSENTIAL TOOLS</span>
       </div>
 
       <div className="grid-cards" style={{ marginBottom: 26 }}>

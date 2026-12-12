@@ -2161,6 +2161,22 @@ tr:last-child td {
   transform: scale(1.06);
 }
 
+.domain-icon-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.home-page .service-card:hover .domain-icon-pill {
+  transform: translateY(-2px) scale(1.05);
+}
+
 /* Scroll Reveal */
 .home-reveal.reveal-pending {
   opacity: 0;

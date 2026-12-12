@@ -47,7 +47,7 @@ func ensureSeededStudyGuides(db *sql.DB) error {
 
 // DefaultStudyGuides returns the curated engineering study guides and cheatsheets.
 func DefaultStudyGuides() []models.StudyGuide {
-	return []models.StudyGuide{
+	guides := []models.StudyGuide{
 		{
 			Slug:              "go-concurrency-and-backend-patterns",
 			Title:             "Go Engineering: Concurrency, Context & Production APIs",
@@ -491,4 +491,7 @@ if err := dec.Decode(&req); err != nil {
 			},
 		},
 	}
+	guides = append(guides, additionalGoStudyGuides()...)
+	guides = append(guides, additionalMySQLStudyGuides()...)
+	return guides
 }

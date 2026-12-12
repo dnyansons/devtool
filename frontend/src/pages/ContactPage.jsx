@@ -12,7 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { COMPANY_SERVICES, COMPANY_CONTACT } from '../data/catalog';
+import { COMPANY_SERVICES, INDUSTRY_DOMAINS, COMPANY_CONTACT } from '../data/catalog';
 import { InlineSpinner } from '../components/Loader';
 import { trackAnalyticsEvent } from '../utils/analytics';
 
@@ -31,15 +31,21 @@ const CONTACT_FAQS = [
   },
 ];
 
-export default function ContactPage({ preselectedService, onNavigate }) {
+export default function ContactPage({
+  preselectedService,
+  prefillTechStack,
+  prefillBudget,
+  prefillMessage,
+  onNavigate,
+}) {
   const [form, setForm] = useState({
     name: '',
     email: '',
     company: '',
     service: preselectedService || 'Custom Web Applications',
-    tech_stack: 'React + Go',
-    budget: 'Flexible / Let’s Discuss',
-    message: '',
+    tech_stack: prefillTechStack || 'React + Go',
+    budget: prefillBudget || 'Flexible / Let’s Discuss',
+    message: prefillMessage || '',
     website: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -47,10 +53,14 @@ export default function ContactPage({ preselectedService, onNavigate }) {
   const [submitted, setSubmitted] = useState(null);
 
   useEffect(() => {
-    if (preselectedService) {
-      setForm((prev) => ({ ...prev, service: preselectedService }));
-    }
-  }, [preselectedService]);
+    setForm((prev) => ({
+      ...prev,
+      service: preselectedService || prev.service,
+      tech_stack: prefillTechStack || prev.tech_stack,
+      budget: prefillBudget || prev.budget,
+      message: prefillMessage || prev.message,
+    }));
+  }, [preselectedService, prefillTechStack, prefillBudget, prefillMessage]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -370,11 +380,20 @@ export default function ContactPage({ preselectedService, onNavigate }) {
                   value={form.service}
                   onChange={(e) => setForm((p) => ({ ...p, service: e.target.value }))}
                 >
-                  {COMPANY_SERVICES.map((s) => (
-                    <option key={s.id} value={s.title}>
-                      {s.title}
-                    </option>
-                  ))}
+                  <optgroup label="Core Services">
+                    {COMPANY_SERVICES.map((s) => (
+                      <option key={s.id} value={s.title}>
+                        {s.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Industry Solutions (15+ Yrs Experience)">
+                    {INDUSTRY_DOMAINS.map((d) => (
+                      <option key={d.id} value={d.title}>
+                        {d.title}
+                      </option>
+                    ))}
+                  </optgroup>
                   <option value="Dedicated Engineering / Consulting">Dedicated Engineering / Consulting</option>
                 </select>
               </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Wrench, BookOpen, CornerDownLeft, Sparkles, Scale, Building2, GraduationCap } from 'lucide-react';
-import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
+import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS, CASE_STUDIES } from '../data/catalog';
 
 export default function CommandPalette({
   open,
@@ -39,6 +39,12 @@ export default function CommandPalette({
       },
       {
         kind: 'Company',
+        title: 'Case Studies & Scope Estimator',
+        subtitle: 'E-Commerce, Multimedia, Healthcare & FinTech architectures + timeline calculator',
+        action: () => onNavigate({ page: 'case-studies' }),
+      },
+      {
+        kind: 'Company',
         title: 'Contact Us / Start a Project',
         subtitle: 'Submit web or application software project requirements',
         action: () => onNavigate({ page: 'contact' }),
@@ -50,11 +56,29 @@ export default function CommandPalette({
         action: () => onNavigate({ page: 'chatbot' }),
       },
       {
+        kind: 'Legal',
+        title: 'Privacy Policy',
+        subtitle: 'Google AdSense disclosure, localStorage usage, and inquiry data handling',
+        action: () => onNavigate({ page: 'privacy-policy' }),
+      },
+      {
+        kind: 'Legal',
+        title: 'Terms of Service',
+        subtitle: 'Free tool usage, coding sandbox rules, and software delivery terms',
+        action: () => onNavigate({ page: 'terms' }),
+      },
+      {
         kind: 'Tools Hub',
         title: 'Free Developer Tools Hub',
-        subtitle: 'All 7 utilities, AI assistants, study guides, and interview categories',
+        subtitle: `All ${DEVELOPER_TOOLS.length} utilities, AI assistants, study guides, and interview categories`,
         action: () => onNavigate({ page: 'tools-hub' }),
       },
+      ...CASE_STUDIES.map((cs) => ({
+        kind: 'Case Study',
+        title: cs.title,
+        subtitle: `${cs.badge} · ${cs.timeline}`,
+        action: () => onNavigate({ page: 'case-studies', domain: cs.domainId }),
+      })),
       {
         kind: 'Study Hub',
         title: 'Study Material & Engineering Cheatsheets',

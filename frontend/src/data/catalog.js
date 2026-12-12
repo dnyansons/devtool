@@ -76,6 +76,50 @@ export const DEVELOPER_TOOLS = [
     accent: '#14b8a6',
     badge: 'Highest Priority',
   },
+  {
+    id: 'diff',
+    slug: 'diff-checker',
+    name: 'Text & Code Diff Checker',
+    shortName: 'Diff Checker',
+    tagline: 'Compare two text, JSON, SQL, or code snippets side-by-side or unified with whitespace toggles.',
+    seoTitle: 'Free Text & Code Diff Checker Online — Side-by-Side & Unified | Dnyansons',
+    seoDescription: 'Compare code, JSON configs, and SQL queries online with line-by-line additions, removals, split view, and patch export.',
+    accent: '#6366f1',
+    badge: 'Developer Utility',
+  },
+  {
+    id: 'json-to-code',
+    slug: 'json-to-code',
+    name: 'JSON to Go / TS / PHP Converter',
+    shortName: 'JSON to Code',
+    tagline: 'Convert nested JSON payloads into Go structs, TypeScript interfaces, or PHP 8 DTO classes.',
+    seoTitle: 'Free JSON to Go Struct, TypeScript Interface & PHP 8 Class Generator | Dnyansons',
+    seoDescription: 'Instant JSON converter generating typed Go structs with json tags, TypeScript interfaces, and PHP 8 readonly classes.',
+    accent: '#06b6d4',
+    badge: 'Codegen Utility',
+  },
+  {
+    id: 'hash',
+    slug: 'hash-hmac-generator',
+    name: 'Hash & HMAC Generator',
+    shortName: 'Hash & HMAC',
+    tagline: 'Generate MD5, SHA-1, SHA-256, SHA-384, SHA-512 digests and HMAC signatures with verifier.',
+    seoTitle: 'Free Hash & HMAC Generator Online (MD5, SHA-256, SHA-512) | Dnyansons',
+    seoDescription: 'Compute MD5, SHA-1, SHA-256, SHA-384, and SHA-512 cryptographic hashes and HMAC signatures locally in your browser.',
+    accent: '#10b981',
+    badge: 'Security Utility',
+  },
+  {
+    id: 'uuid-password',
+    slug: 'uuid-password-generator',
+    name: 'UUID & Password Generator',
+    shortName: 'UUID & Keys',
+    tagline: 'Generate cryptographic UUID v4/v7 batches, API keys, and high-entropy passwords.',
+    seoTitle: 'Free UUID v4 / v7 & Strong Password / API Key Generator | Dnyansons',
+    seoDescription: 'Generate bulk cryptographic UUID v4 and time-ordered UUID v7 identifiers, API tokens, and high-entropy passwords.',
+    accent: '#f59e0b',
+    badge: 'Security Utility',
+  },
 ];
 
 export const INTERVIEW_CATEGORIES = [
@@ -250,6 +294,94 @@ export const ENGINEERING_PROCESS = [
   },
 ];
 
+export const INDUSTRY_EXPERIENCE_STATS = [
+  { value: '15+ Years', label: 'Production Software Delivery' },
+  { value: '6+ Domains', label: 'E-Commerce, Media, Healthcare & Enterprise' },
+  { value: '99.9%+', label: 'Uptime-Focused Architecture' },
+  { value: 'Full-Cycle', label: 'Architecture to Scale & Support' },
+];
+
+export const INDUSTRY_DOMAINS = [
+  {
+    id: 'ecommerce',
+    badge: 'E-Commerce & Marketplaces',
+    title: 'E-Commerce & High-Volume Retail',
+    summary:
+      'Custom storefronts, multi-vendor marketplaces, high-concurrency checkout flows, and ERP inventory sync built for peak traffic.',
+    highlights: [
+      'Catalog search, faceted filtering & dynamic pricing rules',
+      'Cart, payment gateways, webhooks & automated invoicing',
+      'Order fulfillment pipelines & real-time stock synchronization',
+    ],
+    tags: ['Catalogs', 'Payments', 'OMS & ERP'],
+  },
+  {
+    id: 'multimedia',
+    badge: 'Multimedia & Streaming',
+    title: 'Multimedia, OTT & Digital Content',
+    summary:
+      'Scalable media processing workflows, adaptive streaming portals, digital asset management, and low-latency delivery systems.',
+    highlights: [
+      'Video/audio upload, transcoding queues & CDN edge delivery',
+      'Interactive media libraries, playlists & creator dashboards',
+      'Subscription paywalls, DRM-ready links & analytics events',
+    ],
+    tags: ['Streaming', 'Media CMS', 'CDN'],
+  },
+  {
+    id: 'healthcare',
+    badge: 'Healthcare & MedTech',
+    title: 'Healthcare & Clinical Platforms',
+    summary:
+      'Privacy-first patient portals, appointment scheduling, telehealth workflows, and structured electronic record integrations.',
+    highlights: [
+      'Role-based access controls, audit trails & encrypted data flows',
+      'Teleconsultation booking, reminders & lab report portals',
+      'Compliance-ready data models for clinics & diagnostics teams',
+    ],
+    tags: ['Telehealth', 'Audit Logs', 'HIPAA-Conscious'],
+  },
+  {
+    id: 'fintech',
+    badge: 'FinTech & Billing',
+    title: 'FinTech, Ledgers & Subscription Ops',
+    summary:
+      'ACID-compliant financial backends, reconciliation dashboards, automated payout rules, and secure API integrations.',
+    highlights: [
+      'Double-entry MySQL ledger schemas & idempotent transactions',
+      'HMAC-verified webhooks, GST/tax billing & invoice PDFs',
+      'Fraud rules, rate limiting & real-time financial reporting',
+    ],
+    tags: ['Ledgers', 'Webhooks', 'Invoicing'],
+  },
+  {
+    id: 'logistics',
+    badge: 'Logistics & Operations',
+    title: 'Logistics, Fleet & Enterprise ERP',
+    summary:
+      'Operational command centers connecting warehouse workflows, dispatch routing, SLA tracking, and partner APIs.',
+    highlights: [
+      'Live shipment milestones, barcode scans & dispatch queues',
+      'Multi-tenant branch permissions & automated SLA alerts',
+      'Legacy system bridges & high-throughput reporting exports',
+    ],
+    tags: ['Dispatch', 'Multi-Tenant', 'SLA Tracking'],
+  },
+  {
+    id: 'edtech',
+    badge: 'EdTech & SaaS Platforms',
+    title: 'EdTech, LMS & Developer Portals',
+    summary:
+      'Interactive learning platforms, coding assessment workspaces, SEO-driven content hubs, and subscription SaaS products.',
+    highlights: [
+      'Course modules, progress tracking & hands-on practice banks',
+      'Multi-role admin, instructor & learner dashboards',
+      'Fast React UI paired with Go & Node.js microservice APIs',
+    ],
+    tags: ['LMS', 'Interactive UI', 'Multi-Role SaaS'],
+  },
+];
+
 export const STUDY_STACKS = [
   { id: 'all', label: 'All Guides', accent: '#6366f1' },
   { id: 'go', label: 'Go (Golang)', accent: '#06b6d4' },
@@ -270,6 +402,153 @@ export const COMPANY_CONTACT = {
   whatsappUrl:
     'https://wa.me/918459504084?text=Hello%20Manoj%20Manohar %20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
 };
+
+export const CASE_STUDIES = [
+  {
+    id: 'cs-ecommerce-marketplace',
+    domainId: 'ecommerce',
+    domainTitle: 'E-Commerce & High-Volume Retail',
+    badge: 'E-Commerce · 15+ Yrs Experience',
+    title: 'Multi-Vendor Retail Marketplace & Real-Time OMS',
+    clientType: 'Regional D2C & B2B Retail Group',
+    stack: ['React', 'Go', 'MySQL', 'Redis'],
+    timeline: '6 Weeks (MVP to Production)',
+    metrics: ['99.95% Checkout Uptime', '< 120ms Catalog Filter API', '40K+ Daily SKUs Synced'],
+    challenge:
+      'Legacy storefront slowed down during festival flash sales, caused overselling across warehouse branches, and stalled vendor reconciliation.',
+    solution:
+      'Architected a high-concurrency Go API paired with composite-indexed MySQL inventory reservations, idempotent payment webhooks, and a responsive React storefront.',
+    architectureHighlights: [
+      'Atomic MySQL stock locks & retry-safe webhook handlers',
+      'Faceted catalog filtering backed by covered composite indexes',
+      'Vendor payout dashboard & automated GST invoice generation',
+    ],
+  },
+  {
+    id: 'cs-multimedia-ott',
+    domainId: 'multimedia',
+    domainTitle: 'Multimedia, OTT & Digital Content',
+    badge: 'Multimedia & Streaming',
+    title: 'Creator Media Portal & Adaptive Video Delivery Pipeline',
+    clientType: 'Digital Media & Training Publisher',
+    stack: ['React', 'Node.js', 'Go Workers', 'MySQL'],
+    timeline: '8 Weeks',
+    metrics: ['10x Faster Publishing Flow', 'Adaptive HLS Delivery', 'Zero Downtime Rollouts'],
+    challenge:
+      'Creators waited hours to process uploads, manage episode metadata, and serve adaptive video streams reliably across mobile connections.',
+    solution:
+      'Built an automated ingest queue with Go background workers, HLS transcoding presets, signed CDN edge URLs, and a fast React creator CMS.',
+    architectureHighlights: [
+      'Chunked resumable uploads & queued thumbnail/bitrate encoding',
+      'Role-based creator studio with playlists & paywall entitlements',
+      'Playback telemetry stream stored for viewer retention reporting',
+    ],
+  },
+  {
+    id: 'cs-healthcare-portal',
+    domainId: 'healthcare',
+    domainTitle: 'Healthcare & Clinical Platforms',
+    badge: 'Healthcare & MedTech',
+    title: 'Multi-Clinic Patient Booking, Reports & Telehealth Hub',
+    clientType: 'Diagnostics & Specialty Clinic Network',
+    stack: ['React', 'PHP 8', 'MySQL'],
+    timeline: '5 Weeks',
+    metrics: ['35% Fewer No-Shows', 'Full Audit Trail Coverage', 'Mobile-First Patient UI'],
+    challenge:
+      'Patients lacked unified online slot booking and digital diagnostic report access, while clinic staff relied on fragmented spreadsheets.',
+    solution:
+      'Engineered a privacy-conscious React patient portal backed by PHP 8 REST endpoints, strict RBAC permissions, encrypted report links, and immutable MySQL audit logs.',
+    architectureHighlights: [
+      'Doctor schedule engine with automated WhatsApp/email reminders',
+      'Least-privilege role separation for doctors, lab staff, and patients',
+      'Audit log table capturing every report view and status transition',
+    ],
+  },
+  {
+    id: 'cs-fintech-ledger',
+    domainId: 'fintech',
+    domainTitle: 'FinTech, Ledgers & Subscription Ops',
+    badge: 'FinTech & Billing',
+    title: 'Idempotent Billing Engine & Partner Payout Ledger',
+    clientType: 'B2B Subscription & Services Platform',
+    stack: ['Go', 'MySQL', 'React'],
+    timeline: '4 Weeks',
+    metrics: ['Zero Duplicate Charges', 'Automated Reconciliation', 'Sub-Second Ledger Audits'],
+    challenge:
+      'Duplicate payment gateway callbacks created balance discrepancies requiring hours of manual finance reconciliation every week.',
+    solution:
+      'Designed a double-entry MySQL ledger with HMAC signature verification, idempotency keys, and an operations dashboard for finance teams.',
+    architectureHighlights: [
+      'Serializable / READ COMMITTED MySQL ledger transactions',
+      'HMAC webhook verifier eliminating spoofed or replayed events',
+      'CSV/PDF tax statement exports with scheduled cron reconcilers',
+    ],
+  },
+  {
+    id: 'cs-logistics-erp',
+    domainId: 'logistics',
+    domainTitle: 'Logistics, Fleet & Enterprise ERP',
+    badge: 'Logistics & Operations',
+    title: 'Warehouse Dispatch Command Center & SLA Tracker',
+    clientType: 'Regional Distribution & Fleet Operator',
+    stack: ['React', 'Node.js', 'MySQL'],
+    timeline: '6 Weeks',
+    metrics: ['28% Faster Dispatch Cycle', 'Live SLA Alerts', 'Multi-Branch Visibility'],
+    challenge:
+      'Regional hubs operated blind between dispatch scans and customer delivery confirmation, causing missed SLAs.',
+    solution:
+      'Built a mobile-responsive scanning web app and operations board syncing milestone status updates in real time with SLA breach escalation.',
+    architectureHighlights: [
+      'Multi-tenant branch isolation & role-scoped manifest permissions',
+      'Automated exception alerts for delayed routes and pending PODs',
+      'Carrier API bridges & daily executive KPI digests',
+    ],
+  },
+  {
+    id: 'cs-edtech-portal',
+    domainId: 'edtech',
+    domainTitle: 'EdTech, LMS & Developer Portals',
+    badge: 'EdTech & SaaS Platforms',
+    title: 'Interactive Coding Practice & Technical Assessment Hub',
+    clientType: 'Engineering Training & Certification Brand',
+    stack: ['React', 'Go', 'MySQL', 'Docker'],
+    timeline: '4 Weeks',
+    metrics: ['Live Sandbox Execution', 'SEO Organic Growth', 'Mobile-Ready Workspace'],
+    challenge:
+      'Learners needed safe browser-based code execution, instant test feedback, and SEO-indexed tutorials rather than static PDFs.',
+    solution:
+      'Delivered a lightweight React SPA paired with sandboxed Go/PHP/Node/MySQL execution endpoints, bookmark tracking, and server-injected SEO metadata.',
+    architectureHighlights: [
+      'Isolated execution limits with strict CPU, memory & timeout caps',
+      'Clean semantic URLs, dynamic sitemap.xml & JSON-LD structured data',
+      'Built-in search palette, bookmarks & topic completion metrics',
+    ],
+  },
+];
+
+export const CLIENT_TESTIMONIALS = [
+  {
+    quote:
+      'Dnyansons re-architected our peak-sale checkout and MySQL inventory sync before our biggest season. Response times dropped below 120ms and zero orders failed.',
+    author: 'VP of Digital Commerce',
+    company: 'Multi-Vendor Retail Group · E-Commerce',
+    domain: 'E-Commerce',
+  },
+  {
+    quote:
+      'Their 15+ years of multimedia engineering showed immediately—chunked uploads, queued transcoding, and clean React creator workflows launched ahead of schedule.',
+    author: 'Head of Product Engineering',
+    company: 'Digital Media & Learning Network · Multimedia',
+    domain: 'Multimedia & OTT',
+  },
+  {
+    quote:
+      'Privacy, role permissions, and patient usability were non-negotiable for our clinics. Dnyansons delivered an intuitive portal with clean source ownership.',
+    author: 'Operations Director',
+    company: 'Diagnostics & Specialty Care · Healthcare',
+    domain: 'Healthcare',
+  },
+];
 
 
 

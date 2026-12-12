@@ -10,6 +10,8 @@ import HomePage from './pages/HomePage';
 
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const ChatbotPage = lazy(() => import('./pages/ChatbotPage'));
 const ToolsHubPage = lazy(() => import('./pages/ToolsHubPage'));
@@ -28,6 +30,10 @@ const SqlTool = lazy(() => import('./tools/SqlTool'));
 const UrlTool = lazy(() => import('./tools/UrlTool'));
 const CronTool = lazy(() => import('./tools/CronTool'));
 const RegexTool = lazy(() => import('./tools/RegexTool'));
+const DiffTool = lazy(() => import('./tools/DiffTool'));
+const JsonToCodeTool = lazy(() => import('./tools/JsonToCodeTool'));
+const HashTool = lazy(() => import('./tools/HashTool'));
+const UuidPasswordTool = lazy(() => import('./tools/UuidPasswordTool'));
 const ExplainCodeTool = lazy(() => import('./tools/ExplainCodeTool'));
 const SqlGeneratorTool = lazy(() => import('./tools/SqlGeneratorTool'));
 
@@ -39,6 +45,10 @@ const TOOL_COMPONENTS = {
   url: UrlTool,
   cron: CronTool,
   regex: RegexTool,
+  diff: DiffTool,
+  'json-to-code': JsonToCodeTool,
+  hash: HashTool,
+  'uuid-password': UuidPasswordTool,
 };
 
 const AI_TOOL_COMPONENTS = {
@@ -141,8 +151,25 @@ export default function App() {
     if (route.page === 'services') {
       return <ServicesPage onNavigate={navigate} />;
     }
+    if (route.page === 'case-studies') {
+      return <CaseStudiesPage initialDomain={route.domain || 'all'} onNavigate={navigate} />;
+    }
+    if (route.page === 'privacy-policy') {
+      return <LegalPage mode="privacy" onNavigate={navigate} />;
+    }
+    if (route.page === 'terms') {
+      return <LegalPage mode="terms" onNavigate={navigate} />;
+    }
     if (route.page === 'contact') {
-      return <ContactPage preselectedService={route.service} onNavigate={navigate} />;
+      return (
+        <ContactPage
+          preselectedService={route.service}
+          prefillTechStack={route.tech_stack}
+          prefillBudget={route.budget}
+          prefillMessage={route.message}
+          onNavigate={navigate}
+        />
+      );
     }
     if (route.page === 'chatbot') {
       return (

@@ -18,13 +18,37 @@ import {
   Briefcase,
   Code2,
   GraduationCap,
+  Award,
+  ShoppingCart,
+  Film,
+  HeartPulse,
+  Landmark,
+  Truck,
+  Quote,
 } from 'lucide-react';
-import { COMPANY_SERVICES, COMPANY_CONTACT, ENGINEERING_PROCESS, DEVELOPER_TOOLS } from '../data/catalog';
+import {
+  COMPANY_SERVICES,
+  COMPANY_CONTACT,
+  ENGINEERING_PROCESS,
+  DEVELOPER_TOOLS,
+  INDUSTRY_EXPERIENCE_STATS,
+  INDUSTRY_DOMAINS,
+  CLIENT_TESTIMONIALS,
+} from '../data/catalog';
 const QUICK_TOOL_ICONS = {
   json: Braces,
   jwt: KeyRound,
   sql: Database,
   regex: Regex,
+};
+
+const DOMAIN_META = {
+  ecommerce: { icon: ShoppingCart, accent: '#6366f1' },
+  multimedia: { icon: Film, accent: '#06b6d4' },
+  healthcare: { icon: HeartPulse, accent: '#10b981' },
+  fintech: { icon: Landmark, accent: '#f59e0b' },
+  logistics: { icon: Truck, accent: '#8b5cf6' },
+  edtech: { icon: GraduationCap, accent: '#ec4899' },
 };
 
 const SERVICE_IMAGES = {
@@ -141,6 +165,9 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
             </p>
 
             <div className="hero-checks home-hero-stagger" style={{ '--hero-delay': '180ms' }}>
+              <span className="hero-check-item">
+                <CheckCircle2 size={14} color="var(--green)" /> 15+ Years Industry Experience
+              </span>
               <span className="hero-check-item">
                 <CheckCircle2 size={14} color="var(--green)" /> 2–4 Week MVP Delivery
               </span>
@@ -367,6 +394,167 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
         </div>
       </section>
 
+      {/* 15+ Years Industry & Domain Experience */}
+      <section className="company-section" style={{ paddingTop: 10 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span className="badge badge-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Award size={12} /> 15+ YEARS DOMAIN EXPERIENCE
+            </span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Proven Engineering Across E-Commerce, Multimedia, Healthcare &amp; Enterprise
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 680 }}>
+              Over 15 years architecting and shipping reliable software across high-traffic e-commerce storefronts,
+              multimedia streaming platforms, privacy-first healthcare systems, FinTech ledgers, logistics, and EdTech.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'case-studies' })}>
+              Case Studies &amp; Estimator
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate({ page: 'contact' })}>
+              Discuss Your Domain <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div data-reveal className="stat-strip home-reveal" style={{ marginBottom: 18, '--reveal-delay': '60ms' }}>
+          {INDUSTRY_EXPERIENCE_STATS.map((stat) => (
+            <div key={stat.label} className="stat-strip-item">
+              <div className="stat-strip-value">{stat.value}</div>
+              <div className="stat-strip-label">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="company-grid-3">
+          {INDUSTRY_DOMAINS.map((domain, idx) => {
+            const meta = DOMAIN_META[domain.id] || { icon: Building2, accent: '#6366f1' };
+            const DomainIcon = meta.icon;
+            return (
+              <div
+                key={domain.id}
+                data-reveal
+                className="service-card home-reveal"
+                style={{ '--reveal-delay': `${idx * 65}ms` }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span
+                      className="badge"
+                      style={{ background: `${meta.accent}22`, color: meta.accent, width: 'fit-content' }}
+                    >
+                      {domain.badge}
+                    </span>
+                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{domain.title}</h3>
+                  </div>
+                  <div
+                    className="domain-icon-pill"
+                    style={{
+                      background: `${meta.accent}18`,
+                      borderColor: `${meta.accent}33`,
+                      color: meta.accent,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <DomainIcon size={18} />
+                  </div>
+                </div>
+
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                  {domain.summary}
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  {domain.highlights.map((item) => (
+                    <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                      <CheckCircle2 size={13} color="var(--green)" style={{ flexShrink: 0 }} />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 'auto',
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--border)',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {domain.tags.map((tag) => (
+                      <span key={tag} className="nav-badge">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      onClick={() => onNavigate({ page: 'case-studies', domain: domain.id })}
+                    >
+                      Case Study
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => onNavigate({ page: 'contact', service: domain.title })}
+                    >
+                      Inquire <ArrowRight size={13} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Client Testimonials */}
+      <section className="company-section" style={{ paddingTop: 10 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span className="badge badge-cyan">CLIENT OUTCOMES</span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Trusted by Teams Shipping Critical Software
+            </h2>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'case-studies' })}>
+            Explore All Case Studies <ArrowRight size={14} />
+          </button>
+        </div>
+
+        <div className="company-grid-3">
+          {CLIENT_TESTIMONIALS.map((t, idx) => (
+            <div
+              key={t.domain}
+              data-reveal
+              className="service-card home-reveal"
+              style={{ gap: 10, '--reveal-delay': `${idx * 70}ms` }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Quote size={18} color="var(--accent-hover)" />
+                <span className="nav-badge">{t.domain}</span>
+              </div>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text)', lineHeight: 1.6 }}>
+                &ldquo;{t.quote}&rdquo;
+              </p>
+              <div style={{ marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--border)', fontSize: 12.5 }}>
+                <div style={{ fontWeight: 700 }}>{t.author}</div>
+                <div style={{ color: 'var(--text-dim)' }}>{t.company}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Simple 4-Step Delivery Process */}
       <section className="company-section" style={{ paddingTop: 10 }}>
         <div data-reveal className="company-section-header home-reveal">
@@ -422,7 +610,7 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
             onClick={() => onNavigate({ page: 'tools-hub' })}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <span className="priority-pill">7 TOOLS + AI</span>
+              <span className="priority-pill">{DEVELOPER_TOOLS.length} TOOLS + AI</span>
               <Wrench size={16} color="var(--accent-hover)" />
             </div>
             <div className="home-studio-img-frame">
@@ -435,8 +623,8 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
             </div>
             <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800 }}>Free Developer Tools</h3>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              JSON formatter, Base64 codec, JWT verifier, SQL formatter, URL builder, Cron scheduler, Regex tester, plus
-              AI Code Explainer &amp; SQL Generator.
+              JSON formatter, Base64 codec, JWT verifier, SQL formatter, URL builder, Cron scheduler, Regex tester, Diff
+              checker, Hash/UUID &amp; JSON-to-Code, plus AI tools.
             </p>
             <div style={{ marginTop: 'auto', fontSize: 12.5, fontWeight: 700, color: 'var(--accent-hover)', display: 'flex', alignItems: 'center', gap: 6 }}>
               Open Tools Workspace <ArrowRight size={13} className="studio-link-arrow" />
