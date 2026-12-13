@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { InlineSpinner, PageLoader } from '../components/Loader';
 
-const ADMIN_TOKEN_KEY = 'Dnyansons@123';
+const ADMIN_TOKEN_KEY = 'dnyansons_admin_token';
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'All' },
@@ -386,9 +386,9 @@ export default function AdminDashboard({ onNavigate }) {
               MySQL: {sys.mysql_ok ? 'Online' : 'Offline'}
             </span>
             <span className={`admin-health-pill ${sys.sandbox_db_ok ? 'ok' : 'warn'}`}>
-              Sandbox: {sys.sandbox_db_ok ? 'Online' : 'Mock/Off'}
+              Sandbox: {sys.sandbox_db_ok ? (sys.sandbox_isolated ? 'Isolated RO' : 'Online (Shared DB User)') : 'Offline'}
             </span>
-            <span className="admin-health-pill">Runner: {sys.code_runner_mode || 'mock'}</span>
+            <span className="admin-health-pill">Runner: {sys.code_runner_mode || 'disabled'}</span>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
@@ -552,11 +552,17 @@ export default function AdminDashboard({ onNavigate }) {
                 </div>
                 <div className="admin-sys-item">
                   <div className="admin-sys-item-label">SQL Sandbox DB</div>
-                  <div className="admin-sys-item-val">{sys.sandbox_db_ok ? 'Connected' : 'Disabled / Unset'}</div>
+                  <div className="admin-sys-item-val">
+                    {sys.sandbox_db_ok
+                      ? sys.sandbox_isolated
+                        ? 'Connected (Isolated RO User)'
+                        : 'Connected (Warning: Shared User)'
+                      : 'Disabled / Unset'}
+                  </div>
                 </div>
                 <div className="admin-sys-item">
                   <div className="admin-sys-item-label">CODE_RUNNER_MODE</div>
-                  <div className="admin-sys-item-val">{sys.code_runner_mode || 'mock'}</div>
+                  <div className="admin-sys-item-val">{sys.code_runner_mode || 'disabled'}</div>
                 </div>
                 <div className="admin-sys-item">
                   <div className="admin-sys-item-label">TRUST_PROXY</div>

@@ -191,13 +191,14 @@ func (h *Handler) handleOverview(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"system": map[string]any{
-			"mysql_ok":         appDBOK,
-			"sandbox_db_ok":    sandboxDBOK,
-			"uptime_seconds":   int64(time.Since(h.startedAt).Seconds()),
-			"code_runner_mode": h.cfg.CodeRunnerMode,
-			"trust_proxy":      h.cfg.TrustProxy,
-			"canonical_origin": h.cfg.CanonicalOrigin,
-			"server_time":      time.Now().UTC().Format(time.RFC3339),
+			"mysql_ok":          appDBOK,
+			"sandbox_db_ok":     sandboxDBOK,
+			"sandbox_isolated":  h.cfg.SandboxCredentialsIsolated(),
+			"uptime_seconds":    int64(time.Since(h.startedAt).Seconds()),
+			"code_runner_mode":  h.cfg.CodeRunnerMode,
+			"trust_proxy":       h.cfg.TrustProxy,
+			"canonical_origin":  h.cfg.CanonicalOrigin,
+			"server_time":       time.Now().UTC().Format(time.RFC3339),
 		},
 		"inquiries": map[string]int64{
 			"total":     inqTotal,

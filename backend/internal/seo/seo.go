@@ -178,6 +178,14 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ads.txt", h.handleAdsTxt)
 }
 
+func sanitizeHostHeader(raw string) string {
+	h := strings.TrimSpace(strings.Split(raw, ",")[0])
+	if h == "" || strings.ContainsAny(h, " \t\r\n/@?#\\") {
+		return ""
+	}
+	return h
+}
+
 func (h *Handler) requestOrigin(r *http.Request) string {
 	if h.canonicalOrigin != "" {
 		return h.canonicalOrigin
@@ -186,9 +194,9 @@ func (h *Handler) requestOrigin(r *http.Request) string {
 	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 		scheme = "https"
 	}
-	host := strings.TrimSpace(strings.Split(r.Header.Get("X-Forwarded-Host"), ",")[0])
+	host := sanitizeHostHeader(r.Header.Get("X-Forwarded-Host"))
 	if host == "" {
-		host = r.Host
+		host = sanitizeHostHeader(r.Host)
 	}
 	if host == "" {
 		host = "localhost:8080"
@@ -323,7 +331,7 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		URLs:  urls,
 	}, "", "  ")
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 

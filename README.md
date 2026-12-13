@@ -44,6 +44,10 @@ Environment variables (optional; defaults shown):
 - `DB_PASSWORD=`
 - `DB_NAME=Dnyansons`
 - `SANDBOX_DB_NAME=Dnyansons_sandbox`
+- `SANDBOX_DB_USER=` (defaults to `DB_USER` locally; in production configure a dedicated MySQL user with `SELECT` only on `Dnyansons_sandbox.*`)
+- `SANDBOX_DB_PASSWORD=`
+- `CODE_RUNNER_MODE=disabled` (defaults to `disabled` for fail-closed safety; set `local` for local dev testing or `docker` for isolated production containers)
+- `ADMIN_TOKEN=` / `ANALYTICS_TOKEN=` (independent secrets required to unlock `/admin` and `/api/analytics/summary`)
 
 The backend auto-creates `Dnyansons` and `Dnyansons_sandbox` in MySQL, runs migrations, and seeds all 25 interview items on startup.
 

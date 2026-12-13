@@ -124,7 +124,7 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 	interviewHandler := interview.NewHandler(appDB, runner)
 	interviewHandler.RegisterRoutes(mux)
 
-	aiHandler := aitools.NewHandler(sandboxDB)
+	aiHandler := aitools.NewHandler(sandboxDB, cfg.DBName)
 	aiHandler.RegisterRoutes(mux)
 
 	comparisonsHandler := comparisons.NewHandler(appDB)

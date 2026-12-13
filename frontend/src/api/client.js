@@ -1,9 +1,23 @@
 const SESSION_STORAGE_KEY = 'Dnyansons_session_key';
 
+function generateSessionKey() {
+  if (typeof window !== 'undefined' && window.crypto) {
+    if (typeof window.crypto.randomUUID === 'function') {
+      return 'ws-' + window.crypto.randomUUID();
+    }
+    if (typeof window.crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      return 'ws-' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  }
+  return 'ws-' + Math.random().toString(36).slice(2, 10);
+}
+
 export function getSessionKey() {
   let key = localStorage.getItem(SESSION_STORAGE_KEY);
   if (!key) {
-    key = 'ws-' + Math.random().toString(36).slice(2, 10);
+    key = generateSessionKey();
     localStorage.setItem(SESSION_STORAGE_KEY, key);
   }
   return key;

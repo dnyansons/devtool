@@ -21,8 +21,10 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"Dnyansons/internal/models"
+	"Dnyansons/internal/security"
 )
 
 // Handler exposes HTTP endpoints for the 7 developer tools and saved tool snippets.
@@ -61,9 +63,12 @@ func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
 	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 }
 
-func decodeBody(r *http.Request, dst any) error {
-	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 2<<20))
-	return dec.Decode(dst)
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	if code, msg := security.DecodeJSONBody(w, r, 2<<20, dst); code != 0 {
+		writeJSON(w, code, map[string]string{"error": msg})
+		return false
+	}
+	return true
 }
 
 // --- 1. JSON Formatter & Validator ---
@@ -94,8 +99,7 @@ type jsonResponse struct {
 
 func (h *Handler) handleJSON(w http.ResponseWriter, r *http.Request) {
 	var req jsonRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	res := ProcessJSON(req)
@@ -266,8 +270,7 @@ type base64Response struct {
 
 func (h *Handler) handleBase64(w http.ResponseWriter, r *http.Request) {
 	var req base64Request
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	enc := base64.StdEncoding
@@ -360,8 +363,7 @@ type jwtResponse struct {
 
 func (h *Handler) handleJWT(w http.ResponseWriter, r *http.Request) {
 	var req jwtRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	writeJSON(w, http.StatusOK, DecodeJWT(req.Token, req.Secret))
@@ -524,8 +526,7 @@ type sqlFormatResponse struct {
 
 func (h *Handler) handleSQL(w http.ResponseWriter, r *http.Request) {
 	var req sqlFormatRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	if req.Indent <= 0 {
@@ -871,8 +872,7 @@ type urlResponse struct {
 
 func (h *Handler) handleURL(w http.ResponseWriter, r *http.Request) {
 	var req urlRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 
@@ -978,8 +978,7 @@ type cronResponse struct {
 
 func (h *Handler) handleCron(w http.ResponseWriter, r *http.Request) {
 	var req cronRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	count := req.Count
@@ -1250,8 +1249,7 @@ type regexResponse struct {
 
 func (h *Handler) handleRegex(w http.ResponseWriter, r *http.Request) {
 	var req regexRequest
-	if err := decodeBody(r, &req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &req) {
 		return
 	}
 	writeJSON(w, http.StatusOK, TestRegex(req))
@@ -1336,22 +1334,12 @@ func TestRegex(req regexRequest) regexResponse {
 
 // --- Saved Tool Snippets (MySQL) ---
 
-func sessionKeyFromRequest(r *http.Request) string {
-	s := strings.TrimSpace(r.Header.Get("X-Session-Key"))
-	if s == "" {
-		s = strings.TrimSpace(r.URL.Query().Get("session_key"))
-	}
-	if s == "" {
-		return "default-workspace"
-	}
-	if len(s) > 120 {
-		return s[:120]
-	}
-	return s
-}
-
 func (h *Handler) listSnippets(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	if h.db == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not available"})
+		return
+	}
+	sessionKey := security.SessionKeyFromRequest(r)
 	toolSlug := strings.TrimSpace(r.URL.Query().Get("tool_slug"))
 
 	query := `SELECT id, session_key, tool_slug, title, input_payload, config_json, created_at
@@ -1383,25 +1371,38 @@ func (h *Handler) listSnippets(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) createSnippet(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 	var body struct {
 		ToolSlug   string `json:"tool_slug"`
 		Title      string `json:"title"`
 		Input      string `json:"input"`
 		ConfigJSON string `json:"config_json"`
 	}
-	if err := decodeBody(r, &body); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+	if !decodeJSON(w, r, &body) {
 		return
 	}
+	body.ToolSlug = strings.TrimSpace(body.ToolSlug)
+	body.Title = strings.TrimSpace(body.Title)
 	if body.ToolSlug == "" || body.Title == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "tool_slug and title are required"})
+		return
+	}
+	if utf8.RuneCountInString(body.ToolSlug) > 50 || utf8.RuneCountInString(body.Title) > 180 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "tool_slug or title exceeds maximum length"})
+		return
+	}
+	if len(body.Input) > 256<<10 || len(body.ConfigJSON) > 16<<10 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "snippet payload exceeds maximum allowed size"})
 		return
 	}
 	if body.ConfigJSON == "" {
 		body.ConfigJSON = "{}"
 	} else if !json.Valid([]byte(body.ConfigJSON)) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "config_json must be valid JSON"})
+		return
+	}
+	if h.db == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not available"})
 		return
 	}
 	res, err := h.db.Exec(
@@ -1417,7 +1418,11 @@ func (h *Handler) createSnippet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) deleteSnippet(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	if h.db == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not available"})
+		return
+	}
+	sessionKey := security.SessionKeyFromRequest(r)
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})

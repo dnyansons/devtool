@@ -135,17 +135,17 @@ func (rl *RateLimiter) pruneLocked(now time.Time) {
 // ClientIP extracts the client IP address, trusting proxy headers only when trustProxy is true.
 func ClientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
+		if xrip := strings.TrimSpace(r.Header.Get("X-Real-IP")); xrip != "" {
+			if ip := net.ParseIP(xrip); ip != nil {
+				return ip.String()
+			}
+		}
 		if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
 			for _, part := range strings.Split(xff, ",") {
 				candidate := strings.TrimSpace(part)
 				if ip := net.ParseIP(candidate); ip != nil {
 					return ip.String()
 				}
-			}
-		}
-		if xrip := strings.TrimSpace(r.Header.Get("X-Real-IP")); xrip != "" {
-			if ip := net.ParseIP(xrip); ip != nil {
-				return ip.String()
 			}
 		}
 	}

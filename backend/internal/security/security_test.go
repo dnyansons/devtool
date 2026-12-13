@@ -2,11 +2,15 @@ package security
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 func TestValidateReadOnlySQL(t *testing.T) {
@@ -30,6 +34,9 @@ func TestValidateReadOnlySQL(t *testing.T) {
 		{"delete", "DELETE FROM employees"},
 		{"comment prefix obfuscation", "/*bypass*/ DROP TABLE employees"},
 		{"line comment obfuscation", "-- hello\nINSERT INTO employees VALUES (1, 'x')"},
+		{"mysql executable comment", "SELECT 1 /*!50000 , 2 */"},
+		{"mysql optimizer hint comment", "SELECT /*+ MAX_EXECUTION_TIME(1) */ 1"},
+		{"select into var", "SELECT id INTO @x FROM employees LIMIT 1"},
 		{"newline outfile bypass", "SELECT 1 INTO\nOUTFILE '/tmp/pwn.txt'"},
 		{"stacked query", "SELECT 1; DROP TABLE employees"},
 		{"sleep dos", "SELECT SLEEP(10)"},
@@ -50,6 +57,51 @@ func TestValidateReadOnlySQL(t *testing.T) {
 	}
 }
 
+func TestSanitizeReadOnlySQLAndErrors(t *testing.T) {
+	clean, err := SanitizeReadOnlySQL("SELECT /* safe note */ id FROM employees -- trailing\n;", "Dnyansons")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if strings.Contains(clean, "/*") || strings.Contains(clean, "--") || strings.Contains(clean, ";") {
+		t.Fatalf("expected stripped single statement, got %q", clean)
+	}
+
+	for _, cross := range []string{
+		"SELECT email FROM Dnyansons.contact_inquiries",
+		"SELECT email FROM `dnyansons`.`contact_inquiries`",
+	} {
+		if _, err := SanitizeReadOnlySQL(cross, "Dnyansons"); err == nil {
+			t.Fatalf("expected forbidden schema error for %q", cross)
+		}
+	}
+
+	if got := SanitizeSQLError(context.DeadlineExceeded); !strings.Contains(got, "timed out") {
+		t.Fatalf("unexpected timeout error: %q", got)
+	}
+	if got := SanitizeSQLError(&mysql.MySQLError{Number: 1142, Message: "SELECT command denied to user 'ro'@'localhost' for table 'contact_inquiries'"}); got != "SQL query rejected by sandbox permissions" {
+		t.Fatalf("expected permission denial to be sanitized, got %q", got)
+	}
+	if got := SanitizeSQLError(&mysql.MySQLError{Number: 1054, Message: "Unknown column 'x' in 'field list'"}); got != "Unknown column 'x' in 'field list'" {
+		t.Fatalf("expected normal query error message preserved, got %q", got)
+	}
+	if got := SanitizeSQLError(errors.New("dial tcp 10.0.0.5:3306: connect: connection refused")); got != "SQL execution failed in sandbox" {
+		t.Fatalf("expected internal driver error sanitized, got %q", got)
+	}
+}
+
+func TestSessionKeyFromRequest(t *testing.T) {
+	reqQueryOnly := httptest.NewRequest(http.MethodGet, "/api/snippets?session_key=leaked-in-url", nil)
+	if got := SessionKeyFromRequest(reqQueryOnly); got != "default-workspace" {
+		t.Fatalf("must ignore URL query session_key, got %q", got)
+	}
+
+	reqHeader := httptest.NewRequest(http.MethodGet, "/api/snippets", nil)
+	reqHeader.Header.Set("X-Session-Key", "ws-123\x00\n456")
+	if got := SessionKeyFromRequest(reqHeader); got != "ws-123456" {
+		t.Fatalf("expected control chars stripped, got %q", got)
+	}
+}
+
 func TestClientIPTrustProxy(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
 	req.RemoteAddr = "198.51.100.10:54321"
@@ -60,6 +112,11 @@ func TestClientIPTrustProxy(t *testing.T) {
 	}
 	if got := ClientIP(req, true); got != "203.0.113.99" {
 		t.Fatalf("trustProxy=true got %q, want 203.0.113.99", got)
+	}
+
+	req.Header.Set("X-Real-IP", "192.0.2.44")
+	if got := ClientIP(req, true); got != "192.0.2.44" {
+		t.Fatalf("expected X-Real-IP to take precedence over X-Forwarded-For when trustProxy=true, got %q", got)
 	}
 }
 

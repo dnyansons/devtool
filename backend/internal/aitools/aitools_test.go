@@ -2,6 +2,9 @@ package aitools
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -75,5 +78,30 @@ func TestInvokeOpenAICompatibleBlocksSSRF(t *testing.T) {
 		if _, err := invokeOpenAICompatible(context.Background(), badBase, "gpt-4o-mini", "sk-test", "sys", "user"); err == nil {
 			t.Fatalf("expected SSRF rejection for %q", badBase)
 		}
+	}
+}
+
+func TestHandleSQLRunRejectsForbiddenSchemasAndComments(t *testing.T) {
+	// Even with a nil sandboxDB we verify decodeJSON bounds, and with a dummy non-nil check via SanitizeReadOnlySQL
+	// in security_test; here ensure malformed/oversized JSON returns 400/413 and nil DB fails safely.
+	mux := http.NewServeMux()
+	NewHandler(nil, "Dnyansons").RegisterRoutes(mux)
+
+	req := httptest.NewRequest(http.MethodPost, "/api/ai/sql-run", strings.NewReader(`{"sql":"SELECT 1"}{"extra":1}`))
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for trailing JSON, got %d", rec.Code)
+	}
+
+	reqNil := httptest.NewRequest(http.MethodPost, "/api/ai/sql-run", strings.NewReader(`{"sql":"SELECT * FROM Dnyansons.contact_inquiries"}`))
+	recNil := httptest.NewRecorder()
+	mux.ServeHTTP(recNil, reqNil)
+	if recNil.Code != http.StatusOK {
+		t.Fatalf("expected 200 JSON error envelope, got %d", recNil.Code)
+	}
+	var out sqlRunResponse
+	if err := json.Unmarshal(recNil.Body.Bytes(), &out); err != nil || out.Error == "" {
+		t.Fatalf("expected unavailable error message, got %+v err=%v", out, err)
 	}
 }

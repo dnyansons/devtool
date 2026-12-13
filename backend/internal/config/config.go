@@ -18,7 +18,7 @@ type Config struct {
 	AllowedOrigins    []string
 	TrustProxy        bool
 	RateLimitDisabled bool
-	CodeRunnerMode    string // local | docker | disabled
+	CodeRunnerMode    string // disabled | docker | local
 	DockerGoImage     string
 	DockerPHPImage    string
 	DockerNodeImage   string
@@ -28,22 +28,32 @@ type Config struct {
 	DBPassword        string
 	DBName            string
 	SandboxDB         string
+	SandboxDBUser     string
+	SandboxDBPassword string
 	PHPBin            string
 	GoBin             string
 	NodeBin           string
 }
 
-// Load reads configuration from environment variables with sensible local defaults.
+// Load reads configuration from environment variables with fail-closed security defaults.
 func Load() Config {
-	mode := strings.ToLower(strings.TrimSpace(getEnv("CODE_RUNNER_MODE", "local")))
+	mode := strings.ToLower(strings.TrimSpace(getEnv("CODE_RUNNER_MODE", "disabled")))
 	if mode != "local" && mode != "docker" && mode != "disabled" {
-		mode = "local"
+		mode = "disabled"
 	}
 
 	analyticsToken := strings.TrimSpace(getEnv("ANALYTICS_TOKEN", ""))
 	adminToken := strings.TrimSpace(getEnv("ADMIN_TOKEN", ""))
-	if adminToken == "" {
-		adminToken = analyticsToken
+
+	dbUser := getEnv("DB_USER", "root")
+	dbPassword := getEnv("DB_PASSWORD", "")
+	sandboxUser := strings.TrimSpace(getEnv("SANDBOX_DB_USER", ""))
+	sandboxPassword := getEnv("SANDBOX_DB_PASSWORD", "")
+	if sandboxUser == "" {
+		sandboxUser = dbUser
+		if sandboxPassword == "" {
+			sandboxPassword = dbPassword
+		}
 	}
 
 	return Config{
@@ -63,31 +73,44 @@ func Load() Config {
 		DockerNodeImage:   getEnv("DOCKER_NODE_IMAGE", "node:20-alpine"),
 		DBHost:            getEnv("DB_HOST", "127.0.0.1"),
 		DBPort:            getEnv("DB_PORT", "3306"),
-		DBUser:            getEnv("DB_USER", "root"),
-		DBPassword:        getEnv("DB_PASSWORD", ""),
+		DBUser:            dbUser,
+		DBPassword:        dbPassword,
 		DBName:            getEnv("DB_NAME", "Dnyansons"),
 		SandboxDB:         getEnv("SANDBOX_DB_NAME", "Dnyansons_sandbox"),
+		SandboxDBUser:     sandboxUser,
+		SandboxDBPassword: sandboxPassword,
 		PHPBin:            getEnv("PHP_BIN", detectPHP()),
 		GoBin:             getEnv("GO_BIN", detectGo()),
 		NodeBin:           getEnv("NODE_BIN", detectNode()),
 	}
 }
 
+// SandboxCredentialsIsolated reports whether the SQL sandbox uses a separate MySQL user from the primary app DB.
+func (c Config) SandboxCredentialsIsolated() bool {
+	return strings.TrimSpace(c.SandboxDBUser) != "" && c.SandboxDBUser != c.DBUser
+}
+
 // DSN builds the MySQL Data Source Name for the primary database (with multiStatements for schema migrations).
 func (c Config) DSN(dbName string) string {
-	return c.dsnWithMulti(dbName, true)
+	return c.dsnWithCreds(c.DBUser, c.DBPassword, dbName, true)
 }
 
 // SandboxDSN builds the MySQL Data Source Name for read-only sandbox queries (with multiStatements disabled).
 func (c Config) SandboxDSN(dbName string) string {
-	return c.dsnWithMulti(dbName, false)
+	user := strings.TrimSpace(c.SandboxDBUser)
+	pass := c.SandboxDBPassword
+	if user == "" {
+		user = c.DBUser
+		pass = c.DBPassword
+	}
+	return c.dsnWithCreds(user, pass, dbName, false)
 }
 
-func (c Config) dsnWithMulti(dbName string, multiStatements bool) string {
+func (c Config) dsnWithCreds(user, password, dbName string, multiStatements bool) string {
 	return fmt.Sprintf(
 		"%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local&multiStatements=%t",
-		c.DBUser,
-		c.DBPassword,
+		user,
+		password,
 		c.DBHost,
 		c.DBPort,
 		dbName,

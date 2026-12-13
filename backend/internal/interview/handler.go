@@ -44,22 +44,8 @@ func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
 	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 }
 
-func sessionKeyFromRequest(r *http.Request) string {
-	s := strings.TrimSpace(r.Header.Get("X-Session-Key"))
-	if s == "" {
-		s = strings.TrimSpace(r.URL.Query().Get("session_key"))
-	}
-	if s == "" {
-		return "default-workspace"
-	}
-	if len(s) > 120 {
-		return s[:120]
-	}
-	return s
-}
-
 func (h *Handler) listQuestions(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 	summaryOnly := strings.EqualFold(strings.TrimSpace(r.URL.Query().Get("fields")), "summary")
 
 	cols := `
@@ -150,7 +136,7 @@ func buildQuestionFilters(sessionKey string, r *http.Request) (string, []any) {
 }
 
 func (h *Handler) getQuestion(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 	slug := r.PathValue("slug")
 
 	row := h.db.QueryRow(`
@@ -179,7 +165,7 @@ func (h *Handler) getQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 	qid, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid question id"})
@@ -192,8 +178,16 @@ func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
 		UserCode   *string `json:"user_code"`
 		Notes      *string `json:"notes"`
 	}
-	if code, msg := security.DecodeJSONBody(w, r, 1<<20, &body); code != 0 {
+	if code, msg := security.DecodeJSONBody(w, r, 128<<10, &body); code != 0 {
 		writeJSON(w, code, map[string]string{"error": msg})
+		return
+	}
+	if body.UserCode != nil && len(*body.UserCode) > 64<<10 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "user_code exceeds maximum size"})
+		return
+	}
+	if body.Notes != nil && len(*body.Notes) > 32<<10 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "notes exceed maximum size"})
 		return
 	}
 	if body.Status != nil {
@@ -252,7 +246,7 @@ func (h *Handler) saveProgress(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) runQuestion(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 	qid, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid question id"})
@@ -309,7 +303,7 @@ func (h *Handler) runQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) getStats(w http.ResponseWriter, r *http.Request) {
-	sessionKey := sessionKeyFromRequest(r)
+	sessionKey := security.SessionKeyFromRequest(r)
 
 	rows, err := h.db.Query(`
 		SELECT q.category,

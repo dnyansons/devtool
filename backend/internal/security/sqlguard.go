@@ -1,11 +1,15 @@
 package security
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 const MaxSandboxSQLRunes = 4000
@@ -31,6 +35,7 @@ var forbiddenSQLKeywords = map[string]struct{}{
 	"EXECUTE":            {},
 	"DEALLOCATE":         {},
 	"LOAD":               {},
+	"INTO":               {},
 	"OUTFILE":            {},
 	"DUMPFILE":           {},
 	"LOAD_FILE":          {},
@@ -54,49 +59,91 @@ var forbiddenSQLKeywords = map[string]struct{}{
 	"BINLOG":             {},
 	"RENAME":             {},
 	"ANALYZE":            {},
+	"ANALYSE":            {},
 	"OPTIMIZE":           {},
 	"REPAIR":             {},
+	"PROCEDURE":          {},
 }
 
 // ValidateReadOnlySQL enforces that a sandbox SQL query is a single read-only
 // SELECT, WITH, or EXPLAIN statement free of comments, stacked statements,
 // write/DDL commands, sleep/benchmark primitives, and metadata schema access.
 func ValidateReadOnlySQL(raw string) error {
+	_, err := SanitizeReadOnlySQL(raw)
+	return err
+}
+
+// SanitizeReadOnlySQL validates raw SQL and returns the comment-stripped, single-statement
+// query that callers should execute so parser differentials via SQL comments cannot occur.
+// Any schema names provided in forbiddenSchemas are also rejected case-insensitively.
+func SanitizeReadOnlySQL(raw string, forbiddenSchemas ...string) (string, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
-		return errors.New("SQL query cannot be empty")
+		return "", errors.New("SQL query cannot be empty")
 	}
 	if utf8.RuneCountInString(trimmed) > MaxSandboxSQLRunes {
-		return fmt.Errorf("SQL query must be %d characters or fewer", MaxSandboxSQLRunes)
+		return "", fmt.Errorf("SQL query must be %d characters or fewer", MaxSandboxSQLRunes)
 	}
 
 	stripped, err := stripSQLCommentsAndCheckSemis(trimmed)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	words := extractSQLIdentifiersOutsideQuotes(stripped)
 	if len(words) == 0 {
-		return errors.New("SQL query cannot be empty")
+		return "", errors.New("SQL query cannot be empty")
 	}
 
 	first := strings.ToUpper(words[0])
 	if first != "SELECT" && first != "WITH" && first != "EXPLAIN" {
-		return errors.New("sandbox only allows read-only SELECT, WITH, or EXPLAIN queries")
+		return "", errors.New("sandbox only allows read-only SELECT, WITH, or EXPLAIN queries")
+	}
+
+	blockedSchemas := make(map[string]struct{}, len(forbiddenSchemas))
+	for _, s := range forbiddenSchemas {
+		if u := strings.ToUpper(strings.TrimSpace(s)); u != "" {
+			blockedSchemas[u] = struct{}{}
+		}
 	}
 
 	for _, w := range words {
 		uw := strings.ToUpper(w)
 		if _, bad := forbiddenSQLKeywords[uw]; bad {
-			return fmt.Errorf("forbidden keyword %q in read-only SQL sandbox", uw)
+			return "", fmt.Errorf("forbidden keyword %q in read-only SQL sandbox", uw)
+		}
+		if _, badSchema := blockedSchemas[uw]; badSchema {
+			return "", fmt.Errorf("forbidden schema reference %q in read-only SQL sandbox", w)
 		}
 	}
 
-	return nil
+	return stripped, nil
+}
+
+// SanitizeSQLError converts internal MySQL/driver errors into safe sandbox error messages.
+func SanitizeSQLError(err error) string {
+	if err == nil {
+		return ""
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "SQL execution timed out (5s limit)"
+	}
+	var myErr *mysql.MySQLError
+	if errors.As(err, &myErr) {
+		switch myErr.Number {
+		case 1044, 1045, 1049, 1142, 1143, 1227, 1290, 1792:
+			log.Printf("sql sandbox permission error (code %d): %v", myErr.Number, err)
+			return "SQL query rejected by sandbox permissions"
+		default:
+			return myErr.Message
+		}
+	}
+	log.Printf("sql sandbox execution error: %v", err)
+	return "SQL execution failed in sandbox"
 }
 
 // stripSQLCommentsAndCheckSemis removes SQL comments outside quoted literals/identifiers,
-// rejects unclosed block comments, and rejects multiple semicolon-separated statements.
+// rejects MySQL executable/hint comments, unclosed block comments, and multiple statements.
 func stripSQLCommentsAndCheckSemis(s string) (string, error) {
 	var out strings.Builder
 	out.Grow(len(s))
@@ -144,8 +191,11 @@ func stripSQLCommentsAndCheckSemis(s string) (string, error) {
 			continue
 		}
 
-		// Block comment: /* ... */
+		// Block comment: /* ... */ (reject MySQL executable /*! or optimizer /*+ comments)
 		if ch == '/' && i+1 < len(s) && s[i+1] == '*' {
+			if i+2 < len(s) && (s[i+2] == '!' || s[i+2] == '+') {
+				return "", errors.New("executable or optimizer hint SQL comments are not allowed in the sandbox")
+			}
 			end := strings.Index(s[i+2:], "*/")
 			if end < 0 {
 				return "", errors.New("unclosed SQL block comment")

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"Dnyansons/internal/config"
@@ -13,6 +14,13 @@ import (
 // Connect initializes MySQL connections for the primary app DB and SQL sandbox DB,
 // ensures schemas exist, and prepares sandbox sample tables.
 func Connect(cfg config.Config) (*sql.DB, *sql.DB, error) {
+	if !cfg.SandboxCredentialsIsolated() {
+		log.Printf("warning: SANDBOX_DB_USER matches DB_USER; configure a dedicated SELECT-only MySQL user for %s in production", cfg.SandboxDB)
+	}
+	if cfg.CodeRunnerMode == "local" {
+		log.Printf("warning: CODE_RUNNER_MODE=local executes user Go/PHP/Node code directly on host; use docker or disabled in production")
+	}
+
 	appDB, appErr := openAndPing(cfg.DSN(cfg.DBName))
 	sandboxDB, sandboxErr := openAndPing(cfg.SandboxDSN(cfg.SandboxDB))
 
@@ -72,6 +80,10 @@ func openAndPing(dsn string) (*sql.DB, error) {
 	return d, nil
 }
 
+func quoteMySQLIdent(ident string) string {
+	return "`" + strings.ReplaceAll(ident, "`", "``") + "`"
+}
+
 func ensureDatabasesExist(cfg config.Config) error {
 	bootstrapDB, err := sql.Open("mysql", cfg.DSN(""))
 	if err != nil {
@@ -84,15 +96,15 @@ func ensureDatabasesExist(cfg config.Config) error {
 	}
 
 	if _, err := bootstrapDB.Exec(fmt.Sprintf(
-		"CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
-		cfg.DBName,
+		"CREATE DATABASE IF NOT EXISTS %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
+		quoteMySQLIdent(cfg.DBName),
 	)); err != nil {
 		return fmt.Errorf("create database %s: %w", cfg.DBName, err)
 	}
 
 	if _, err := bootstrapDB.Exec(fmt.Sprintf(
-		"CREATE DATABASE IF NOT EXISTS `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
-		cfg.SandboxDB,
+		"CREATE DATABASE IF NOT EXISTS %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
+		quoteMySQLIdent(cfg.SandboxDB),
 	)); err != nil {
 		return fmt.Errorf("create sandbox database %s: %w", cfg.SandboxDB, err)
 	}

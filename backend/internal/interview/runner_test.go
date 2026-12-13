@@ -3,6 +3,7 @@ package interview
 import (
 	"context"
 	"database/sql"
+	"os"
 	"strings"
 	"testing"
 
@@ -14,9 +15,12 @@ import (
 
 func TestAllRunnableSolutionsPass(t *testing.T) {
 	cfg := config.Load()
+	if os.Getenv("CODE_RUNNER_MODE") == "" {
+		cfg.CodeRunnerMode = "local"
+	}
 
 	var sandboxDB *sql.DB
-	if db, err := sql.Open("mysql", cfg.DSN(cfg.SandboxDB)); err == nil {
+	if db, err := sql.Open("mysql", cfg.SandboxDSN(cfg.SandboxDB)); err == nil {
 		if err := db.Ping(); err == nil {
 			sandboxDB = db
 			defer db.Close()
@@ -50,16 +54,20 @@ func TestRunnerSecurityControls(t *testing.T) {
 		}
 	}
 
-	rDisabled := NewRunner(config.Config{CodeRunnerMode: "disabled"}, nil)
-	resDisabled := rDisabled.Evaluate(context.Background(), models.InterviewQuestion{
-		Category: models.CategoryCodingChallenge,
-		Language: "go",
-	}, "package main\nfunc main(){}", "")
-	if resDisabled.Passed || !strings.Contains(resDisabled.Error, "disabled") {
-		t.Fatalf("expected disabled runner error, got %+v", resDisabled)
+	for _, mode := range []string{"", "disabled", "mock", "unexpected"} {
+		for _, lang := range []string{"go", "php", "nodejs"} {
+			rBlocked := NewRunner(config.Config{CodeRunnerMode: mode}, nil)
+			resBlocked := rBlocked.Evaluate(context.Background(), models.InterviewQuestion{
+				Category: models.CategoryCodingChallenge,
+				Language: lang,
+			}, "code", "")
+			if resBlocked.Passed || !strings.Contains(resBlocked.Error, "disabled") {
+				t.Fatalf("mode=%q lang=%q expected disabled runner error, got %+v", mode, lang, resBlocked)
+			}
+		}
 	}
 
-	rLocal := NewRunner(config.Load(), nil)
+	rLocal := NewRunner(config.Config{CodeRunnerMode: "local"}, nil)
 	oversized := strings.Repeat("a", maxUserCodeBytes+10)
 	resBig := rLocal.Evaluate(context.Background(), models.InterviewQuestion{
 		Category: models.CategoryCodingChallenge,

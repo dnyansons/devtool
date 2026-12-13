@@ -1,6 +1,8 @@
 package tools
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -69,5 +71,27 @@ func TestTestRegex(t *testing.T) {
 	}
 	if res.Matches[0].Groups[0] != "alice" || res.Matches[1].Groups[1] != "dev.io" {
 		t.Fatalf("unexpected groups: %+v", res.Matches)
+	}
+}
+
+func TestToolHTTPBoundsAndSnippetValidation(t *testing.T) {
+	mux := http.NewServeMux()
+	NewHandler(nil).RegisterRoutes(mux)
+
+	// Trailing JSON token rejected with 400
+	reqTrail := httptest.NewRequest(http.MethodPost, "/api/tools/json", strings.NewReader(`{"input":"{}"}{"extra":1}`))
+	recTrail := httptest.NewRecorder()
+	mux.ServeHTTP(recTrail, reqTrail)
+	if recTrail.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for trailing JSON, got %d", recTrail.Code)
+	}
+
+	// Oversized snippet payload rejected with 400
+	bigInput := `{"tool_slug":"json","title":"t","input":"` + strings.Repeat("a", (256<<10)+10) + `"}`
+	reqBig := httptest.NewRequest(http.MethodPost, "/api/snippets", strings.NewReader(bigInput))
+	recBig := httptest.NewRecorder()
+	mux.ServeHTTP(recBig, reqBig)
+	if recBig.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for oversized snippet input, got %d", recBig.Code)
 	}
 }

@@ -25,12 +25,16 @@ var safeLLMClient = security.NewSafeExternalHTTPClient(20 * time.Second)
 
 // Handler exposes /api/ai/* endpoints for Explain Code, SQL Generator, and Live SQL Sandbox preview.
 type Handler struct {
-	sandboxDB *sql.DB
+	sandboxDB        *sql.DB
+	forbiddenSchemas []string
 }
 
 // NewHandler creates an AI tools HTTP handler.
-func NewHandler(sandboxDB *sql.DB) *Handler {
-	return &Handler{sandboxDB: sandboxDB}
+func NewHandler(sandboxDB *sql.DB, forbiddenSchemas ...string) *Handler {
+	return &Handler{
+		sandboxDB:        sandboxDB,
+		forbiddenSchemas: forbiddenSchemas,
+	}
 }
 
 // RegisterRoutes mounts all AI tool routes on mux.
@@ -902,26 +906,26 @@ func (h *Handler) handleSQLRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := security.ValidateReadOnlySQL(req.SQL); err != nil {
+	cleanSQL, err := security.SanitizeReadOnlySQL(req.SQL, h.forbiddenSchemas...)
+	if err != nil {
 		writeJSON(w, http.StatusOK, sqlRunResponse{Error: err.Error()})
 		return
 	}
-	q := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(req.SQL), ";"))
 
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	rows, err := h.sandboxDB.QueryContext(ctx, q)
+	rows, err := h.sandboxDB.QueryContext(ctx, cleanSQL)
 	if err != nil {
-		writeJSON(w, http.StatusOK, sqlRunResponse{Error: err.Error(), DurationMs: time.Since(start).Milliseconds()})
+		writeJSON(w, http.StatusOK, sqlRunResponse{Error: security.SanitizeSQLError(err), DurationMs: time.Since(start).Milliseconds()})
 		return
 	}
 	defer rows.Close()
 
 	cols, err := rows.Columns()
 	if err != nil {
-		writeJSON(w, http.StatusOK, sqlRunResponse{Error: err.Error()})
+		writeJSON(w, http.StatusOK, sqlRunResponse{Error: security.SanitizeSQLError(err)})
 		return
 	}
 
@@ -934,7 +938,7 @@ func (h *Handler) handleSQLRun(w http.ResponseWriter, r *http.Request) {
 	outRows := make([][]string, 0)
 	for rows.Next() && len(outRows) < 100 {
 		if err := rows.Scan(scanArgs...); err != nil {
-			writeJSON(w, http.StatusOK, sqlRunResponse{Error: err.Error()})
+			writeJSON(w, http.StatusOK, sqlRunResponse{Error: security.SanitizeSQLError(err)})
 			return
 		}
 		row := make([]string, len(cols))

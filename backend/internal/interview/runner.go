@@ -213,11 +213,15 @@ func (r *Runner) runInDocker(ctx context.Context, timeout time.Duration, tmpDir,
 	return execBounded(ctx, timeout, tmpDir, sanitizedExecEnv(tmpDir), "docker", args...)
 }
 
+func (r *Runner) isCodeExecutionEnabled() bool {
+	return r.cfg.CodeRunnerMode == "local" || r.cfg.CodeRunnerMode == "docker"
+}
+
 func (r *Runner) runGo(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	if r.cfg.CodeRunnerMode == "disabled" {
+	if !r.isCodeExecutionEnabled() {
 		return "", "Go code execution is disabled in this environment"
 	}
 
@@ -242,7 +246,7 @@ func (r *Runner) runPHP(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	if r.cfg.CodeRunnerMode == "disabled" {
+	if !r.isCodeExecutionEnabled() {
 		return "", "PHP code execution is disabled in this environment"
 	}
 
@@ -286,7 +290,7 @@ func (r *Runner) runNode(ctx context.Context, code string) (string, string) {
 	if strings.TrimSpace(code) == "" {
 		return "", "Code cannot be empty"
 	}
-	if r.cfg.CodeRunnerMode == "disabled" {
+	if !r.isCodeExecutionEnabled() {
 		return "", "Node.js code execution is disabled in this environment"
 	}
 
@@ -311,23 +315,23 @@ func (r *Runner) runSQL(ctx context.Context, query string) (string, string) {
 	if r.sandboxDB == nil {
 		return "", "SQL sandbox database is unavailable"
 	}
-	q := strings.TrimSpace(query)
-	if err := security.ValidateReadOnlySQL(q); err != nil {
+	cleanSQL, err := security.SanitizeReadOnlySQL(query, r.cfg.DBName)
+	if err != nil {
 		return "", err.Error()
 	}
 
 	runCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	rows, err := r.sandboxDB.QueryContext(runCtx, strings.TrimSuffix(q, ";"))
+	rows, err := r.sandboxDB.QueryContext(runCtx, cleanSQL)
 	if err != nil {
-		return "", err.Error()
+		return "", security.SanitizeSQLError(err)
 	}
 	defer rows.Close()
 
 	cols, err := rows.Columns()
 	if err != nil {
-		return "", err.Error()
+		return "", security.SanitizeSQLError(err)
 	}
 	colTypes, _ := rows.ColumnTypes()
 

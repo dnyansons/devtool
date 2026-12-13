@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 
@@ -32,7 +33,16 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 	_ = json.NewEncoder(w).Encode(payload)
 }
 
+func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
+	log.Printf("comparisons handler error (%s): %v", contextMsg, err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+}
+
 func (h *Handler) listComparisons(w http.ResponseWriter, r *http.Request) {
+	if h.db == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not available"})
+		return
+	}
 	category := strings.TrimSpace(r.URL.Query().Get("category"))
 	search := strings.TrimSpace(r.URL.Query().Get("search"))
 
@@ -55,7 +65,7 @@ func (h *Handler) listComparisons(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "listComparisons", err)
 		return
 	}
 	defer rows.Close()
@@ -64,7 +74,7 @@ func (h *Handler) listComparisons(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		c, err := scanComparisonRow(rows)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "listComparisons:scan", err)
 			return
 		}
 		items = append(items, c)
@@ -73,6 +83,10 @@ func (h *Handler) listComparisons(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) getComparison(w http.ResponseWriter, r *http.Request) {
+	if h.db == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not available"})
+		return
+	}
 	slug := r.PathValue("slug")
 	row := h.db.QueryRow(`SELECT id, slug, title, category, left_name, right_name, summary, verdict,
 		left_code, right_code, code_language, rows_json, choose_left_json, choose_right_json,
@@ -85,7 +99,7 @@ func (h *Handler) getComparison(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "comparison not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "getComparison", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, c)

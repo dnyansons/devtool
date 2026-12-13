@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 
@@ -30,6 +31,11 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(payload)
+}
+
+func writeInternalError(w http.ResponseWriter, contextMsg string, err error) {
+	log.Printf("study handler error (%s): %v", contextMsg, err)
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
 }
 
 func (h *Handler) listGuides(w http.ResponseWriter, r *http.Request) {
@@ -60,7 +66,7 @@ func (h *Handler) listGuides(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "listGuides", err)
 		return
 	}
 	defer rows.Close()
@@ -69,7 +75,7 @@ func (h *Handler) listGuides(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		g, err := scanGuideRow(rows)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternalError(w, "listGuides:scan", err)
 			return
 		}
 		guides = append(guides, g)
@@ -95,7 +101,7 @@ func (h *Handler) getGuide(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "study guide not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternalError(w, "getGuide", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, g)
