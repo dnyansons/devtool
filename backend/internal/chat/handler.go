@@ -205,6 +205,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			},
 			Actions: []ChatAction{
 				{Label: "View Services", Route: "/services"},
+				{Label: "60s Readiness Audit", Route: "/audit"},
 				{Label: "Start a Project", Route: "/contact"},
 				{Label: "WhatsApp Chat", Href: whatsappURL},
 			},

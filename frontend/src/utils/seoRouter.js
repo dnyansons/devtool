@@ -4,7 +4,7 @@ const DEFAULT_TITLE = 'Dnyansons — Custom Web & Application Software Developme
 const DEFAULT_DESC =
   'Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.';
 
-export const COMPANY_PAGES = ['home', 'about', 'services', 'case-studies', 'contact', 'chatbot', 'privacy-policy', 'terms', 'admin'];
+export const COMPANY_PAGES = ['home', 'about', 'services', 'case-studies', 'audit', 'contact', 'chatbot', 'privacy-policy', 'terms', 'admin'];
 
 export function isCompanyPage(page) {
   return COMPANY_PAGES.includes(page);
@@ -34,6 +34,7 @@ export function parsePathToRoute(pathname) {
     if (parts[0] === 'about') return { page: 'about' };
     if (parts[0] === 'services') return { page: 'services' };
     if (parts[0] === 'case-studies') return { page: 'case-studies' };
+    if (parts[0] === 'audit') return { page: 'audit' };
     if (parts[0] === 'privacy-policy') return { page: 'privacy-policy' };
     if (parts[0] === 'terms') return { page: 'terms' };
     if (parts[0] === 'contact') return { page: 'contact' };
@@ -97,6 +98,7 @@ export function routeToPath(route, questions = []) {
   if (route.page === 'about') return '/about';
   if (route.page === 'services') return '/services';
   if (route.page === 'case-studies') return '/case-studies';
+  if (route.page === 'audit') return '/audit';
   if (route.page === 'privacy-policy') return '/privacy-policy';
   if (route.page === 'terms') return '/terms';
   if (route.page === 'contact') return '/contact';
@@ -164,6 +166,10 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
     title = 'Case Studies & Project Scope Estimator (E-Commerce, Multimedia, Healthcare) | Dnyansons';
     description =
       'Explore 15+ years of production architecture case studies across E-Commerce, Multimedia/OTT, Healthcare, FinTech, Logistics, and EdTech, plus an interactive project scope estimator.';
+  } else if (route.page === 'audit') {
+    title = 'Free Web App, Security & MySQL Readiness Audit | Dnyansons';
+    description =
+      'Score your web application across Security, MySQL scalability, Reliability, and SEO in 60 seconds and get an actionable engineering hardening plan.';
   } else if (route.page === 'privacy-policy') {
     title = 'Privacy Policy & AdSense / Data Handling | Dnyansons';
     description =

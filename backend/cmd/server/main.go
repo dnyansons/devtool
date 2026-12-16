@@ -186,12 +186,28 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 			fileServer.ServeHTTP(w, r)
 			return
 		}
+		if isStaticAssetPath(cleanURLPath) {
+			http.NotFound(w, r)
+			return
+		}
 		seoHandler.ServeSPAWithMeta(w, r, distDir)
 	})
 
 	limiter := security.NewRateLimiter()
 	rateLimited := security.RateLimitMiddleware(limiter, cfg.TrustProxy, cfg.RateLimitDisabled, mux)
 	return securityHeadersMiddleware(cfg.GAMeasurementID, corsMiddleware(cfg, gzipMiddleware(rateLimited)))
+}
+
+func isStaticAssetPath(cleanPath string) bool {
+	if strings.HasPrefix(cleanPath, "/assets/") || strings.HasPrefix(cleanPath, "/images/") {
+		return true
+	}
+	switch strings.ToLower(path.Ext(cleanPath)) {
+	case ".js", ".mjs", ".css", ".map", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2":
+		return true
+	default:
+		return false
+	}
 }
 
 func resolveDistDir(configured string) string {

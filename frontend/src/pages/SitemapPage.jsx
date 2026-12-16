@@ -24,7 +24,7 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
   }, [questions, q]);
 
   const totalUrls =
-    14 + // /, /about, /services, /case-studies, /privacy-policy, /terms, /contact, /chatbot, /tools, /study, /ai-tools, /ai-tools/explain-code, /ai-tools/sql-generator, /comparisons
+    15 + // /, /about, /services, /case-studies, /audit, /privacy-policy, /terms, /contact, /chatbot, /tools, /study, /ai-tools, /ai-tools/explain-code, /ai-tools/sql-generator, /comparisons
     DEVELOPER_TOOLS.length +
     studyGuides.length +
     INTERVIEW_CATEGORIES.length +
@@ -92,6 +92,10 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
               <SpaLink route={{ page: 'case-studies' }} onNavigate={onNavigate} className="nav-item">
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/case-studies</span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Case Studies &amp; Estimator</span>
+              </SpaLink>
+              <SpaLink route={{ page: 'audit' }} onNavigate={onNavigate} className="nav-item">
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/audit</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Readiness Audit</span>
               </SpaLink>
               <SpaLink route={{ page: 'contact' }} onNavigate={onNavigate} className="nav-item">
                 <span className="mono" style={{ fontSize: 12.5, color: 'var(--cyan)' }}>/contact</span>

@@ -31,6 +31,41 @@ const CONTACT_FAQS = [
   },
 ];
 
+const QUICK_TEMPLATES = [
+  {
+    label: 'MVP Web App',
+    service: 'MVP Launch Sprint',
+    tech_stack: 'React + Go',
+    budget: 'MVP / 2–4 Weeks',
+    message:
+      'We want to launch an MVP web application with user authentication, core dashboard workflows, and MySQL storage. Looking for sprint milestones and timeline.',
+  },
+  {
+    label: 'Security & DB Audit',
+    service: 'Security Hardening & Code Audit',
+    tech_stack: 'Flexible / Recommend Best Fit',
+    budget: 'MVP / 2–4 Weeks',
+    message:
+      'We would like a security hardening review (auth, headers, SQL safety, rate limits) and MySQL slow-query / index audit for our existing app.',
+  },
+  {
+    label: 'Custom B2B Portal',
+    service: 'Full Product Engineering',
+    tech_stack: 'React + Go',
+    budget: 'Full Product / 1–3 Months',
+    message:
+      'We need a custom multi-role B2B software portal with role-based permissions, billing/invoicing, reporting exports, and clean API integrations.',
+  },
+  {
+    label: 'Legacy Upgrade',
+    service: 'Application & Business Software',
+    tech_stack: 'PHP 8 + MySQL',
+    budget: 'Full Product / 1–3 Months',
+    message:
+      'We have an older web application that needs UI modernization, backend performance optimization, and zero-downtime MySQL schema cleanup.',
+  },
+];
+
 export default function ContactPage({
   preselectedService,
   prefillTechStack,
@@ -61,6 +96,16 @@ export default function ContactPage({
       message: prefillMessage || prev.message,
     }));
   }, [preselectedService, prefillTechStack, prefillBudget, prefillMessage]);
+
+  const applyTemplate = (tpl) => {
+    setForm((prev) => ({
+      ...prev,
+      service: tpl.service,
+      tech_stack: tpl.tech_stack,
+      budget: tpl.budget,
+      message: tpl.message,
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -132,6 +177,13 @@ export default function ContactPage({
             >
               <MessageCircle size={16} /> WhatsApp Chat
             </a>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onNavigate({ page: 'audit' })}
+            >
+              <ShieldCheck size={15} color="var(--green)" /> Readiness Audit
+            </button>
             <button
               type="button"
               className="btn"
@@ -331,6 +383,31 @@ export default function ContactPage({
 
             <h2 style={{ margin: '0 0 2px 0', fontSize: 16, fontWeight: 800 }}>Project Inquiry Form</h2>
 
+            {prefillMessage && (
+              <div className="alert alert-info" style={{ fontSize: 12.5 }}>
+                <CheckCircle2 size={15} color="var(--green)" style={{ flexShrink: 0 }} />
+                <span>Pre-filled scope/audit brief attached below. Add your name and email to submit.</span>
+              </div>
+            )}
+
+            <div>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-dim)', marginBottom: 6 }}>
+                QUICK TEMPLATES (1-CLICK FILL)
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {QUICK_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    className="admin-filter-pill"
+                    onClick={() => applyTemplate(tpl)}
+                  >
+                    + {tpl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="split-2">
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
@@ -386,6 +463,12 @@ export default function ContactPage({
                         {s.title}
                       </option>
                     ))}
+                  </optgroup>
+                  <optgroup label="Engagements &amp; Audits">
+                    <option value="MVP Launch Sprint">MVP Launch Sprint (2–4 Weeks)</option>
+                    <option value="Full Product Engineering">Full Product Engineering (1–3 Months)</option>
+                    <option value="Architecture & DB Audit">Architecture &amp; DB Audit</option>
+                    <option value="Security Hardening & Code Audit">Security Hardening &amp; Code Audit</option>
                   </optgroup>
                   <optgroup label="Industry Solutions (15+ Yrs Experience)">
                     {INDUSTRY_DOMAINS.map((d) => (

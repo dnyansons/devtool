@@ -115,6 +115,17 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 		t.Fatalf("GET /.hidden status = %d, want 404", rec.Code)
 	}
 
+	// 5b. Missing static asset under /assets/ returns 404 instead of index.html
+	req = httptest.NewRequest(http.MethodGet, "/assets/AiToolsHub.stale123.js", nil)
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("GET missing asset status = %d, want 404", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); strings.Contains(ct, "text/html") {
+		t.Fatalf("missing asset must not return text/html, got %q", ct)
+	}
+
 	// 6. Company pages, Tools hub, and Study hub return 200 OK with canonical tags
 	for _, tc := range []struct {
 		path      string
@@ -123,6 +134,7 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 		{"/about", "https://www.dnyansons.com/about"},
 		{"/services", "https://www.dnyansons.com/services"},
 		{"/case-studies", "https://www.dnyansons.com/case-studies"},
+		{"/audit", "https://www.dnyansons.com/audit"},
 		{"/privacy-policy", "https://www.dnyansons.com/privacy-policy"},
 		{"/terms", "https://www.dnyansons.com/terms"},
 		{"/contact", "https://www.dnyansons.com/contact"},

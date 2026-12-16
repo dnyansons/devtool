@@ -238,6 +238,7 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		{Loc: origin + "/about", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/services", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/case-studies", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
+		{Loc: origin + "/audit", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/contact", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/chatbot", LastMod: today, ChangeFreq: "monthly", Priority: "0.8"},
 		{Loc: origin + "/tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
@@ -550,6 +551,12 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				Title:       "Case Studies & Project Scope Estimator (E-Commerce, Multimedia, Healthcare) | Dnyansons",
 				Description: "Explore 15+ years of production architecture case studies across E-Commerce, Multimedia/OTT, Healthcare, FinTech, Logistics, and EdTech, plus an interactive project scope estimator.",
 				Canonical:   "/case-studies",
+			}, true
+		case "audit":
+			return metaInfo{
+				Title:       "Free Web App, Security & MySQL Readiness Audit | Dnyansons",
+				Description: "Score your web application across Security, MySQL scalability, Reliability, and SEO in 60 seconds and get an actionable engineering hardening plan.",
+				Canonical:   "/audit",
 			}, true
 		case "privacy-policy":
 			return metaInfo{

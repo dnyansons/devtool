@@ -7,6 +7,7 @@ import {
   Database,
   Layers,
   MessageSquare,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { COMPANY_SERVICES, ENGINEERING_PROCESS } from '../data/catalog';
@@ -21,6 +22,8 @@ const SERVICE_ICONS = {
 const ENGAGEMENTS = [
   {
     name: 'MVP Launch Sprint',
+    serviceValue: 'MVP Launch Sprint',
+    budgetValue: 'MVP / 2–4 Weeks',
     timeline: '2–4 Weeks',
     accent: '#06b6d4',
     summary: 'Ideal for validating a new SaaS idea or internal business tool quickly with production quality.',
@@ -28,6 +31,8 @@ const ENGAGEMENTS = [
   },
   {
     name: 'Full Product Engineering',
+    serviceValue: 'Full Product Engineering',
+    budgetValue: 'Full Product / 1–3 Months',
     timeline: '1–3 Months',
     accent: '#6366f1',
     summary: 'Complete end-to-end delivery for customer portals, B2B software platforms, and multi-role systems.',
@@ -35,6 +40,8 @@ const ENGAGEMENTS = [
   },
   {
     name: 'Architecture & DB Audit',
+    serviceValue: 'Architecture & DB Audit',
+    budgetValue: 'MVP / 2–4 Weeks',
     timeline: '1–2 Weeks',
     accent: '#10b981',
     summary: 'Diagnose slow MySQL queries, harden security, or modernize legacy PHP/Node/Go codebases.',
@@ -65,6 +72,13 @@ export default function ServicesPage({ onNavigate }) {
                 onClick={() => onNavigate({ page: 'contact' })}
               >
                 Request a Project Quote <ArrowRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onNavigate({ page: 'audit' })}
+              >
+                <ShieldCheck size={15} color="var(--green)" /> 60s Readiness Audit
               </button>
               <button
                 type="button"
@@ -193,6 +207,23 @@ export default function ServicesPage({ onNavigate }) {
                   </div>
                 ))}
               </div>
+              <div style={{ paddingTop: 10, borderTop: '1px solid var(--border)' }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  style={{ width: '100%' }}
+                  onClick={() =>
+                    onNavigate({
+                      page: 'contact',
+                      service: eng.serviceValue,
+                      budget: eng.budgetValue,
+                      message: `Interested in ${eng.name} (${eng.timeline}): ${eng.summary}`,
+                    })
+                  }
+                >
+                  Start {eng.name} <ArrowRight size={13} />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -217,6 +248,31 @@ export default function ServicesPage({ onNavigate }) {
               <span style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>{p.detail}</span>
             </div>
           ))}
+        </div>
+
+        <div
+          className="card-flat"
+          style={{
+            marginTop: 22,
+            padding: 18,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 14,
+          }}
+        >
+          <div>
+            <strong style={{ fontSize: 15, display: 'block', marginBottom: 4 }}>
+              Already running in production? Benchmark your stack in 60 seconds.
+            </strong>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+              Check security headers, MySQL indexing, API rate limits, and deployment resilience with our free self-audit.
+            </span>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={() => onNavigate({ page: 'audit' })}>
+            <ShieldCheck size={14} /> Run Readiness Audit <ArrowRight size={14} />
+          </button>
         </div>
       </section>
     </div>

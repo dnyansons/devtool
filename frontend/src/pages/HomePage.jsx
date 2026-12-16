@@ -738,6 +738,9 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
                 <button type="button" className="btn btn-primary" onClick={() => onNavigate({ page: 'contact' })}>
                   Go to Contact Page <ArrowRight size={14} />
                 </button>
+                <button type="button" className="btn" onClick={() => onNavigate({ page: 'audit' })}>
+                  <CheckCircle2 size={14} color="var(--green)" /> 60s Readiness Audit
+                </button>
                 <a
                   href={COMPANY_CONTACT.whatsappUrl}
                   target="_blank"

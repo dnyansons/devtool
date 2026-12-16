@@ -20,6 +20,7 @@ import {
   Code2,
   Hash,
   Key,
+  ShieldCheck,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
 
@@ -192,7 +193,7 @@ export default function ToolsHubPage({ onNavigate, stats }) {
         </div>
       </div>
 
-      <div className="grid-cards">
+      <div className="grid-cards" style={{ marginBottom: 24 }}>
         {INTERVIEW_CATEGORIES.map((cat) => {
           const st = catMap[cat.id];
           const pct = st && st.total > 0 ? Math.round((st.solved / st.total) * 100) : 0;
@@ -231,6 +232,36 @@ export default function ToolsHubPage({ onNavigate, stats }) {
             </div>
           );
         })}
+      </div>
+
+      <div
+        className="card-flat"
+        style={{
+          padding: 18,
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 14,
+          borderColor: 'rgba(99, 102, 241, 0.35)',
+        }}
+      >
+        <div>
+          <strong style={{ fontSize: 15, display: 'block', marginBottom: 4 }}>
+            Need Custom React, Go, PHP, or MySQL Engineering?
+          </strong>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+            Score your production stack in 60 seconds with our Readiness Audit or request a tailored architecture estimate.
+          </span>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'audit' })}>
+            <ShieldCheck size={14} color="var(--green)" /> 60s Readiness Audit
+          </button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate({ page: 'contact' })}>
+            Request Quote <ArrowRight size={13} />
+          </button>
+        </div>
       </div>
     </div>
   );

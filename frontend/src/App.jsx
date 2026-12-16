@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { api } from './api/client';
 import { parsePathToRoute, routeToPath, applyDocumentSEO } from './utils/seoRouter';
 import { trackPageView } from './utils/analytics';
@@ -8,34 +8,102 @@ import { INITIAL_CHAT_MESSAGES } from './components/ChatbotPanel';
 import { PageLoader, TopProgressBar } from './components/Loader';
 import HomePage from './pages/HomePage';
 
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const ChatbotPage = lazy(() => import('./pages/ChatbotPage'));
-const ToolsHubPage = lazy(() => import('./pages/ToolsHubPage'));
-const StudyHubPage = lazy(() => import('./pages/StudyHubPage'));
-const InterviewHub = lazy(() => import('./pages/InterviewHub'));
-const QuestionDetail = lazy(() => import('./pages/QuestionDetail'));
-const AiToolsHub = lazy(() => import('./pages/AiToolsHub'));
-const ComparisonsHub = lazy(() => import('./pages/ComparisonsHub'));
-const SitemapPage = lazy(() => import('./pages/SitemapPage'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+function lazyWithRetry(importer, chunkKey) {
+  return lazy(() =>
+    importer().catch((err) => {
+      try {
+        const storageKey = `dnyansons_chunk_retry_${chunkKey}`;
+        if (!window.sessionStorage.getItem(storageKey)) {
+          window.sessionStorage.setItem(storageKey, '1');
+          window.location.reload();
+          return new Promise(() => {});
+        }
+        window.sessionStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage errors
+      }
+      throw err;
+    })
+  );
+}
 
-const JsonTool = lazy(() => import('./tools/JsonTool'));
-const Base64Tool = lazy(() => import('./tools/Base64Tool'));
-const JwtTool = lazy(() => import('./tools/JwtTool'));
-const SqlTool = lazy(() => import('./tools/SqlTool'));
-const UrlTool = lazy(() => import('./tools/UrlTool'));
-const CronTool = lazy(() => import('./tools/CronTool'));
-const RegexTool = lazy(() => import('./tools/RegexTool'));
-const DiffTool = lazy(() => import('./tools/DiffTool'));
-const JsonToCodeTool = lazy(() => import('./tools/JsonToCodeTool'));
-const HashTool = lazy(() => import('./tools/HashTool'));
-const UuidPasswordTool = lazy(() => import('./tools/UuidPasswordTool'));
-const ExplainCodeTool = lazy(() => import('./tools/ExplainCodeTool'));
-const SqlGeneratorTool = lazy(() => import('./tools/SqlGeneratorTool'));
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.routeKey !== this.props.routeKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="company-container" style={{ paddingTop: 42, paddingBottom: 42 }}>
+          <div className="card-flat" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center', padding: 28 }}>
+            <h2 style={{ margin: '0 0 8px 0', fontSize: 18, fontWeight: 800 }}>Page Update Available</h2>
+            <p style={{ margin: '0 0 16px 0', fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.55 }}>
+              A newer version of this page was deployed or a module failed to load. Refresh once to load the latest bundle.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+                Reload Page
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  this.setState({ hasError: false });
+                  this.props.onGoHome?.();
+                }}
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'), 'about');
+const ServicesPage = lazyWithRetry(() => import('./pages/ServicesPage'), 'services');
+const CaseStudiesPage = lazyWithRetry(() => import('./pages/CaseStudiesPage'), 'case-studies');
+const ReadinessAuditPage = lazyWithRetry(() => import('./pages/ReadinessAuditPage'), 'audit');
+const LegalPage = lazyWithRetry(() => import('./pages/LegalPage'), 'legal');
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'), 'contact');
+const ChatbotPage = lazyWithRetry(() => import('./pages/ChatbotPage'), 'chatbot');
+const ToolsHubPage = lazyWithRetry(() => import('./pages/ToolsHubPage'), 'tools-hub');
+const StudyHubPage = lazyWithRetry(() => import('./pages/StudyHubPage'), 'study');
+const InterviewHub = lazyWithRetry(() => import('./pages/InterviewHub'), 'interview');
+const QuestionDetail = lazyWithRetry(() => import('./pages/QuestionDetail'), 'question');
+const AiToolsHub = lazyWithRetry(() => import('./pages/AiToolsHub'), 'ai-hub');
+const ComparisonsHub = lazyWithRetry(() => import('./pages/ComparisonsHub'), 'comparisons');
+const SitemapPage = lazyWithRetry(() => import('./pages/SitemapPage'), 'sitemap');
+const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'), 'admin');
+
+const JsonTool = lazyWithRetry(() => import('./tools/JsonTool'), 'tool-json');
+const Base64Tool = lazyWithRetry(() => import('./tools/Base64Tool'), 'tool-base64');
+const JwtTool = lazyWithRetry(() => import('./tools/JwtTool'), 'tool-jwt');
+const SqlTool = lazyWithRetry(() => import('./tools/SqlTool'), 'tool-sql');
+const UrlTool = lazyWithRetry(() => import('./tools/UrlTool'), 'tool-url');
+const CronTool = lazyWithRetry(() => import('./tools/CronTool'), 'tool-cron');
+const RegexTool = lazyWithRetry(() => import('./tools/RegexTool'), 'tool-regex');
+const DiffTool = lazyWithRetry(() => import('./tools/DiffTool'), 'tool-diff');
+const JsonToCodeTool = lazyWithRetry(() => import('./tools/JsonToCodeTool'), 'tool-json-to-code');
+const HashTool = lazyWithRetry(() => import('./tools/HashTool'), 'tool-hash');
+const UuidPasswordTool = lazyWithRetry(() => import('./tools/UuidPasswordTool'), 'tool-uuid-password');
+const ExplainCodeTool = lazyWithRetry(() => import('./tools/ExplainCodeTool'), 'ai-explain');
+const SqlGeneratorTool = lazyWithRetry(() => import('./tools/SqlGeneratorTool'), 'ai-sql');
 
 const TOOL_COMPONENTS = {
   json: JsonTool,
@@ -154,6 +222,9 @@ export default function App() {
     if (route.page === 'case-studies') {
       return <CaseStudiesPage initialDomain={route.domain || 'all'} onNavigate={navigate} />;
     }
+    if (route.page === 'audit') {
+      return <ReadinessAuditPage onNavigate={navigate} />;
+    }
     if (route.page === 'privacy-policy') {
       return <LegalPage mode="privacy" onNavigate={navigate} />;
     }
@@ -250,19 +321,24 @@ export default function App() {
         chatMessages={chatMessages}
         setChatMessages={setChatMessages}
       >
-        <Suspense
-          fallback={
-            <div className="company-container">
-              <PageLoader
-                label="Loading page"
-                sublabel="Preparing Dnyansons module..."
-                variant="detail"
-              />
-            </div>
-          }
+        <RouteErrorBoundary
+          routeKey={routeToPath(route, allQuestions)}
+          onGoHome={() => navigate({ page: 'home' })}
         >
-          {renderPage()}
-        </Suspense>
+          <Suspense
+            fallback={
+              <div className="company-container">
+                <PageLoader
+                  label="Loading page"
+                  sublabel="Preparing Dnyansons module..."
+                  variant="detail"
+                />
+              </div>
+            }
+          >
+            {renderPage()}
+          </Suspense>
+        </RouteErrorBoundary>
         <CommandPalette
           open={paletteOpen}
           onClose={() => setPaletteOpen(false)}

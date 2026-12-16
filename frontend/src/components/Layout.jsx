@@ -35,6 +35,7 @@ import {
   GitCompare,
   Hash,
   Key,
+  ShieldCheck,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS, COMPANY_CONTACT } from '../data/catalog';
 import { isCompanyPage } from '../utils/seoRouter';
@@ -137,6 +138,13 @@ export default function Layout({
                 className={`company-nav-link ${route.page === 'case-studies' ? 'active' : ''}`}
               >
                 Case Studies
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'audit' }}
+                onNavigate={navClick}
+                className={`company-nav-link ${route.page === 'audit' ? 'active' : ''}`}
+              >
+                Readiness Audit
               </SpaLink>
               <SpaLink
                 route={{ page: 'chatbot' }}
@@ -244,6 +252,13 @@ export default function Layout({
                 className={`nav-item ${route.page === 'case-studies' ? 'active' : ''}`}
               >
                 Case Studies &amp; Estimator
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'audit' }}
+                onNavigate={navClick}
+                className={`nav-item ${route.page === 'audit' ? 'active' : ''}`}
+              >
+                60s Readiness Audit
               </SpaLink>
               <SpaLink
                 route={{ page: 'chatbot' }}
@@ -395,6 +410,9 @@ export default function Layout({
                 </SpaLink>
                 <SpaLink route={{ page: 'case-studies' }} onNavigate={navClick} className="company-footer-link">
                   Case Studies &amp; Estimator
+                </SpaLink>
+                <SpaLink route={{ page: 'audit' }} onNavigate={navClick} className="company-footer-link">
+                  60s Readiness Audit
                 </SpaLink>
                 <SpaLink route={{ page: 'contact' }} onNavigate={navClick} className="company-footer-link">
                   Contact / Start a Project
@@ -614,6 +632,12 @@ export default function Layout({
                 <span>Tech Comparisons</span>
               </span>
             </SpaLink>
+            <SpaLink route={{ page: 'audit' }} onNavigate={navClick} className="nav-item">
+              <span className="nav-item-left">
+                <ShieldCheck size={15} color="var(--green)" />
+                <span>60s Readiness Audit</span>
+              </span>
+            </SpaLink>
             <SpaLink route={{ page: 'chatbot' }} onNavigate={navClick} className="nav-item">
               <span className="nav-item-left">
                 <MessageSquare size={15} color="var(--accent-hover)" />
@@ -724,14 +748,24 @@ export default function Layout({
                 — Need custom React, Go, PHP, or Node.js web &amp; application software?
               </span>
             </div>
-            <SpaLink
-              route={{ page: 'contact' }}
-              onNavigate={navClick}
-              className="btn btn-primary btn-sm"
-              style={{ textDecoration: 'none' }}
-            >
-              Discuss a Project <ArrowRight size={13} />
-            </SpaLink>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <SpaLink
+                route={{ page: 'audit' }}
+                onNavigate={navClick}
+                className="btn btn-sm"
+                style={{ textDecoration: 'none' }}
+              >
+                <ShieldCheck size={13} color="var(--green)" /> 60s Readiness Audit
+              </SpaLink>
+              <SpaLink
+                route={{ page: 'contact' }}
+                onNavigate={navClick}
+                className="btn btn-primary btn-sm"
+                style={{ textDecoration: 'none' }}
+              >
+                Discuss a Project <ArrowRight size={13} />
+              </SpaLink>
+            </div>
           </div>
         </main>
       </div>

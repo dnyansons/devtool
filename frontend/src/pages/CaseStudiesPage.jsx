@@ -7,8 +7,12 @@ import {
   Quote,
   Sparkles,
   Layers,
+  Copy,
+  Check,
+  MessageCircle,
 } from 'lucide-react';
-import { CASE_STUDIES, CLIENT_TESTIMONIALS, INDUSTRY_DOMAINS } from '../data/catalog';
+import { CASE_STUDIES, CLIENT_TESTIMONIALS, COMPANY_CONTACT, INDUSTRY_DOMAINS } from '../data/catalog';
+import { trackAnalyticsEvent } from '../utils/analytics';
 
 const ESTIMATOR_MODULES = [
   { id: 'auth', label: 'Role-Based Auth & Audit Trails', weeks: 1 },
@@ -28,6 +32,7 @@ const PRODUCT_TYPES = [
 
 export default function CaseStudiesPage({ initialDomain = 'all', onNavigate }) {
   const [selectedDomain, setSelectedDomain] = useState(initialDomain || 'all');
+  const [copiedScope, setCopiedScope] = useState(false);
 
   useEffect(() => {
     if (initialDomain) {
@@ -56,27 +61,63 @@ export default function CaseStudiesPage({ initialDomain = 'all', onNavigate }) {
     const maxWeeks = minWeeks + Math.max(1, Math.round(minWeeks * 0.3));
     const budgetBracket =
       minWeeks <= 4 ? 'MVP / 2–4 Weeks' : minWeeks <= 8 ? 'Full Product / 1–3 Months' : 'Ongoing Retainer';
-    return { product, minWeeks, maxWeeks, budgetBracket };
+    const phase1Weeks = Math.max(1, Math.round(minWeeks * 0.25));
+    const phase3Weeks = 1;
+    const phase2Weeks = Math.max(1, minWeeks - phase1Weeks - phase3Weeks);
+    return {
+      product,
+      minWeeks,
+      maxWeeks,
+      budgetBracket,
+      milestones: [
+        `Wk 1${phase1Weeks > 1 ? `–${phase1Weeks}` : ''}: Architecture & MySQL Schema`,
+        `Wk ${phase1Weeks + 1}–${phase1Weeks + phase2Weeks}: Core UI & API Sprints`,
+        `Final Wk: QA, Security Hardening & Launch`,
+      ],
+    };
   }, [estType, estModules]);
 
   const toggleModule = (id) => {
     setEstModules((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const handleSendScope = () => {
+  const buildScopeSummary = () => {
     const moduleLabels = estModules
       .map((id) => ESTIMATOR_MODULES.find((m) => m.id === id)?.label)
       .filter(Boolean)
       .join(', ');
-    const summary = `Estimated Scope (${estimate.minWeeks}–${estimate.maxWeeks} weeks)\n- Domain: ${estDomain}\n- Build Type: ${estimate.product.label}\n- Preferred Stack: ${estStack}\n- Key Modules: ${moduleLabels || 'Core workflow only'}\n\nPlease share architecture recommendations and milestone schedule.`;
+    return `Estimated Scope (${estimate.minWeeks}–${estimate.maxWeeks} weeks)\n- Domain: ${estDomain}\n- Build Type: ${estimate.product.label}\n- Preferred Stack: ${estStack}\n- Key Modules: ${moduleLabels || 'Core workflow only'}\n\nPlease share architecture recommendations and milestone schedule.`;
+  };
+
+  const handleCopyScope = async () => {
+    try {
+      await navigator.clipboard.writeText(buildScopeSummary());
+      setCopiedScope(true);
+      setTimeout(() => setCopiedScope(false), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  const handleSendScope = () => {
+    trackAnalyticsEvent('estimator_send', {
+      domain: estDomain,
+      build_type: estType,
+      stack: estStack,
+      weeks: estimate.minWeeks,
+    });
     onNavigate({
       page: 'contact',
       service: estDomain,
       tech_stack: estStack,
       budget: estimate.budgetBracket,
-      message: summary,
+      message: buildScopeSummary(),
     });
   };
+
+  const whatsappEstimateHref = `https://wa.me/${COMPANY_CONTACT.whatsappNumber}?text=${encodeURIComponent(
+    `Hello ${COMPANY_CONTACT.name}, I used the Dnyansons Scope Estimator:\n- Domain: ${estDomain}\n- Type: ${estimate.product.label}\n- Stack: ${estStack}\n- Est. Timeline: ${estimate.minWeeks}–${estimate.maxWeeks} weeks (${estModules.length} modules)\nCan we discuss next steps?`
+  )}`;
 
   return (
     <div className="company-container" style={{ paddingTop: 28, paddingBottom: 56 }}>
@@ -339,6 +380,26 @@ export default function CaseStudiesPage({ initialDomain = 'all', onNavigate }) {
               </div>
             </div>
 
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 10,
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 5,
+              }}
+            >
+              <strong style={{ fontSize: 12, color: 'var(--text)' }}>Sprint Roadmap</strong>
+              {estimate.milestones.map((m) => (
+                <div key={m} style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <CheckCircle2 size={12} color="var(--green)" style={{ flexShrink: 0 }} />
+                  <span>{m}</span>
+                </div>
+              ))}
+            </div>
+
             <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
               <Sparkles size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
               Includes full source ownership, MySQL schema migrations, automated tests, and weekly live demos.
@@ -347,6 +408,29 @@ export default function CaseStudiesPage({ initialDomain = 'all', onNavigate }) {
             <button type="button" className="btn btn-primary" onClick={handleSendScope}>
               Send This Scope to Dnyansons <ArrowRight size={14} />
             </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <a
+                href={whatsappEstimateHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm btn-whatsapp"
+                style={{ flex: '1 1 150px' }}
+                onClick={() =>
+                  trackAnalyticsEvent('estimator_whatsapp', { domain: estDomain, stack: estStack })
+                }
+              >
+                <MessageCircle size={13} /> WhatsApp Estimate
+              </a>
+              <button
+                type="button"
+                className="btn btn-sm"
+                style={{ flex: '1 1 115px' }}
+                onClick={handleCopyScope}
+              >
+                {copiedScope ? <Check size={13} color="var(--green)" /> : <Copy size={13} />}
+                {copiedScope ? 'Copied' : 'Copy Brief'}
+              </button>
+            </div>
           </div>
         </div>
       </section>

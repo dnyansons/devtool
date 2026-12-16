@@ -45,6 +45,12 @@ export default function CommandPalette({
       },
       {
         kind: 'Company',
+        title: 'Readiness Audit — 60s Security & MySQL Self-Check',
+        subtitle: 'Benchmark your web app security, MySQL indexing, reliability, and SEO score',
+        action: () => onNavigate({ page: 'audit' }),
+      },
+      {
+        kind: 'Company',
         title: 'Contact Us / Start a Project',
         subtitle: 'Submit web or application software project requirements',
         action: () => onNavigate({ page: 'contact' }),
@@ -72,6 +78,12 @@ export default function CommandPalette({
         title: 'Free Developer Tools Hub',
         subtitle: `All ${DEVELOPER_TOOLS.length} utilities, AI assistants, study guides, and interview categories`,
         action: () => onNavigate({ page: 'tools-hub' }),
+      },
+      {
+        kind: 'AI Tools',
+        title: 'AI Tools Hub — Code Explainer & SQL Generator',
+        subtitle: 'Go AST static walkthroughs and natural-language SQL builder with live MySQL sandbox',
+        action: () => onNavigate({ page: 'ai-hub' }),
       },
       ...CASE_STUDIES.map((cs) => ({
         kind: 'Case Study',
