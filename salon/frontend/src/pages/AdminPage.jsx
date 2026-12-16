@@ -536,8 +536,8 @@ export default function AdminPage({ onExitAdmin }) {
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       <header
         style={{
-          background: 'linear-gradient(90deg, #1b1512 0%, #2a201b 100%)',
-          color: '#f8f2ea',
+          background: 'linear-gradient(90deg, #1b0f18 0%, #301829 100%)',
+          color: '#faf3f7',
           padding: '14px 24px',
           display: 'flex',
           alignItems: 'center',
@@ -551,11 +551,11 @@ export default function AdminPage({ onExitAdmin }) {
           <div>
             <div style={{ fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
               DnyansonsDesk Platform Admin
-              <span className="badge" style={{ background: 'rgba(184,135,70,0.22)', color: '#f4d39e', fontSize: 11 }}>
+              <span className="badge" style={{ background: 'rgba(196,146,70,0.22)', color: '#f7dba9', fontSize: 11 }}>
                 Super Admin
               </span>
             </div>
-            <div style={{ fontSize: 12, color: '#cbbfb3' }}>Signed in as {admin.email}</div>
+            <div style={{ fontSize: 12, color: '#cfb9c7' }}>Signed in as {admin.email}</div>
           </div>
         </div>
 
@@ -566,7 +566,7 @@ export default function AdminPage({ onExitAdmin }) {
           <button type="button" className="btn btn-secondary btn-sm" onClick={onExitAdmin}>
             <ArrowLeft size={14} /> Salon Login
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" style={{ color: '#e6d8ca' }} onClick={signOut}>
+          <button type="button" className="btn btn-ghost btn-sm" style={{ color: '#e9d8e2' }} onClick={signOut}>
             <LogOut size={14} /> Sign Out
           </button>
         </div>

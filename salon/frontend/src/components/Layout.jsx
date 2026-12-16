@@ -182,7 +182,7 @@ export default function Layout({ activePage, onNavigate, children }) {
         </nav>
 
         <div className="sidebar-footer">
-          <div style={{ fontSize: 12, color: '#bfb2a5', padding: '0 6px' }}>
+          <div style={{ fontSize: 12, color: '#cbb9c5', padding: '0 6px' }}>
             Signed in as <strong style={{ color: '#fff' }}>{user?.name}</strong>
           </div>
           <a

@@ -179,6 +179,8 @@ function toSlug(name) {
     .slice(0, 38)
 }
 
+const SHOWCASE_SLUGS = ['luxe-aura', 'blush-shear', 'urban-trim', 'glow-grace']
+
 export default function AuthPage({ onOpenAdmin }) {
   const { login, register } = useAuth()
   const initialSlug = extractSlugFromPath()
@@ -191,6 +193,7 @@ export default function AuthPage({ onOpenAdmin }) {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [showcaseIdx, setShowcaseIdx] = useState(0)
 
   const [loginForm, setLoginForm] = useState({
     salon_slug: initialSlug,
@@ -225,6 +228,41 @@ export default function AuthPage({ onOpenAdmin }) {
       .then((res) => setPlans(res.plans || []))
       .catch(() => {})
   }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setShowcaseIdx((prev) => (prev + 1) % SHOWCASE_SLUGS.length)
+    }, 2600)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll('[data-reveal]'))
+    if (nodes.length === 0) return
+    if (typeof IntersectionObserver === 'undefined') {
+      nodes.forEach((n) => n.classList.add('is-visible'))
+      return
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            obs.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    )
+    nodes.forEach((n) => obs.observe(n))
+    const safety = setTimeout(() => {
+      nodes.forEach((n) => n.classList.add('is-visible'))
+    }, 1800)
+    return () => {
+      clearTimeout(safety)
+      obs.disconnect()
+    }
+  }, [plans.length])
 
   useEffect(() => {
     if (!loginForm.salon_slug || loginForm.salon_slug.length < 3) {
@@ -327,9 +365,14 @@ export default function AuthPage({ onOpenAdmin }) {
   }
 
   const displayPlans = plans.length > 0 ? plans : FALLBACK_PLANS
+  const activePreviewSlug =
+    (mode === 'register' ? regForm.salon_slug : loginForm.salon_slug) || SHOWCASE_SLUGS[showcaseIdx]
 
   return (
     <div className="auth-page">
+      <div className="hero-ambient-orb orb-rose" aria-hidden="true" />
+      <div className="hero-ambient-orb orb-gold" aria-hidden="true" />
+
       {/* Sticky Glass Home Navbar */}
       <header className="home-nav">
         <div className="home-nav-inner">
@@ -473,22 +516,32 @@ export default function AuthPage({ onOpenAdmin }) {
       {/* Hero + Interactive Auth Card */}
       <section id="top" className="auth-container">
         <div>
-          <div className="hero-eyebrow">
+          <div className="hero-eyebrow hero-anim hero-anim-1">
             <Sparkles size={14} />
             7-Day Free Trial • Dedicated Portal Per Salon
           </div>
 
-          <h1 className="font-serif auth-hero-title">
+          <h1 className="font-serif auth-hero-title hero-anim hero-anim-2">
             Elegant software &amp; <span className="hero-accent-text">separate login</span> for every salon.
           </h1>
 
-          <p style={{ color: 'var(--ink-muted)', fontSize: 15.5, lineHeight: 1.65, margin: '0 0 8px' }}>
+          <p className="hero-anim hero-anim-3" style={{ color: 'var(--ink-muted)', fontSize: 15.5, lineHeight: 1.65, margin: '0 0 8px' }}>
             Give your salon its own private workspace at <code>/s/your-salon/login</code> with appointments,
             client history, dynamic service menus, instant customer UPI QR payments, staff commissions, and daily
             sales reports — all mobile-ready without bloat.
           </p>
 
-          <div className="hero-cta-row">
+          <div className="hero-live-pill hero-anim hero-anim-3">
+            <span className="hero-live-dot" aria-hidden="true" />
+            <span>
+              Live Portal URL:{' '}
+              <strong style={{ color: 'var(--accent)', fontFamily: 'monospace' }}>
+                /s/{activePreviewSlug}/login
+              </strong>
+            </span>
+          </div>
+
+          <div className="hero-cta-row hero-anim hero-anim-4">
             <button
               type="button"
               className="btn btn-primary"
@@ -509,7 +562,7 @@ export default function AuthPage({ onOpenAdmin }) {
             </a>
           </div>
 
-          <div className="hero-metrics">
+          <div className="hero-metrics hero-anim hero-anim-4">
             <div className="hero-metric">
               <div className="hero-metric-val">₹499/mo</div>
               <div className="hero-metric-lbl">Simple plans after 7-day trial</div>
@@ -524,7 +577,7 @@ export default function AuthPage({ onOpenAdmin }) {
             </div>
           </div>
 
-          <div className="hero-checklist">
+          <div className="hero-checklist hero-anim hero-anim-5">
             <div className="hero-check-item">
               <CheckCircle2 size={16} color="var(--sage)" />
               <span>Custom salon logo, address &amp; UPI ID branding after signup</span>
@@ -544,7 +597,7 @@ export default function AuthPage({ onOpenAdmin }) {
         <div
           id="auth-card"
           ref={authCardRef}
-          className={`card auth-card-col auth-card-elevated${initialSlug ? ' portal-priority' : ''}`}
+          className={`card auth-card-col auth-card-elevated hero-anim hero-card-enter${initialSlug ? ' portal-priority' : ''}`}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span className="badge badge-amber">
@@ -813,7 +866,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
       {/* Core MVP Modules Showcase */}
       <section id="features" className="home-section">
-        <div className="home-section-head">
+        <div className="home-section-head reveal-item" data-reveal>
           <div className="section-eyebrow">Built For Modern Salons</div>
           <h2 className="font-serif section-title">Everything your front desk &amp; stylists need</h2>
           <p className="section-sub">
@@ -822,10 +875,15 @@ export default function AuthPage({ onOpenAdmin }) {
         </div>
 
         <div className="feature-grid">
-          {MVP_FEATURES.map((item) => {
+          {MVP_FEATURES.map((item, idx) => {
             const Icon = item.icon
             return (
-              <div key={item.tag} className="feature-card">
+              <div
+                key={item.tag}
+                className="feature-card reveal-item"
+                data-reveal
+                style={{ '--reveal-delay': `${idx * 65}ms` }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                   <div className="feature-icon-box">
                     <Icon size={20} />
@@ -842,7 +900,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
       {/* Transparent Subscription Pricing */}
       <section id="subscription" className="home-section">
-        <div className="home-section-head">
+        <div className="home-section-head reveal-item" data-reveal>
           <div className="section-eyebrow">Subscription Pricing</div>
           <h2 className="font-serif section-title">Simple monthly plans. Start with a 7-day trial.</h2>
           <p className="section-sub">
@@ -850,7 +908,7 @@ export default function AuthPage({ onOpenAdmin }) {
           </p>
         </div>
 
-        <div className="trial-guarantee-bar">
+        <div className="trial-guarantee-bar reveal-item" data-reveal>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div
               style={{
@@ -864,11 +922,11 @@ export default function AuthPage({ onOpenAdmin }) {
                 flexShrink: 0,
               }}
             >
-              <Zap size={19} color="#f6c78d" />
+              <Zap size={19} color="#f7cf92" />
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 15 }}>7-Day Free Trial Policy • No Unlimited Free Usage</div>
-              <div style={{ fontSize: 13, color: '#ddd2c8' }}>
+              <div style={{ fontSize: 13, color: '#e6d2df' }}>
                 Every new salon receives 7 full days to verify bookings, UPI QR receipts &amp; reports before subscribing.
               </div>
             </div>
@@ -884,17 +942,22 @@ export default function AuthPage({ onOpenAdmin }) {
         </div>
 
         <div className="pricing-grid">
-          {displayPlans.map((p) => {
+          {displayPlans.map((p, idx) => {
             const isPopular = p.popular || p.code === 'standard'
             const isSelected = mode === 'register' && regForm.plan_code === p.code
             return (
-              <div key={p.code} className={`pricing-card ${isPopular ? 'popular' : ''}`}>
+              <div
+                key={p.code}
+                className={`pricing-card reveal-item ${isPopular ? 'popular' : ''}`}
+                data-reveal
+                style={{ '--reveal-delay': `${idx * 80}ms` }}
+              >
                 {isPopular && <div className="pricing-popular-tag">Most Popular</div>}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span
                     className={`badge ${isPopular ? 'badge-amber' : 'badge-rose'}`}
-                    style={isPopular ? { background: 'rgba(255,255,255,0.14)', color: '#fbd9ad' } : undefined}
+                    style={isPopular ? { background: 'rgba(255,255,255,0.14)', color: '#f8dfbb' } : undefined}
                   >
                     7-Day Free Trial
                   </span>
@@ -909,7 +972,7 @@ export default function AuthPage({ onOpenAdmin }) {
                     margin: 0,
                     fontSize: 13.5,
                     lineHeight: 1.45,
-                    color: isPopular ? '#d9cec5' : 'var(--ink-muted)',
+                    color: isPopular ? '#e5d3df' : 'var(--ink-muted)',
                     minHeight: 38,
                   }}
                 >
@@ -918,9 +981,9 @@ export default function AuthPage({ onOpenAdmin }) {
 
                 <div className="pricing-price-row">
                   <span className="pricing-amount">₹{Number(p.monthly_price_inr).toLocaleString('en-IN')}</span>
-                  <span style={{ fontSize: 13.5, color: isPopular ? '#d9cec5' : 'var(--ink-muted)' }}>/ month</span>
+                  <span style={{ fontSize: 13.5, color: isPopular ? '#e5d3df' : 'var(--ink-muted)' }}>/ month</span>
                 </div>
-                <div style={{ fontSize: 12, color: isPopular ? '#c2b4a8' : 'var(--ink-muted)' }}>
+                <div style={{ fontSize: 12, color: isPopular ? '#ccb6c4' : 'var(--ink-muted)' }}>
                   Billed monthly after your 7-day trial ends
                 </div>
 
@@ -953,7 +1016,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
       {/* Live Demo Salons Band */}
       <section id="demos" className="home-section">
-        <div className="card">
+        <div className="card reveal-item" data-reveal>
           <div
             style={{
               display: 'flex',
@@ -1017,7 +1080,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
       {/* WhatsApp Support & Direct Contact Section */}
       <section id="contact" className="home-section">
-        <div className="home-section-head">
+        <div className="home-section-head reveal-item" data-reveal>
           <div className="section-eyebrow" style={{ background: 'var(--wa-soft)', color: 'var(--wa-dark)' }}>
             <MessageCircle size={12} /> WhatsApp Support &amp; Contact
           </div>
@@ -1030,7 +1093,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
         <div className="contact-grid">
           {/* Left Column: Direct WhatsApp + Phone + Email + Presets */}
-          <div className="whatsapp-card">
+          <div className="whatsapp-card reveal-item" data-reveal>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                 <div
@@ -1116,7 +1179,7 @@ export default function AuthPage({ onOpenAdmin }) {
           </div>
 
           {/* Right Column: Interactive WhatsApp Inquiry Builder */}
-          <div className="card" style={{ borderRadius: 18, padding: 24 }}>
+          <div className="card reveal-item" data-reveal style={{ borderRadius: 18, padding: 24, '--reveal-delay': '100ms' }}>
             <h3 className="font-serif" style={{ margin: '0 0 4px', fontSize: 24, fontWeight: 400 }}>
               Send us a WhatsApp Inquiry
             </h3>

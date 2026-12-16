@@ -99,7 +99,7 @@ export default function UpiQrBox({ upiId, salonName, amount, note, size = 210, c
         >
           <rect x="0" y="0" width={viewSize} height={viewSize} fill="#ffffff" />
           {matrix.rects.map((cell, idx) => (
-            <rect key={idx} x={cell.c + pad} y={cell.r + pad} width={1} height={1} fill="#1e1714" />
+            <rect key={idx} x={cell.c + pad} y={cell.r + pad} width={1} height={1} fill="#1d121c" />
           ))}
         </svg>
       </div>
