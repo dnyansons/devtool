@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { formatINR, todayISO } from '../api/client'
 import { buildCustomerWhatsAppUrl } from '../contact'
+import BrandMark from '../components/BrandMark'
 import Modal from '../components/Modal'
 
 const ADMIN_TOKEN_KEY = 'dnyansonsdesk_admin_token'
@@ -476,7 +477,7 @@ export default function AdminPage({ onExitAdmin }) {
         <div className="card" style={{ maxWidth: 440, width: '100%', padding: 28, boxShadow: 'var(--shadow-md)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div className="brand-mark">D</div>
+              <BrandMark />
               <div>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>DnyansonsDesk Admin</div>
                 <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Platform Salon Management</div>
@@ -547,7 +548,7 @@ export default function AdminPage({ onExitAdmin }) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div className="brand-mark">D</div>
+          <BrandMark />
           <div>
             <div style={{ fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
               DnyansonsDesk Platform Admin

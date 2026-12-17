@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -378,6 +379,10 @@ func withCORS(origin string, next http.Handler) http.Handler {
 }
 
 func serveSPA(distDir string, w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		methodNotAllowed(w)
+		return
+	}
 	if distDir == "" {
 		http.NotFound(w, r)
 		return
@@ -390,11 +395,30 @@ func serveSPA(distDir string, w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	cleanPath := filepath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
-	candidate := filepath.Join(distDir, cleanPath)
+	cleanURLPath := path.Clean("/" + r.URL.Path)
+	for _, seg := range strings.Split(strings.TrimPrefix(cleanURLPath, "/"), "/") {
+		if strings.HasPrefix(seg, ".") {
+			http.NotFound(w, r)
+			return
+		}
+	}
+	candidate := filepath.Join(distDir, filepath.FromSlash(strings.TrimPrefix(cleanURLPath, "/")))
 	if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+		if strings.HasPrefix(cleanURLPath, "/assets/") {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		}
 		http.ServeFile(w, r, candidate)
 		return
 	}
+	if strings.HasPrefix(cleanURLPath, "/assets/") {
+		http.NotFound(w, r)
+		return
+	}
+	switch strings.ToLower(path.Ext(cleanURLPath)) {
+	case ".js", ".mjs", ".css", ".map", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2":
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeFile(w, r, indexPath)
 }

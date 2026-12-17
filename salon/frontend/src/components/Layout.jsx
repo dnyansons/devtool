@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { buildWhatsAppUrl } from '../contact'
+import BrandMark from './BrandMark'
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, module: 'dashboard' },
@@ -57,7 +58,7 @@ export default function Layout({ activePage, onNavigate, children }) {
       <aside className={`sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
         <div className="brand-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="brand-mark">D</div>
+            <BrandMark />
             <div>
               <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' }}>DnyansonsDesk</div>
               <div style={{ fontSize: 11.5, color: '#bfb2a5' }}>Salon SaaS</div>

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { apiRequest } from '../api/client'
 import { SUPPORT_CONTACT, buildWhatsAppUrl } from '../contact'
+import BrandMark from '../components/BrandMark'
 import { useAuth } from '../context/AuthContext'
 
 const DEMO_SALONS = [
@@ -181,7 +182,7 @@ function toSlug(name) {
 
 const SHOWCASE_SLUGS = ['luxe-aura', 'blush-shear', 'urban-trim', 'glow-grace']
 
-export default function AuthPage({ onOpenAdmin }) {
+export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
   const { login, register } = useAuth()
   const initialSlug = extractSlugFromPath()
   const authCardRef = useRef(null)
@@ -284,7 +285,7 @@ export default function AuthPage({ onOpenAdmin }) {
 
   const scrollToAuthCard = () => {
     if (authCardRef.current) {
-      authCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      authCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
@@ -381,7 +382,7 @@ export default function AuthPage({ onOpenAdmin }) {
             style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit', minWidth: 0 }}
             onClick={() => setMobileNavOpen(false)}
           >
-            <div className="brand-mark">D</div>
+            <BrandMark />
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.1 }}>DnyansonsDesk</div>
               <div className="home-nav-subtitle" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
@@ -437,33 +438,6 @@ export default function AuthPage({ onOpenAdmin }) {
           </div>
         </div>
 
-        {/* Mobile Quick-Jump Bar */}
-        <div className="mobile-quick-strip" aria-label="Quick section links">
-          <button
-            type="button"
-            className="mobile-quick-pill accent"
-            onClick={() => {
-              setMobileNavOpen(false)
-              setMode('login')
-              scrollToAuthCard()
-            }}
-          >
-            Salon Login
-          </button>
-          <a className="mobile-quick-pill" href="#subscription" onClick={() => setMobileNavOpen(false)}>
-            Plans (₹499+)
-          </a>
-          <a className="mobile-quick-pill" href="#features" onClick={() => setMobileNavOpen(false)}>
-            Features
-          </a>
-          <a className="mobile-quick-pill" href="#demos" onClick={() => setMobileNavOpen(false)}>
-            Demo Salons
-          </a>
-          <a className="mobile-quick-pill wa" href="#contact" onClick={() => setMobileNavOpen(false)}>
-            WhatsApp Support
-          </a>
-        </div>
-
         {/* Mobile Dropdown Drawer */}
         {mobileNavOpen && (
           <div className="home-mobile-drawer open">
@@ -512,6 +486,33 @@ export default function AuthPage({ onOpenAdmin }) {
           </div>
         )}
       </header>
+
+      {/* Mobile Quick-Jump Bar */}
+      <div className="mobile-quick-strip" aria-label="Quick section links">
+        <button
+          type="button"
+          className="mobile-quick-pill accent"
+          onClick={() => {
+            setMobileNavOpen(false)
+            setMode('login')
+            scrollToAuthCard()
+          }}
+        >
+          Salon Login
+        </button>
+        <a className="mobile-quick-pill" href="#subscription" onClick={() => setMobileNavOpen(false)}>
+          Plans (₹499+)
+        </a>
+        <a className="mobile-quick-pill" href="#features" onClick={() => setMobileNavOpen(false)}>
+          Features
+        </a>
+        <a className="mobile-quick-pill" href="#demos" onClick={() => setMobileNavOpen(false)}>
+          Demo Salons
+        </a>
+        <a className="mobile-quick-pill wa" href="#contact" onClick={() => setMobileNavOpen(false)}>
+          WhatsApp Support
+        </a>
+      </div>
 
       {/* Hero + Interactive Auth Card */}
       <section id="top" className="auth-container">
@@ -847,13 +848,43 @@ export default function AuthPage({ onOpenAdmin }) {
                 style={{
                   fontSize: 12.5,
                   color: 'var(--ink-muted)',
-                  marginBottom: 14,
+                  marginBottom: 8,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
                 }}
               >
                 <Check size={14} color="var(--sage)" /> Includes 7-day free trial. Paid plan required after 7 days.
+              </div>
+
+              <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 14, lineHeight: 1.45 }}>
+                By creating a salon account, you agree to our{' '}
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault()
+                      onOpenLegal('terms')
+                    }
+                  }}
+                  style={{ color: 'var(--accent)', fontWeight: 600 }}
+                >
+                  Terms &amp; Conditions
+                </a>{' '}
+                and{' '}
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault()
+                      onOpenLegal('privacy')
+                    }
+                  }}
+                  style={{ color: 'var(--accent)', fontWeight: 600 }}
+                >
+                  Privacy Policy
+                </a>
+                .
               </div>
 
               <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={busy}>
@@ -1273,9 +1304,7 @@ export default function AuthPage({ onOpenAdmin }) {
       {/* Footer */}
       <footer className="home-footer">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className="brand-mark" style={{ width: 30, height: 30, fontSize: 14 }}>
-            D
-          </div>
+          <BrandMark size={30} />
           <span>
             <strong>DnyansonsDesk</strong> by {SUPPORT_CONTACT.company} • Dedicated salon portals, UPI QR billing &amp;
             7-day trial
@@ -1288,6 +1317,42 @@ export default function AuthPage({ onOpenAdmin }) {
           </a>
           <a href="#subscription" style={{ color: 'inherit', textDecoration: 'none' }}>
             Pricing (₹499–₹1,499)
+          </a>
+          <a
+            href="/privacy"
+            onClick={(e) => {
+              if (onOpenLegal) {
+                e.preventDefault()
+                onOpenLegal('privacy')
+              }
+            }}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >
+            Privacy Policy
+          </a>
+          <a
+            href="/terms"
+            onClick={(e) => {
+              if (onOpenLegal) {
+                e.preventDefault()
+                onOpenLegal('terms')
+              }
+            }}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >
+            Terms &amp; Conditions
+          </a>
+          <a
+            href="/refund-policy"
+            onClick={(e) => {
+              if (onOpenLegal) {
+                e.preventDefault()
+                onOpenLegal('refund-policy')
+              }
+            }}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+          >
+            Refund Policy
           </a>
           <a href={SUPPORT_CONTACT.emailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
             {SUPPORT_CONTACT.email}

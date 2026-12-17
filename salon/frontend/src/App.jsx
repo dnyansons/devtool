@@ -13,19 +13,37 @@ import ReportsPage from './pages/ReportsPage'
 import SubscriptionPage from './pages/SubscriptionPage'
 import ProfilePage from './pages/ProfilePage'
 import AdminPage from './pages/AdminPage'
+import LegalPage from './pages/LegalPage'
+
+function parseLegalRoute(pathname) {
+  if (pathname === '/privacy') return 'privacy'
+  if (pathname === '/terms') return 'terms'
+  if (pathname === '/refund-policy') return 'refund-policy'
+  return null
+}
 
 function AppContent() {
   const { salon, loading, isExpired, hasModule } = useAuth()
   const [isAdminRoute, setIsAdminRoute] = useState(() => window.location.pathname.startsWith('/admin'))
+  const [legalDoc, setLegalDoc] = useState(() => parseLegalRoute(window.location.pathname))
   const [activePage, setActivePage] = useState('dashboard')
   const [pendingBillAppt, setPendingBillAppt] = useState(null)
 
   useEffect(() => {
-    if (isAdminRoute) return
+    const onPopState = () => {
+      setIsAdminRoute(window.location.pathname.startsWith('/admin'))
+      setLegalDoc(parseLegalRoute(window.location.pathname))
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    if (isAdminRoute || legalDoc) return
     if (salon?.slug && !window.location.pathname.startsWith(`/s/${salon.slug}`)) {
       window.history.replaceState({}, '', `/s/${salon.slug}`)
     }
-  }, [salon?.slug, isAdminRoute])
+  }, [salon?.slug, isAdminRoute, legalDoc])
 
   useEffect(() => {
     if (isExpired) {
@@ -35,6 +53,7 @@ function AppContent() {
 
   const openAdmin = () => {
     window.history.pushState({}, '', '/admin')
+    setLegalDoc(null)
     setIsAdminRoute(true)
   }
 
@@ -43,8 +62,26 @@ function AppContent() {
     setIsAdminRoute(false)
   }
 
+  const openLegal = (docKey) => {
+    const slug = docKey === 'terms' || docKey === 'refund-policy' ? docKey : 'privacy'
+    window.history.pushState({}, '', `/${slug}`)
+    setIsAdminRoute(false)
+    setLegalDoc(slug)
+    window.scrollTo(0, 0)
+  }
+
+  const closeLegal = () => {
+    window.history.pushState({}, '', salon?.slug ? `/s/${salon.slug}` : '/')
+    setLegalDoc(null)
+    window.scrollTo(0, 0)
+  }
+
   if (isAdminRoute) {
     return <AdminPage onExitAdmin={exitAdmin} />
+  }
+
+  if (legalDoc) {
+    return <LegalPage activeDoc={legalDoc} onSelectDoc={openLegal} onBackHome={closeLegal} />
   }
 
   if (loading) {
@@ -56,7 +93,7 @@ function AppContent() {
   }
 
   if (!salon) {
-    return <AuthPage onOpenAdmin={openAdmin} />
+    return <AuthPage onOpenAdmin={openAdmin} onOpenLegal={openLegal} />
   }
 
   const handleBillAppointment = (appt) => {

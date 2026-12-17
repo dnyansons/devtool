@@ -7,6 +7,7 @@ import (
 
 type Config struct {
 	Port          string
+	UnixSocket    string
 	DBPath        string
 	JWTSecret     string
 	FrontendDir   string
@@ -17,6 +18,7 @@ type Config struct {
 
 func Load() Config {
 	port := getEnv("PORT", "8090")
+	unixSocket := getEnv("UNIX_SOCKET", "")
 	dbPath := getEnv("DB_PATH", defaultDBPath())
 	jwtSecret := getEnv("JWT_SECRET", "dnyansonsdesk-dev-secret-change-in-prod-2026")
 	frontendDir := getEnv("FRONTEND_DIR", defaultFrontendDir())
@@ -26,6 +28,7 @@ func Load() Config {
 
 	return Config{
 		Port:          port,
+		UnixSocket:    unixSocket,
 		DBPath:        dbPath,
 		JWTSecret:     jwtSecret,
 		FrontendDir:   frontendDir,
