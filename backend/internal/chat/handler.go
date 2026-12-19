@@ -109,7 +109,7 @@ func (h *Handler) handleChat(w http.ResponseWriter, r *http.Request) {
 }
 
 const (
-	whatsappURL      = "https://wa.me/918459504084?text=Hello%20Manoj%20Manohar %20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project."
+	whatsappURL      = "https://wa.me/918459504084?text=Hello%20Manoj%20Manohar%20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project."
 	supportEmail     = "support@dnyansons.com"
 	supportEmailHref = "mailto:support@dnyansons.com"
 )
@@ -135,10 +135,18 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 	}
 
-	if containsAny(q, "regex", "regular expression", "cron", "json", "base64", "sql formatter", "url encoder") {
+	if containsAny(q, "regex", "regular expression", "cron", "json-to-code", "json to go", "json to code", "json", "base64", "sql formatter", "url encoder", "diff", "hash", "hmac", "md5", "sha256", "uuid", "password generator") {
 		toolLabel := "Open Developer Tools Hub"
 		toolRoute := "/tools"
 		switch {
+		case strings.Contains(q, "json-to-code") || strings.Contains(q, "json to"):
+			toolLabel, toolRoute = "Open JSON to Code", "/tools/json-to-code"
+		case strings.Contains(q, "diff"):
+			toolLabel, toolRoute = "Open Diff Checker", "/tools/diff-checker"
+		case containsAny(q, "hash", "hmac", "md5", "sha256"):
+			toolLabel, toolRoute = "Open Hash & HMAC Generator", "/tools/hash-hmac-generator"
+		case containsAny(q, "uuid", "password generator"):
+			toolLabel, toolRoute = "Open UUID & Password Generator", "/tools/uuid-password-generator"
 		case strings.Contains(q, "regex"):
 			toolLabel, toolRoute = "Open Regex Tester", "/tools/regex-tester"
 		case strings.Contains(q, "cron"):
@@ -154,7 +162,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 		return ChatResponse{
 			Topic: "tools",
-			Reply: "All 7 developer utilities on Dnyansons are free, fast, and include MySQL preset saving. You can also try our AI Code Explainer and AI SQL Generator inside the workspace.",
+			Reply: "All 11 developer utilities on Dnyansons (JSON, Base64, JWT, SQL, URL, Cron, Regex, Diff Checker, JSON-to-Code, Hash & HMAC, and UUID/Password Generator) are free, fast, and include MySQL preset saving—paired with our AI Code Explainer and AI SQL Generator.",
 			Suggestions: []string{
 				"What AI tools do you offer?",
 				"Show me the Study Material hub",
@@ -162,8 +170,41 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			},
 			Actions: []ChatAction{
 				{Label: toolLabel, Route: toolRoute},
-				{Label: "All Dev Tools", Route: "/tools"},
+				{Label: "All 11 Dev Tools", Route: "/tools"},
 				{Label: "AI Tools Hub", Route: "/ai-tools"},
+			},
+		}
+	}
+
+	if containsAny(q, "case stud", "portfolio", "experience", "ecommerce", "e-commerce", "multimedia", "streaming", "healthcare", "fintech", "logistics", "edtech", "estimator", "domain", "15+") {
+		return ChatResponse{
+			Topic: "case-studies",
+			Reply: "Dnyansons brings 15+ years of production software delivery across 6 core domains: E-Commerce & Marketplaces, Multimedia/OTT Streaming, Clinical Healthcare, FinTech Ledgers, Logistics ERP, and EdTech Platforms.\n\nExplore our architecture case studies or calculate a sprint timeline with our interactive Project Scope Estimator.",
+			Suggestions: []string{
+				"What services does Dnyansons offer?",
+				"How much time/budget does an MVP take?",
+				"How do I contact Manoj Manohar?",
+			},
+			Actions: []ChatAction{
+				{Label: "Case Studies & Estimator", Route: "/case-studies"},
+				{Label: "Start a Project", Route: "/contact"},
+				{Label: "WhatsApp Chat", Href: whatsappURL},
+			},
+		}
+	}
+
+	if containsAny(q, "privacy", "terms", "legal", "adsense", "cookie") {
+		return ChatResponse{
+			Topic: "legal",
+			Reply: "You can review our full Privacy Policy (covering browser-first tool processing, Google AdSense cookies, and inquiry handling) and Terms of Service directly on Dnyansons.",
+			Suggestions: []string{
+				"Show 15+ yrs case studies",
+				"Open free developer tools",
+				"Contact Manoj Manohar",
+			},
+			Actions: []ChatAction{
+				{Label: "Privacy Policy", Route: "/privacy-policy"},
+				{Label: "Terms of Service", Route: "/terms"},
 			},
 		}
 	}
@@ -175,13 +216,14 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				"1. MVP Launch (2–4 weeks): Core web app, database schema, auth, and deployment.\n" +
 				"2. Full Product Delivery (1–3 months): Custom SaaS, dashboards, APIs, and automated QA.\n" +
 				"3. Architecture / MySQL Audit or Ongoing Retainer.\n\n" +
-				"Reach Manoj Manohar  at +91 8459504084 (Call/WhatsApp), email " + supportEmail + ", or submit your project brief on our Contact page for a tailored estimate.",
+				"Try our interactive Scope Estimator on Case Studies, or reach Manoj Manohar at +91 8459504084 (Call/WhatsApp), email " + supportEmail + ", or submit your project brief on our Contact page.",
 			Suggestions: []string{
+				"Show 15+ yrs case studies & estimator",
 				"What services does Dnyansons provide?",
 				"Which tech stack do you recommend?",
-				"Tell me about your delivery process",
 			},
 			Actions: []ChatAction{
+				{Label: "Scope Estimator", Route: "/case-studies"},
 				{Label: "WhatsApp Chat", Href: whatsappURL},
 				{Label: "Request a Quote", Route: "/contact"},
 				{Label: "Explore Services", Route: "/services"},
@@ -189,23 +231,62 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 	}
 
+	if containsAny(q, "salon", "salondesk", "dnyansonsdesk", "salon desk", "our product", "salon software") {
+		return ChatResponse{
+			Topic: "product-salon",
+			Reply: "Our in-house SaaS product is DnyansonsDesk (Salon Desk)—a multi-tenant Salon Management platform built with Go and React.\n" +
+				"• Dedicated isolated workspace per salon (/s/<salon-id>/login)\n" +
+				"• Day/Week/Month booking calendar, walk-in queue & staff overlap checks\n" +
+				"• Itemized GST & UPI/Cash/Card invoicing, printable receipts & staff commissions\n" +
+				"• 7-Day Free Trial · Basic ₹499/mo · Standard ₹749/mo · Premium ₹1,499/mo",
+			Suggestions: []string{
+				"Book a DnyansonsDesk demo",
+				"What custom services does Dnyansons offer?",
+				"Chat on WhatsApp with Manoj Manohar",
+			},
+			Actions: []ChatAction{
+				{Label: "Book Salon Desk Demo", Route: "/contact"},
+				{Label: "WhatsApp for 7-Day Trial", Href: whatsappURL},
+				{Label: "View Services", Route: "/services"},
+			},
+		}
+	}
+
+	if containsAny(q, "audit", "readiness", "scorecard", "health check") {
+		return ChatResponse{
+			Topic: "audit",
+			Reply: "Take our free 60-second Software & Architecture Readiness Audit to evaluate your codebase, MySQL indexing, security posture, and deployment milestones—then send your pre-filled scorecard straight to our engineering team.",
+			Suggestions: []string{
+				"Show 15+ yrs case studies & estimator",
+				"What services does Dnyansons offer?",
+				"How do I contact Manoj Manohar?",
+			},
+			Actions: []ChatAction{
+				{Label: "Start 60s Readiness Audit", Route: "/audit"},
+				{Label: "Case Studies & Estimator", Route: "/case-studies"},
+				{Label: "Contact Team", Route: "/contact"},
+			},
+		}
+	}
+
 	if containsAny(q, "service", "build", "web app", "application software", "software", "website", "api", "backend", "custom") {
 		return ChatResponse{
 			Topic: "services",
-			Reply: "Dnyansons specializes in four engineering areas:\n" +
+			Reply: "With 15+ years of industry experience, Dnyansons specializes in four engineering areas:\n" +
 				"• Custom Web Applications (React JS, Go, PHP, Node.js)\n" +
 				"• Application & Business Software (dashboards, workflow automation, B2B portals)\n" +
 				"• Backend APIs & Microservices (Go, Node.js, JWT/session auth, workers)\n" +
 				"• MySQL & Performance Optimization (composite indexing, EXPLAIN tuning, safe migrations)\n\n" +
-				"Want to scope a project with our team?",
+				"Want to scope a project, take our 60s Readiness Audit, or browse E-Commerce, Multimedia, and Healthcare case studies?",
 			Suggestions: []string{
+				"Show 15+ yrs case studies & estimator",
 				"What is your pricing and timeline?",
-				"How does your team work?",
-				"Chat on WhatsApp with Manoj Manohar ",
+				"Chat on WhatsApp with Manoj Manohar",
 			},
 			Actions: []ChatAction{
 				{Label: "View Services", Route: "/services"},
 				{Label: "60s Readiness Audit", Route: "/audit"},
+				{Label: "Case Studies & Estimator", Route: "/case-studies"},
 				{Label: "Start a Project", Route: "/contact"},
 				{Label: "WhatsApp Chat", Href: whatsappURL},
 			},
@@ -215,24 +296,24 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 	if containsAny(q, "about", "company", "who are you", "dnyansons", "team", "process", "why choose") {
 		return ChatResponse{
 			Topic: "about",
-			Reply: "Dnyansons is a software and web engineering company that builds production React, Go, PHP, Node.js, and MySQL applications—and maintains an open ecosystem of free developer tools, study guides, and interview sandboxes as live proof of our engineering craft.",
+			Reply: "Dnyansons is a software and web engineering company with 15+ years of experience building React, Go, PHP, Node.js, and MySQL applications—and maintains 11 free developer tools, 12 deep study guides, and interactive interview sandboxes as live proof of our craft.",
 			Suggestions: []string{
+				"Show 15+ yrs case studies & estimator",
 				"What software services do you offer?",
-				"How much does an MVP cost or take?",
-				"How do I contact Manoj Manohar ?",
+				"How do I contact Manoj Manohar?",
 			},
 			Actions: []ChatAction{
 				{Label: "About Us", Route: "/about"},
-				{Label: "View Services", Route: "/services"},
+				{Label: "Case Studies", Route: "/case-studies"},
 				{Label: "Contact Team", Route: "/contact"},
 			},
 		}
 	}
 
-	if containsAny(q, "contact", "email", "reach", "talk", "call", "consult", "inquiry", "whatsapp", "wtsapp", "phone", "mobile", "mob", "number", "Manoj", "Manohar ") {
+	if containsAny(q, "contact", "email", "reach", "talk", "call", "consult", "inquiry", "whatsapp", "wtsapp", "phone", "mobile", "mob", "number", "manoj", "manohar") {
 		return ChatResponse{
 			Topic: "contact",
-			Reply: "You can reach Manoj Manohar  directly:\n" +
+			Reply: "You can reach Manoj Manohar directly:\n" +
 				"• Email: " + supportEmail + "\n" +
 				"• Mobile / Call: +91 8459504084\n" +
 				"• WhatsApp Chat: Instant direct project discussion\n\n" +
@@ -255,7 +336,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		return ChatResponse{
 			Topic: "study",
 			Reply: fmt.Sprintf(
-				"Our Study Material hub includes %d structured engineering guides & cheatsheets (Go, React JS, MySQL/SQL, PHP 8+, Node.js, and Web Security) plus %d side-by-side Tech Comparisons (such as Go vs PHP and MySQL vs PostgreSQL).",
+				"Our Study Material hub includes %d structured engineering guides & cheatsheets (Go internals/DB/testing, MySQL InnoDB/CTEs/tuning, React JS, PHP 8+, Node.js, and Web Security) plus %d side-by-side Tech Comparisons (such as Go vs PHP and MySQL vs PostgreSQL).",
 				counts.StudyGuides,
 				counts.Comparisons,
 			),
@@ -290,10 +371,27 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 	}
 
-	if containsAny(q, "tool", "utility", "ai", "explain code", "sql generator") {
+	if containsAny(q, "sql optimizer", "optimize sql", "index advisor", "explain plan", "explain query") {
 		return ChatResponse{
 			Topic: "tools",
-			Reply: "We offer 7 essential free developer tools (JSON Formatter, Base64 Codec, JWT Decoder, SQL Formatter, URL Encoder, Cron Generator, Regex Tester) plus AI Code Explainer and AI SQL Generator.",
+			Reply: "Use our free AI SQL Optimizer & Index Advisor to detect slow SQL patterns (non-sargable YEAR()/DATE(), NOT IN NULL traps, leading LIKE '%', deep OFFSET, SELECT *), get safe SQL rewrites + leftmost-prefix CREATE INDEX DDL, and run live EXPLAIN in MySQL.",
+			Suggestions: []string{
+				"Open AI SQL Generator",
+				"Browse MySQL study guides",
+				"Open all developer tools",
+			},
+			Actions: []ChatAction{
+				{Label: "Open SQL Optimizer", Route: "/ai-tools/sql-optimizer"},
+				{Label: "AI Tools Hub", Route: "/ai-tools"},
+				{Label: "MySQL Indexing Guide", Route: "/study/mysql-indexing-and-query-tuning"},
+			},
+		}
+	}
+
+	if containsAny(q, "tool", "utility", "ai", "explain code", "sql generator", "sql optimizer") {
+		return ChatResponse{
+			Topic: "tools",
+			Reply: "We offer 11 essential free developer tools (JSON Formatter, Base64 Codec, JWT Decoder, SQL Formatter, URL Encoder, Cron Generator, Regex Tester, Diff Checker, JSON-to-Code Converter, Hash & HMAC, and UUID/Password Generator) plus AI Code Explainer, AI SQL Generator, and AI SQL Optimizer & Index Advisor.",
 			Suggestions: []string{
 				"Open Study Material",
 				"Start Interview Prep",
@@ -302,6 +400,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Actions: []ChatAction{
 				{Label: "Open Tools Hub", Route: "/tools"},
 				{Label: "AI Tools Hub", Route: "/ai-tools"},
+				{Label: "SQL Optimizer", Route: "/ai-tools/sql-optimizer"},
 			},
 		}
 	}

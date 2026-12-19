@@ -226,6 +226,16 @@ export const AI_TOOLS = [
     seoDescription: 'Convert plain-English analytics requests into formatted SQL queries from your DDL schema and test them against a live MySQL sandbox.',
     accent: '#06b6d4',
   },
+  {
+    id: 'sql-optimizer',
+    slug: 'sql-optimizer',
+    name: 'AI SQL Optimizer & Index Advisor',
+    shortName: 'SQL Optimizer',
+    tagline: 'Detect slow SQL anti-patterns, rewrite non-sargable queries, get composite CREATE INDEX DDL, and run live EXPLAIN.',
+    seoTitle: 'AI SQL Optimizer & MySQL Index Advisor — Rewrite & EXPLAIN | Dnyansons',
+    seoDescription: 'Analyze slow SQL queries, rewrite non-sargable filters and NULL traps, generate leftmost-prefix CREATE INDEX DDL, and run EXPLAIN in MySQL.',
+    accent: '#10b981',
+  },
 ];
 
 export const COMPANY_SERVICES = [
@@ -393,14 +403,14 @@ export const STUDY_STACKS = [
 ];
 
 export const COMPANY_CONTACT = {
-  name: 'Manoj Manohar ',
+  name: 'Manoj Manohar',
   email: 'support@dnyansons.com',
   emailHref: 'mailto:support@dnyansons.com',
   phoneDisplay: '+91 8459504084',
   phoneHref: 'tel:+918459504084',
   whatsappNumber: '918459504084',
   whatsappUrl:
-    'https://wa.me/918459504084?text=Hello%20Manoj%20Manohar %20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
+    'https://wa.me/918459504084?text=Hello%20Manoj%20Manohar%20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
 };
 
 export const CASE_STUDIES = [
@@ -547,6 +557,33 @@ export const CLIENT_TESTIMONIALS = [
     author: 'Operations Director',
     company: 'Diagnostics & Specialty Care · Healthcare',
     domain: 'Healthcare',
+  },
+];
+
+export const FLAGSHIP_PRODUCTS = [
+  {
+    id: 'dnyansons-desk',
+    badge: 'OUR SAAS PRODUCT · LIVE TRIAL',
+    name: 'DnyansonsDesk (Salon Desk)',
+    tagline: 'Multi-Tenant Salon Booking, GST/UPI Billing & Staff Commission SaaS',
+    description:
+      'Our in-house multi-tenant salon management product where every salon gets its own isolated portal URL (/s/<salon-id>/login), Day/Week/Month booking calendar, walk-in customer queue, GST & UPI billing, and automated staff commissions.',
+    previewImage: '/images/dnyansons-desk-preview.png',
+    previewAlt:
+      'DnyansonsDesk Salon Management SaaS live portal interface showing /s/glow-grace/login workspace, 7-day free trial signup, UPI QR payments, and ₹499/mo plans',
+    trialSummary: '7-Day Free Trial · Plans from ₹499/mo',
+    highlights: [
+      'Isolated per-salon workspaces (/s/<salon-id>/login) with owner & staff login',
+      'Day/Week/Month appointment booking, walk-in customers & staff overlap protection',
+      'Itemized GST & UPI/Cash/Card invoicing, printable receipts & CSV revenue reports',
+    ],
+    plans: ['Basic ₹499/mo', 'Standard ₹749/mo', 'Premium ₹1,499/mo'],
+    stacks: ['Go', 'React JS', 'SQLite', 'Multi-Tenant SaaS'],
+    inquiryService: 'DnyansonsDesk — Salon Management SaaS',
+    inquiryMessage:
+      'Hello Dnyansons Team, I would like a demo and 7-day free trial setup for DnyansonsDesk (Salon Desk).',
+    whatsappDemoUrl:
+      'https://wa.me/918459504084?text=Hello%20DnyansonsDesk%20Team%2C%20I%20would%20like%20a%20quick%20demo%20and%207-day%20free%20trial%20for%20my%20salon.',
   },
 ];
 

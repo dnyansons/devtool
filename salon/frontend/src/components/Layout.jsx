@@ -234,7 +234,7 @@ export default function Layout({ activePage, onNavigate, children }) {
         )}
 
         <header className="topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <div className="topbar-left">
             <button
               type="button"
               className="btn btn-secondary btn-sm mobile-menu-btn"
@@ -250,7 +250,7 @@ export default function Layout({ activePage, onNavigate, children }) {
                 style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border)', flexShrink: 0 }}
               />
             )}
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, flex: '1 1 auto' }}>
               <div style={{ fontSize: 14.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {salon?.name}
               </div>
@@ -261,12 +261,12 @@ export default function Layout({ activePage, onNavigate, children }) {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div className="topbar-right">
             <button type="button" className="btn btn-secondary btn-sm desktop-only" onClick={copyPortalUrl}>
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? 'Copied Link' : 'Copy Login Link'}
             </button>
-            <span className={`badge ${isExpired ? 'badge-danger' : subscription?.effective_status === 'trialing' ? 'badge-amber' : 'badge-sage'}`}>
+            <span className={`badge topbar-plan-badge ${isExpired ? 'badge-danger' : subscription?.effective_status === 'trialing' ? 'badge-amber' : 'badge-sage'}`}>
               {subscription?.plan_name} • {subscription?.effective_status}
             </span>
           </div>
@@ -300,7 +300,7 @@ export default function Layout({ activePage, onNavigate, children }) {
         })}
         <button
           type="button"
-          className={`mobile-nav-btn ${['services', 'staff', 'reports', 'subscription'].includes(activePage) ? 'active' : ''}`}
+          className={`mobile-nav-btn ${['services', 'staff', 'reports', 'subscription', 'profile'].includes(activePage) ? 'active' : ''}`}
           onClick={() => setMobileOpen(true)}
         >
           <MoreHorizontal size={18} />

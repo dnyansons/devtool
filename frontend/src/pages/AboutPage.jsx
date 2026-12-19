@@ -10,7 +10,9 @@ import {
   BookOpen,
   Terminal,
   MessageSquare,
+  Briefcase,
 } from 'lucide-react';
+import { DEVELOPER_TOOLS, AI_TOOLS } from '../data/catalog';
 
 const VALUES = [
   {
@@ -54,15 +56,15 @@ export default function AboutPage({ onNavigate, stats }) {
         <div className="hero-banner" style={{ marginBottom: 0 }}>
           <div>
             <div className="badge badge-accent" style={{ marginBottom: 12 }}>
-              <Building2 size={12} /> About Dnyansons
+              <Building2 size={12} /> About Dnyansons · 15+ Years Experience
             </div>
             <h1 className="company-h1">
               An <span className="text-gradient">Engineering-First</span> Software &amp; Web Studio.
             </h1>
             <p className="company-lead" style={{ marginBottom: 16 }}>
-              Dnyansons partners with founders, startups, and growing businesses to design and ship dependable custom
-              web applications, business software, and backend platforms—while giving back to the developer community
-              through free daily tools, study guides, and interview prep.
+              With over 15 years of production software delivery across E-Commerce, Multimedia, Healthcare, FinTech,
+              and Enterprise SaaS, Dnyansons ships dependable web applications and custom platforms—backed by free daily
+              developer tools, study guides, and interview prep.
             </p>
             <div className="hero-cta-row">
               <button
@@ -71,6 +73,13 @@ export default function AboutPage({ onNavigate, stats }) {
                 onClick={() => onNavigate({ page: 'services' })}
               >
                 Explore Services <ArrowRight size={15} />
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onNavigate({ page: 'case-studies' })}
+              >
+                <Briefcase size={15} color="var(--accent-hover)" /> Case Studies &amp; Estimator
               </button>
               <button
                 type="button"
@@ -254,16 +263,18 @@ export default function AboutPage({ onNavigate, stats }) {
         <div className="company-grid-3">
           <div className="tool-card" onClick={() => onNavigate({ page: 'tools-hub' })}>
             <Wrench size={18} color="var(--accent-hover)" />
-            <strong style={{ fontSize: 14.5 }}>7 Developer Tools + 2 AI Tools</strong>
+            <strong style={{ fontSize: 14.5 }}>{DEVELOPER_TOOLS.length} Developer Tools + {AI_TOOLS.length} AI Tools</strong>
             <span style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Test our JSON, Base64, JWT, SQL, URL, Cron, Regex, and AST Code Explainer tools live.
+              Test JSON, Base64, JWT, SQL, URL, Cron, Regex, Diff Checker, JSON-to-Code, Hash &amp; HMAC, UUIDs, and
+              AI SQL/Code utilities live.
             </span>
           </div>
           <div className="tool-card" onClick={() => onNavigate({ page: 'study' })}>
             <BookOpen size={20} color="var(--green)" />
             <strong style={{ fontSize: 16 }}>Study Material &amp; Cheatsheets</strong>
             <span style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Read our engineering guides covering Go concurrency, React Hooks, MySQL indexing, PHP 8, and security.
+              Read 12 engineering guides covering Go internals &amp; database/sql, MySQL InnoDB &amp; tuning, React Hooks,
+              PHP 8, Node.js, and security.
             </span>
           </div>
           <div className="tool-card" onClick={() => onNavigate({ page: 'interview', category: 'go' })}>

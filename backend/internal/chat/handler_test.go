@@ -9,7 +9,7 @@ import (
 )
 
 func TestGenerateReplyIntents(t *testing.T) {
-	counts := liveCounts{Questions: 205, StudyGuides: 6, Comparisons: 6}
+	counts := liveCounts{Questions: 205, StudyGuides: 12, Comparisons: 6}
 
 	cases := []struct {
 		prompt    string
@@ -21,9 +21,14 @@ func TestGenerateReplyIntents(t *testing.T) {
 		{"Can you build a custom web application?", "services", "/services", ""},
 		{"What is the pricing and timeline for an MVP?", "pricing-timeline", "/contact", ""},
 		{"Tell me about Dnyansons company and team", "about", "/about", ""},
-		{"How do I chat on WhatsApp with Manoj Manohar ?", "contact", "/contact", "https://wa.me/918459504084"},
+		{"Show ecommerce case studies", "case-studies", "/case-studies", ""},
+		{"Tell me about your DnyansonsDesk salon product", "product-salon", "/contact", "https://wa.me/918459504084"},
+		{"Run a readiness audit scorecard", "audit", "/audit", ""},
+		{"Read your privacy policy", "legal", "/privacy-policy", ""},
+		{"How do I chat on WhatsApp with Manoj Manohar?", "contact", "/contact", "https://wa.me/918459504084"},
 		{"What is your support email address?", "contact", "/contact", "mailto:support@dnyansons.com"},
 		{"I need to decode a JWT token", "tools-jwt", "/tools/jwt-decoder", ""},
+		{"Compare JSON with diff checker", "tools", "/tools/diff-checker", ""},
 		{"Where can I find Go study material?", "study", "/study", ""},
 		{"Show me coding challenge interview questions", "interview", "/interview/go-interview-questions", ""},
 	}

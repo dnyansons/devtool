@@ -144,6 +144,7 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 		{"/tools/json-to-code", "https://www.dnyansons.com/tools/json-to-code"},
 		{"/tools/hash-hmac-generator", "https://www.dnyansons.com/tools/hash-hmac-generator"},
 		{"/tools/uuid-password-generator", "https://www.dnyansons.com/tools/uuid-password-generator"},
+		{"/ai-tools/sql-optimizer", "https://www.dnyansons.com/ai-tools/sql-optimizer"},
 		{"/study", "https://www.dnyansons.com/study"},
 	} {
 		req = httptest.NewRequest(http.MethodGet, tc.path, nil)
@@ -247,6 +248,8 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 		`name="twitter:title"`,
 		`application/ld+json`,
 		`SoftwareApplication`,
+		`support@dnyansons.com`,
+		`+91 8459504084`,
 		`name="ga-measurement-id" content="G-TEST12345"`,
 		`https://www.googletagmanager.com/gtag/js?id=G-TEST12345`,
 		`<main `,
@@ -255,8 +258,15 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 			t.Fatalf("expected %q in rendered HTML, got:\n%s", want, body)
 		}
 	}
-	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "https://www.googletagmanager.com") {
+	if strings.Contains(body, "dnyaneshsonewane@gmail.com") {
+		t.Fatalf("found stale email in rendered JSON-LD")
+	}
+	csp := rec.Header().Get("Content-Security-Policy")
+	if !strings.Contains(csp, "https://www.googletagmanager.com") {
 		t.Fatalf("expected GA domain in CSP when GA_MEASUREMENT_ID is set, got %q", csp)
+	}
+	if !strings.Contains(csp, "https://pagead2.googlesyndication.com") {
+		t.Fatalf("expected AdSense domain in CSP, got %q", csp)
 	}
 }
 

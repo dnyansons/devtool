@@ -214,8 +214,8 @@ export function applyDocumentSEO(route, questions = [], comparisons = [], studyG
     title = 'Admin Console | Dnyansons';
     description = 'Protected Dnyansons operations console.';
   } else if (route.page === 'ai-hub') {
-    title = 'AI Developer Tools — Code Explainer & SQL Generator | Dnyansons';
-    description = 'AI-assisted developer tools for instant code explanations and schema-aware SQL generation.';
+    title = 'AI Developer Tools — Code Explainer, SQL Generator & SQL Optimizer | Dnyansons';
+    description = 'AI-assisted developer tools for instant code explanations, schema-aware SQL generation, and MySQL query & index optimization.';
   } else if (route.page === 'ai-tool') {
     const t = findAiToolByIdOrSlug(route.id);
     if (t) {

@@ -36,6 +36,7 @@ import {
   Hash,
   Key,
   ShieldCheck,
+  Gauge,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS, COMPANY_CONTACT } from '../data/catalog';
 import { isCompanyPage } from '../utils/seoRouter';
@@ -60,6 +61,7 @@ const TOOL_ICONS = {
 const AI_ICONS = {
   'explain-code': FileCode2,
   'sql-generator': Wand2,
+  'sql-optimizer': Gauge,
 };
 
 const CAT_ICONS = {
@@ -407,6 +409,18 @@ export default function Layout({
                 </SpaLink>
                 <SpaLink route={{ page: 'services' }} onNavigate={navClick} className="company-footer-link">
                   Web &amp; Software Services
+                </SpaLink>
+                <SpaLink
+                  route={{
+                    page: 'contact',
+                    service: 'DnyansonsDesk — Salon Management SaaS',
+                    message:
+                      'Hello Dnyansons Team, I would like a demo and 7-day free trial for DnyansonsDesk (Salon Desk).',
+                  }}
+                  onNavigate={navClick}
+                  className="company-footer-link"
+                >
+                  DnyansonsDesk (Salon SaaS)
                 </SpaLink>
                 <SpaLink route={{ page: 'case-studies' }} onNavigate={navClick} className="company-footer-link">
                   Case Studies &amp; Estimator

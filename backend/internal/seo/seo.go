@@ -246,6 +246,7 @@ func (h *Handler) handleSitemap(w http.ResponseWriter, r *http.Request) {
 		{Loc: origin + "/ai-tools", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/explain-code", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/ai-tools/sql-generator", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
+		{Loc: origin + "/ai-tools/sql-optimizer", LastMod: today, ChangeFreq: "monthly", Priority: "0.9"},
 		{Loc: origin + "/comparisons", LastMod: today, ChangeFreq: "weekly", Priority: "0.9"},
 		{Loc: origin + "/privacy-policy", LastMod: today, ChangeFreq: "monthly", Priority: "0.5"},
 		{Loc: origin + "/terms", LastMod: today, ChangeFreq: "monthly", Priority: "0.5"},
@@ -375,7 +376,7 @@ func resolveSocialAssets(reqPath string) (ogType, imgPath string) {
 		imgPath = "/images/home-dev-tools.jpg"
 	case strings.HasPrefix(clean, "interview"), strings.HasPrefix(clean, "questions"):
 		imgPath = "/images/home-interview-prep.jpg"
-	case clean == "about" || clean == "services":
+	case clean == "about" || clean == "services" || clean == "case-studies":
 		imgPath = "/images/about-software-dev.jpg"
 	}
 	return ogType, imgPath
@@ -395,9 +396,9 @@ func buildJSONLD(origin string, meta metaInfo, reqPath, imageFull string, found 
 		"url":         origin + "/",
 		"logo":        origin + "/favicon.svg",
 		"image":       origin + "/images/home-hero-studio.jpg",
-		"email":       "dnyaneshsonewane@gmail.com",
-		"telephone":   "+91 7768867779",
-		"description": "Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by free developer tools, study guides, and interview prep.",
+		"email":       "support@dnyansons.com",
+		"telephone":   "+91 8459504084",
+		"description": "Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by 15+ years of domain experience, free developer tools, study guides, and interview prep.",
 	}
 
 	var graph []any
@@ -643,8 +644,8 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 	if parts[0] == "ai-tools" {
 		if len(parts) == 1 {
 			return metaInfo{
-				Title:       "AI Developer Tools — Code Explainer & SQL Generator | Dnyansons",
-				Description: "AI-assisted developer tools for instant code explanations and schema-aware SQL generation.",
+				Title:       "AI Developer Tools — Code Explainer, SQL Generator & SQL Optimizer | Dnyansons",
+				Description: "AI-assisted developer tools for instant code explanations, schema-aware SQL generation, and MySQL query & index optimization.",
 				Canonical:   "/ai-tools",
 			}, true
 		}
@@ -660,6 +661,13 @@ func (h *Handler) resolveMeta(reqPath string) (metaInfo, bool) {
 				Title:       "AI SQL Generator — Natural Language to MySQL Query Builder | Dnyansons",
 				Description: "Convert plain-English analytics requests into formatted SQL queries from your DDL schema and test them against a live MySQL sandbox.",
 				Canonical:   "/ai-tools/sql-generator",
+			}, true
+		}
+		if len(parts) == 2 && parts[1] == "sql-optimizer" {
+			return metaInfo{
+				Title:       "AI SQL Optimizer & MySQL Index Advisor — Rewrite & EXPLAIN | Dnyansons",
+				Description: "Analyze slow SQL queries, rewrite non-sargable filters and NULL traps, generate leftmost-prefix CREATE INDEX DDL, and run EXPLAIN in MySQL.",
+				Canonical:   "/ai-tools/sql-optimizer",
 			}, true
 		}
 	}

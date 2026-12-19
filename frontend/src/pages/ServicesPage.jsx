@@ -9,8 +9,10 @@ import {
   MessageSquare,
   ShieldCheck,
   Sparkles,
+  Scissors,
 } from 'lucide-react';
-import { COMPANY_SERVICES, ENGINEERING_PROCESS } from '../data/catalog';
+import { COMPANY_SERVICES, ENGINEERING_PROCESS, FLAGSHIP_PRODUCTS } from '../data/catalog';
+import ProductShowcaseCard from '../components/ProductShowcaseCard';
 
 const SERVICE_ICONS = {
   'web-apps': Code2,
@@ -174,6 +176,24 @@ export default function ServicesPage({ onNavigate }) {
             );
           })}
         </div>
+      </section>
+
+      {/* Our Product: DnyansonsDesk (Salon Desk) */}
+      <section className="company-section" style={{ paddingTop: 10 }}>
+        <div className="company-section-header">
+          <div>
+            <span className="badge badge-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <Scissors size={12} /> OUR PRODUCT
+            </span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800 }}>
+              DnyansonsDesk (Salon Desk) — Multi-Tenant Salon Management SaaS
+            </h2>
+          </div>
+        </div>
+
+        {FLAGSHIP_PRODUCTS.map((prod) => (
+          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} />
+        ))}
       </section>
 
       {/* Engagement Models */}

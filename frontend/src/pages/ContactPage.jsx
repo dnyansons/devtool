@@ -49,6 +49,14 @@ const QUICK_TEMPLATES = [
       'We would like a security hardening review (auth, headers, SQL safety, rate limits) and MySQL slow-query / index audit for our existing app.',
   },
   {
+    label: 'DnyansonsDesk Salon Demo',
+    service: 'DnyansonsDesk — Salon Management SaaS',
+    tech_stack: 'React + Go',
+    budget: 'MVP / 2–4 Weeks',
+    message:
+      'Hello Dnyansons Team, I would like a live demo and 7-day free trial onboarding for DnyansonsDesk (Salon Desk).',
+  },
+  {
     label: 'Custom B2B Portal',
     service: 'Full Product Engineering',
     tech_stack: 'React + Go',
@@ -463,6 +471,11 @@ export default function ContactPage({
                         {s.title}
                       </option>
                     ))}
+                  </optgroup>
+                  <optgroup label="Our SaaS Products">
+                    <option value="DnyansonsDesk — Salon Management SaaS">
+                      DnyansonsDesk (Salon Desk) — Salon SaaS Demo &amp; Trial
+                    </option>
                   </optgroup>
                   <optgroup label="Engagements &amp; Audits">
                     <option value="MVP Launch Sprint">MVP Launch Sprint (2–4 Weeks)</option>

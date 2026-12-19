@@ -56,6 +56,18 @@ export default function CommandPalette({
         action: () => onNavigate({ page: 'contact' }),
       },
       {
+        kind: 'Product',
+        title: 'DnyansonsDesk (Salon Desk) — Multi-Tenant Salon SaaS',
+        subtitle: 'Salon booking, GST/UPI billing & staff commissions · 7-day trial from ₹499/mo',
+        action: () =>
+          onNavigate({
+            page: 'contact',
+            service: 'DnyansonsDesk — Salon Management SaaS',
+            message:
+              'Hello Dnyansons Team, I would like a live demo and 7-day free trial for DnyansonsDesk (Salon Desk).',
+          }),
+      },
+      {
         kind: 'Company',
         title: 'Dnyansons Assistant Chatbot',
         subtitle: 'Interactive Q&A for project scoping, timelines, tech stacks, and tools',

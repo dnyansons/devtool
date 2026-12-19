@@ -105,3 +105,78 @@ func TestHandleSQLRunRejectsForbiddenSchemasAndComments(t *testing.T) {
 		t.Fatalf("expected unavailable error message, got %+v err=%v", out, err)
 	}
 }
+
+func TestAnalyzeAndOptimizeSQL(t *testing.T) {
+	// 1. Non-sargable YEAR(created_at) + SELECT * -> range rewrite, column expansion, and composite index (status, created_at)
+	res1 := AnalyzeAndOptimizeSQL(
+		"SELECT * FROM orders WHERE status = 'paid' AND YEAR(created_at) = 2026 ORDER BY created_at DESC;",
+		DefaultSandboxSchemaDDL,
+		"mysql",
+	)
+	if res1.Score >= 90 {
+		t.Fatalf("expected penalized score for non-sargable YEAR() + SELECT *, got %d", res1.Score)
+	}
+	if !strings.Contains(res1.OptimizedSQL, ">= '2026-01-01'") || !strings.Contains(res1.OptimizedSQL, "< '2027-01-01'") {
+		t.Fatalf("expected half-open range rewrite, got:\n%s", res1.OptimizedSQL)
+	}
+	if strings.Contains(res1.OptimizedSQL, "SELECT *") {
+		t.Fatalf("expected SELECT * expansion for single known table, got:\n%s", res1.OptimizedSQL)
+	}
+	if len(res1.RecommendedIndexes) == 0 || !strings.Contains(res1.RecommendedIndexes[0].DDL, "(status, created_at)") {
+		t.Fatalf("expected composite index (status, created_at), got %+v", res1.RecommendedIndexes)
+	}
+
+	// 2. NOT IN (SELECT ...) NULL trap -> safe NOT EXISTS rewrite qualified to outer table
+	res2 := AnalyzeAndOptimizeSQL(
+		"SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders WHERE status = 'paid');",
+		DefaultSandboxSchemaDDL,
+		"mysql",
+	)
+	if !strings.Contains(strings.ToUpper(res2.OptimizedSQL), "NOT EXISTS") {
+		t.Fatalf("expected NOT EXISTS rewrite, got:\n%s", res2.OptimizedSQL)
+	}
+	if !strings.Contains(strings.ToLower(res2.OptimizedSQL), "customers.id") {
+		t.Fatalf("expected correlated outer prefix customers.id in NOT EXISTS, got:\n%s", res2.OptimizedSQL)
+	}
+
+	// 3. Leading wildcard LIKE + deep OFFSET diagnostics
+	res3 := AnalyzeAndOptimizeSQL(
+		"SELECT id, name FROM employees WHERE name LIKE '%an%' ORDER BY salary DESC LIMIT 10 OFFSET 500;",
+		DefaultSandboxSchemaDDL,
+		"mysql",
+	)
+	if len(res3.Issues) < 2 {
+		t.Fatalf("expected >= 2 findings for LIKE wildcard + deep OFFSET, got %+v", res3.Issues)
+	}
+}
+
+func TestHandleSQLOptimizerEndpoint(t *testing.T) {
+	mux := http.NewServeMux()
+	NewHandler(nil).RegisterRoutes(mux)
+
+	badReq := httptest.NewRequest(http.MethodPost, "/api/ai/sql-optimizer", strings.NewReader(`{"sql":"   "}`))
+	badRec := httptest.NewRecorder()
+	mux.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on empty sql, got %d", badRec.Code)
+	}
+
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/api/ai/sql-optimizer",
+		strings.NewReader(`{"sql":"SELECT * FROM orders WHERE status = 'paid' AND YEAR(created_at) = 2026;","dialect":"mysql"}`),
+	)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	var parsed SQLOptimizeResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &parsed); err != nil {
+		t.Fatalf("decode response: %v", err)
+	}
+	if parsed.Mode != "local-analyzer" || len(parsed.RecommendedIndexes) == 0 {
+		t.Fatalf("unexpected optimizer response: %+v", parsed)
+	}
+}

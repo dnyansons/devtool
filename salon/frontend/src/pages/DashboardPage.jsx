@@ -54,11 +54,11 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
   return (
     <div>
       <div className="page-header">
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h1 className="page-title">Salon Dashboard</h1>
           <p className="page-sub">Today&apos;s snapshot for {data?.date} — appointments &amp; daily sales.</p>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div className="page-header-actions">
           <button type="button" className="btn btn-secondary" onClick={() => onNavigate('customers')}>
             <Users size={16} /> Customers
           </button>
@@ -69,24 +69,11 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
       </div>
 
       {needsProfileSetup && (
-        <div
-          className="card"
-          style={{
-            marginBottom: 18,
-            padding: '14px 18px',
-            background: 'linear-gradient(90deg, #fffaf6 0%, #ffffff 100%)',
-            borderColor: '#e9cfc6',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ fontSize: 13.5 }}>
+        <div className="card profile-setup-banner">
+          <div className="profile-setup-text">
             <strong>Personalize your salon workspace:</strong> Upload your salon logo and add address, GSTIN, or opening hours for receipts and your login portal.
           </div>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('profile')}>
+          <button type="button" className="btn btn-primary btn-sm profile-setup-btn" onClick={() => onNavigate('profile')}>
             Update Profile &amp; Logo
           </button>
         </div>
@@ -94,7 +81,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
 
       <div className="grid-4" style={{ marginBottom: 22 }}>
         <div className="card kpi-card card-hover">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="kpi-label">Today&apos;s Sales</span>
             <span className="kpi-icon-badge sage"><IndianRupee size={16} /></span>
           </div>
@@ -125,7 +112,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
         </div>
 
         <div className="card kpi-card card-hover">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="kpi-label">Appointments</span>
             <span className="kpi-icon-badge"><Calendar size={16} /></span>
           </div>
@@ -136,7 +123,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
         </div>
 
         <div className="card kpi-card card-hover">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="kpi-label">Customers</span>
             <span className="kpi-icon-badge gold"><Users size={16} /></span>
           </div>
@@ -145,7 +132,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
         </div>
 
         <div className="card kpi-card card-hover">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="kpi-label">Services</span>
             <span className="kpi-icon-badge"><Scissors size={16} /></span>
           </div>
@@ -156,7 +143,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
 
       <div className="grid-2">
         <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div className="card-head-row">
             <h3 style={{ margin: 0, fontSize: 17 }}>Today&apos;s Appointments</h3>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('booking')}>
               Full Calendar <ArrowRight size={14} />
@@ -170,20 +157,8 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {appts.map((a) => (
-                <div
-                  key={a.id}
-                  style={{
-                    border: '1px solid var(--border)',
-                    borderRadius: 10,
-                    padding: 12,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 10,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div>
+                <div key={a.id} className="appt-queue-row">
+                  <div className="appt-queue-info">
                     <div style={{ fontWeight: 700, fontSize: 14 }}>
                       <span className="tabular">{a.start_time} – {a.end_time}</span> • {a.customer_name}
                     </div>
@@ -192,7 +167,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
                       {a.staff_name ? ` • Staff: ${a.staff_name}` : ''} • {formatINR(a.estimated_amount)}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="appt-queue-actions">
                     <span
                       className={`badge ${
                         a.status === 'completed'
@@ -241,7 +216,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
         </div>
 
         <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div className="card-head-row">
             <h3 style={{ margin: 0, fontSize: 17 }}>Recent Invoices</h3>
             {data?.sales_unlocked && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => onNavigate('billing')}>

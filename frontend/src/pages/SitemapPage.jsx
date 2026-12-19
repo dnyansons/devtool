@@ -24,7 +24,8 @@ export default function SitemapPage({ onNavigate, questions = [], comparisons = 
   }, [questions, q]);
 
   const totalUrls =
-    15 + // /, /about, /services, /case-studies, /audit, /privacy-policy, /terms, /contact, /chatbot, /tools, /study, /ai-tools, /ai-tools/explain-code, /ai-tools/sql-generator, /comparisons
+    13 + // /, /about, /services, /case-studies, /audit, /privacy-policy, /terms, /contact, /chatbot, /tools, /study, /ai-tools, /comparisons
+    AI_TOOLS.length +
     DEVELOPER_TOOLS.length +
     studyGuides.length +
     INTERVIEW_CATEGORIES.length +

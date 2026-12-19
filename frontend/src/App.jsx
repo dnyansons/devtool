@@ -104,6 +104,7 @@ const HashTool = lazyWithRetry(() => import('./tools/HashTool'), 'tool-hash');
 const UuidPasswordTool = lazyWithRetry(() => import('./tools/UuidPasswordTool'), 'tool-uuid-password');
 const ExplainCodeTool = lazyWithRetry(() => import('./tools/ExplainCodeTool'), 'ai-explain');
 const SqlGeneratorTool = lazyWithRetry(() => import('./tools/SqlGeneratorTool'), 'ai-sql');
+const SqlOptimizerTool = lazyWithRetry(() => import('./tools/SqlOptimizerTool'), 'ai-sql-optimizer');
 
 const TOOL_COMPONENTS = {
   json: JsonTool,
@@ -122,6 +123,7 @@ const TOOL_COMPONENTS = {
 const AI_TOOL_COMPONENTS = {
   'explain-code': ExplainCodeTool,
   'sql-generator': SqlGeneratorTool,
+  'sql-optimizer': SqlOptimizerTool,
 };
 
 export default function App() {

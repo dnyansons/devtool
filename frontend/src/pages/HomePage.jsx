@@ -25,6 +25,7 @@ import {
   Landmark,
   Truck,
   Quote,
+  Scissors,
 } from 'lucide-react';
 import {
   COMPANY_SERVICES,
@@ -34,7 +35,10 @@ import {
   INDUSTRY_EXPERIENCE_STATS,
   INDUSTRY_DOMAINS,
   CLIENT_TESTIMONIALS,
+  FLAGSHIP_PRODUCTS,
 } from '../data/catalog';
+import ProductShowcaseCard from '../components/ProductShowcaseCard';
+
 const QUICK_TOOL_ICONS = {
   json: Braces,
   jwt: KeyRound,
@@ -303,6 +307,40 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
             <ArrowRight size={15} color="var(--green)" style={{ flexShrink: 0, marginTop: 4 }} />
           </div>
         </div>
+      </section>
+
+      {/* Our Product: DnyansonsDesk (Salon Desk) */}
+      <section id="our-product" className="company-section" style={{ paddingBottom: 12 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span
+              className="priority-pill"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                background: 'rgba(219, 39, 119, 0.14)',
+                color: '#db2777',
+                border: '1px solid rgba(219, 39, 119, 0.28)',
+              }}
+            >
+              <Scissors size={12} /> OUR PRODUCT
+            </span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Our Product: DnyansonsDesk (Salon Desk)
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 660 }}>
+              In-house multi-tenant SaaS built by Dnyansons with Go, React &amp; SQLite — powering salon appointments, GST billing, and staff commissions.
+            </p>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'services' })}>
+            Product &amp; Services <ArrowRight size={13} />
+          </button>
+        </div>
+
+        {FLAGSHIP_PRODUCTS.map((prod) => (
+          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} showReveal />
+        ))}
       </section>
 
       {/* Services Section with Flat-Vector Illustrations */}

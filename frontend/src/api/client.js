@@ -81,6 +81,7 @@ export const api = {
   // AI Tools
   explainCode: (payload) => request('/api/ai/explain-code', { method: 'POST', body: JSON.stringify(payload) }),
   sqlGenerator: (payload) => request('/api/ai/sql-generator', { method: 'POST', body: JSON.stringify(payload) }),
+  sqlOptimizer: (payload) => request('/api/ai/sql-optimizer', { method: 'POST', body: JSON.stringify(payload) }),
   sqlRun: (payload) => request('/api/ai/sql-run', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Comparisons

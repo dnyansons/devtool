@@ -228,15 +228,20 @@ func resolveDistDir(configured string) string {
 }
 
 func buildContentSecurityPolicy(gaMeasurementID string) string {
-	scriptSrc := "'self'"
-	imgSrc := "'self' data: blob:"
-	connectSrc := "'self'"
+	adScriptSrc := "https://pagead2.googlesyndication.com https://partner.googleadservices.com https://adservice.google.com https://www.googletagservices.com https://ep2.adtrafficquality.google"
+	adImgSrc := "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google"
+	adConnectSrc := "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google"
+	frameSrc := "'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google"
+
+	scriptSrc := "'self' " + adScriptSrc
+	imgSrc := "'self' data: blob: " + adImgSrc
+	connectSrc := "'self' " + adConnectSrc
 	if strings.TrimSpace(gaMeasurementID) != "" {
-		scriptSrc = "'self' https://www.googletagmanager.com"
-		imgSrc = "'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com"
-		connectSrc = "'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
+		scriptSrc += " https://www.googletagmanager.com"
+		imgSrc += " https://www.google-analytics.com https://*.google-analytics.com"
+		connectSrc += " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
 	}
-	return "default-src 'self'; script-src " + scriptSrc + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src " + imgSrc + "; connect-src " + connectSrc + "; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+	return "default-src 'self'; script-src " + scriptSrc + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src " + imgSrc + "; connect-src " + connectSrc + "; frame-src " + frameSrc + "; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 }
 
 func securityHeadersMiddleware(gaMeasurementID string, next http.Handler) http.Handler {

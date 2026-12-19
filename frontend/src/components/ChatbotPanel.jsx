@@ -10,7 +10,8 @@ export const INITIAL_CHAT_MESSAGES = [
     text: `Hi! I am the Dnyansons Assistant. Ask me about our custom web & application software services, timelines, email ${COMPANY_CONTACT.email}, or reach ${COMPANY_CONTACT.name} directly at ${COMPANY_CONTACT.phoneDisplay} (Call / WhatsApp).`,
     suggestions: [
       'What services does Dnyansons offer?',
-      'How do I chat on WhatsApp with Manoj Manohar ?',
+      'Show 15+ yrs case studies & estimator',
+      'How do I chat on WhatsApp with Manoj Manohar?',
       'What is the timeline and pricing for an MVP?',
       'Show me Study Material & Developer Tools',
     ],
@@ -244,7 +245,7 @@ export default function ChatbotPanel({
       >
         <input
           className="input"
-          placeholder="Ask about services, pricing, Manoj Manohar , or tools..."
+          placeholder="Ask about services, pricing, Manoj Manohar, or tools..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={sending}

@@ -21,8 +21,15 @@ import {
   Hash,
   Key,
   ShieldCheck,
+  Gauge,
 } from 'lucide-react';
 import { DEVELOPER_TOOLS, INTERVIEW_CATEGORIES, AI_TOOLS } from '../data/catalog';
+
+const AI_ICONS = {
+  'explain-code': FileCode2,
+  'sql-generator': Wand2,
+  'sql-optimizer': Gauge,
+};
 
 const TOOL_ICONS = {
   json: Braces,
@@ -126,7 +133,7 @@ export default function ToolsHubPage({ onNavigate, stats }) {
 
       <div className="grid-cards" style={{ marginBottom: 26 }}>
         {AI_TOOLS.map((tool) => {
-          const Icon = tool.id === 'explain-code' ? FileCode2 : Wand2;
+          const Icon = AI_ICONS[tool.id] || Sparkles;
           return (
             <div
               key={tool.id}

@@ -1352,6 +1352,58 @@ tr:last-child td {
   }
 }
 
+.product-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .product-showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.product-preview-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(219, 39, 119, 0.28);
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.product-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(219, 39, 119, 0.06);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.product-preview-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.product-preview-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.product-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .company-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

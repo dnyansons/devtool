@@ -41,6 +41,7 @@ func NewHandler(sandboxDB *sql.DB, forbiddenSchemas ...string) *Handler {
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/ai/explain-code", h.handleExplainCode)
 	mux.HandleFunc("POST /api/ai/sql-generator", h.handleSQLGenerator)
+	mux.HandleFunc("POST /api/ai/sql-optimizer", h.handleSQLOptimizer)
 	mux.HandleFunc("POST /api/ai/sql-run", h.handleSQLRun)
 }
 
