@@ -252,6 +252,7 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 		`+91 8459504084`,
 		`name="ga-measurement-id" content="G-TEST12345"`,
 		`https://www.googletagmanager.com/gtag/js?id=G-TEST12345`,
+		`href="/privacy-policy"`,
 		`<main `,
 	} {
 		if !strings.Contains(body, want) {
@@ -262,11 +263,19 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 		t.Fatalf("found stale email in rendered JSON-LD")
 	}
 	csp := rec.Header().Get("Content-Security-Policy")
-	if !strings.Contains(csp, "https://www.googletagmanager.com") {
-		t.Fatalf("expected GA domain in CSP when GA_MEASUREMENT_ID is set, got %q", csp)
+	for _, wantCSP := range []string{
+		"https://www.googletagmanager.com",
+		"https://pagead2.googlesyndication.com",
+		"https://*.safeframe.googlesyndication.com",
+		"https://fundingchoicesmessages.google.com",
+		"'unsafe-inline'",
+	} {
+		if !strings.Contains(csp, wantCSP) {
+			t.Fatalf("expected %q in CSP header, got %q", wantCSP, csp)
+		}
 	}
-	if !strings.Contains(csp, "https://pagead2.googlesyndication.com") {
-		t.Fatalf("expected AdSense domain in CSP, got %q", csp)
+	if coop := rec.Header().Get("Cross-Origin-Opener-Policy"); coop != "same-origin-allow-popups" {
+		t.Fatalf("expected COOP same-origin-allow-popups, got %q", coop)
 	}
 }
 

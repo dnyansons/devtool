@@ -461,7 +461,7 @@ func buildJSONLD(origin string, meta metaInfo, reqPath, imageFull string, found 
 
 func buildSSRFallback(meta metaInfo) string {
 	return fmt.Sprintf(
-		`<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif"><h1>%s</h1><p>%s</p><nav aria-label="Primary links"><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a> | <a href="/tools">Developer Tools</a> | <a href="/study">Study Material</a> | <a href="/comparisons">Tech Comparisons</a> | <a href="/interview/go-interview-questions">Interview Prep</a> | <a href="/sitemap">Sitemap</a></nav></main>`,
+		`<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif"><h1>%s</h1><p>%s</p><nav aria-label="Primary links"><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a> | <a href="/tools">Developer Tools</a> | <a href="/study">Study Material</a> | <a href="/comparisons">Tech Comparisons</a> | <a href="/interview/go-interview-questions">Interview Prep</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a> | <a href="/sitemap">Sitemap</a></nav></main>`,
 		html.EscapeString(meta.Title),
 		html.EscapeString(meta.Description),
 	)

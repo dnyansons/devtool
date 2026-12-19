@@ -228,12 +228,12 @@ func resolveDistDir(configured string) string {
 }
 
 func buildContentSecurityPolicy(gaMeasurementID string) string {
-	adScriptSrc := "https://pagead2.googlesyndication.com https://partner.googleadservices.com https://adservice.google.com https://www.googletagservices.com https://ep2.adtrafficquality.google"
-	adImgSrc := "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google"
-	adConnectSrc := "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google"
-	frameSrc := "'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://ep2.adtrafficquality.google"
+	adScriptSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://partner.googleadservices.com https://adservice.google.com https://www.googletagservices.com https://www.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com"
+	adImgSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com"
+	adConnectSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://csi.gstatic.com https://fundingchoicesmessages.google.com"
+	frameSrc := "'self' https://*.safeframe.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com"
 
-	scriptSrc := "'self' " + adScriptSrc
+	scriptSrc := "'self' 'unsafe-inline' " + adScriptSrc
 	imgSrc := "'self' data: blob: " + adImgSrc
 	connectSrc := "'self' " + adConnectSrc
 	if strings.TrimSpace(gaMeasurementID) != "" {
@@ -251,7 +251,7 @@ func securityHeadersMiddleware(gaMeasurementID string, next http.Handler) http.H
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
-		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
 		w.Header().Set("Content-Security-Policy", csp)
 		if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")

@@ -75,6 +75,38 @@ const CAT_ICONS = {
   practical_exercise: Layers,
 };
 
+function FooterLegalBar({ onNavigate, marginTop = 0 }) {
+  return (
+    <div
+      style={{
+        marginTop,
+        borderTop: '1px solid var(--border)',
+        paddingTop: 14,
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 10,
+        fontSize: 12.5,
+        color: 'var(--text-dim)',
+      }}
+    >
+      <span>&copy; {new Date().getFullYear()} Dnyansons. Custom Web &amp; Application Software.</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+        <SpaLink route={{ page: 'privacy-policy' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
+          Privacy Policy
+        </SpaLink>
+        <SpaLink route={{ page: 'terms' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
+          Terms of Service
+        </SpaLink>
+        <a href="/ads.txt" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
+          ads.txt
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function Layout({
   route,
   onNavigate,
@@ -473,32 +505,7 @@ export default function Layout({
               </div>
             </div>
 
-            <div
-              style={{
-                paddingTop: 18,
-                borderTop: '1px solid var(--border)',
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 12,
-                fontSize: 12.5,
-                color: 'var(--text-dim)',
-              }}
-            >
-              <span>&copy; {new Date().getFullYear()} Dnyansons. Custom Web &amp; Application Software.</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-                <SpaLink route={{ page: 'privacy-policy' }} onNavigate={navClick} style={{ color: 'inherit', textDecoration: 'none' }}>
-                  Privacy Policy
-                </SpaLink>
-                <SpaLink route={{ page: 'terms' }} onNavigate={navClick} style={{ color: 'inherit', textDecoration: 'none' }}>
-                  Terms of Service
-                </SpaLink>
-                <a href="/ads.txt" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-                  ads.txt
-                </a>
-              </div>
-            </div>
+            <FooterLegalBar onNavigate={navClick} />
           </div>
         </footer>
 
@@ -781,6 +788,8 @@ export default function Layout({
               </SpaLink>
             </div>
           </div>
+
+          <FooterLegalBar onNavigate={navClick} marginTop={18} />
         </main>
       </div>
     </div>
