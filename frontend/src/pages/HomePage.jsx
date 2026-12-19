@@ -309,40 +309,6 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
         </div>
       </section>
 
-      {/* Our Product: DnyansonsDesk (Salon Desk) */}
-      <section id="our-product" className="company-section" style={{ paddingBottom: 12 }}>
-        <div data-reveal className="company-section-header home-reveal">
-          <div>
-            <span
-              className="priority-pill"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                background: 'rgba(219, 39, 119, 0.14)',
-                color: '#db2777',
-                border: '1px solid rgba(219, 39, 119, 0.28)',
-              }}
-            >
-              <Scissors size={12} /> OUR PRODUCT
-            </span>
-            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
-              Our Product: DnyansonsDesk (Salon Desk)
-            </h2>
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 660 }}>
-              In-house multi-tenant SaaS built by Dnyansons with Go, React &amp; SQLite — powering salon appointments, GST billing, and staff commissions.
-            </p>
-          </div>
-          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'services' })}>
-            Product &amp; Services <ArrowRight size={13} />
-          </button>
-        </div>
-
-        {FLAGSHIP_PRODUCTS.map((prod) => (
-          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} showReveal />
-        ))}
-      </section>
-
       {/* Services Section with Flat-Vector Illustrations */}
       <section className="company-section">
         <div data-reveal className="company-section-header home-reveal">
@@ -755,6 +721,40 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
             </button>
           </div>
         </div>
+      </section>
+
+      {/* Our Product: DnyansonsDesk (Salon Desk) */}
+      <section id="our-product" className="company-section" style={{ paddingTop: 10, paddingBottom: 12 }}>
+        <div data-reveal className="company-section-header home-reveal">
+          <div>
+            <span
+              className="priority-pill"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                background: 'rgba(219, 39, 119, 0.14)',
+                color: '#db2777',
+                border: '1px solid rgba(219, 39, 119, 0.28)',
+              }}
+            >
+              <Scissors size={12} /> OUR PRODUCT
+            </span>
+            <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
+              Our Product: DnyansonsDesk (Salon Desk)
+            </h2>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 660 }}>
+              In-house multi-tenant SaaS built by Dnyansons with Go, React &amp; SQLite — powering salon appointments, GST billing, and staff commissions.
+            </p>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'services' })}>
+            Product &amp; Services <ArrowRight size={13} />
+          </button>
+        </div>
+
+        {FLAGSHIP_PRODUCTS.map((prod) => (
+          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} showReveal />
+        ))}
       </section>
 
       {/* Bottom Consultation CTA Banner with Flat-Vector Illustration */}
