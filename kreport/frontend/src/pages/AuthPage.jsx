@@ -92,6 +92,14 @@ export default function AuthPage() {
 
       <div className="auth-panel">
         <div className="auth-card">
+          <div className="auth-card-brand">
+            <BrandMark size={40} />
+            <div>
+              <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--ink)' }}>KReport</div>
+              <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Client Desk, Billing &amp; Reports</div>
+            </div>
+          </div>
+
           <div style={{ marginBottom: 18 }}>
             <h2 style={{ margin: 0, fontSize: 21 }}>Operator Login</h2>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-muted)' }}>

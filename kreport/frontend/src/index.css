@@ -738,6 +738,15 @@ tbody tr:last-child td {
   box-shadow: var(--shadow-md);
 }
 
+.auth-card-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
 /* Bar Chart */
 .chart-bars {
   display: flex;
@@ -918,6 +927,12 @@ tbody tr:last-child td {
 @media (max-width: 860px) {
   .auth-shell {
     grid-template-columns: 1fr;
+  }
+  .auth-panel {
+    padding: 18px 14px;
+  }
+  .auth-card {
+    padding: 20px 18px;
   }
   .auth-hero {
     display: none;
