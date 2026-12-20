@@ -1,0 +1,22 @@
+[Unit]
+Description=KReport Subdomain Desk Application (Go + SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/dnyansons/kreport/backend
+EnvironmentFile=/etc/kreport/kreport.env
+ExecStart=/usr/local/bin/kreport-server
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+StateDirectory=kreport
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

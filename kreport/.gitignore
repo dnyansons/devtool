@@ -6,3 +6,6 @@ backend/*.exe
 *.db-wal
 *.db-shm
 *.log
+*.env
+!*.env*.example
+deploy/build/
