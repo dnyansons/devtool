@@ -109,7 +109,7 @@ func (h *Handler) handleChat(w http.ResponseWriter, r *http.Request) {
 }
 
 const (
-	whatsappURL      = "https://wa.me/918459504084?text=Hello%20Manoj%20Manohar%20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project."
+	whatsappURL      = "https://wa.me/918459504084?text=Hello%20Dnyansons%20Team%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project."
 	supportEmail     = "support@dnyansons.com"
 	supportEmailHref = "mailto:support@dnyansons.com"
 )
@@ -183,7 +183,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Suggestions: []string{
 				"What services does Dnyansons offer?",
 				"How much time/budget does an MVP take?",
-				"How do I contact Manoj Manohar?",
+				"How do I contact Dnyansons Team?",
 			},
 			Actions: []ChatAction{
 				{Label: "Case Studies & Estimator", Route: "/case-studies"},
@@ -200,7 +200,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Suggestions: []string{
 				"Show 15+ yrs case studies",
 				"Open free developer tools",
-				"Contact Manoj Manohar",
+				"Contact Dnyansons Team",
 			},
 			Actions: []ChatAction{
 				{Label: "Privacy Policy", Route: "/privacy-policy"},
@@ -216,7 +216,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				"1. MVP Launch (2–4 weeks): Core web app, database schema, auth, and deployment.\n" +
 				"2. Full Product Delivery (1–3 months): Custom SaaS, dashboards, APIs, and automated QA.\n" +
 				"3. Architecture / MySQL Audit or Ongoing Retainer.\n\n" +
-				"Try our interactive Scope Estimator on Case Studies, or reach Manoj Manohar at +91 8459504084 (Call/WhatsApp), email " + supportEmail + ", or submit your project brief on our Contact page.",
+				"Try our interactive Scope Estimator on Case Studies, or reach Dnyansons Team at +91 8459504084 (Call/WhatsApp), email " + supportEmail + ", or submit your project brief on our Contact page.",
 			Suggestions: []string{
 				"Show 15+ yrs case studies & estimator",
 				"What services does Dnyansons provide?",
@@ -242,7 +242,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Suggestions: []string{
 				"Book a DnyansonsDesk demo",
 				"What custom services does Dnyansons offer?",
-				"Chat on WhatsApp with Manoj Manohar",
+				"Chat on WhatsApp with Dnyansons Team",
 			},
 			Actions: []ChatAction{
 				{Label: "Book Salon Desk Demo", Route: "/contact"},
@@ -259,7 +259,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Suggestions: []string{
 				"Show 15+ yrs case studies & estimator",
 				"What services does Dnyansons offer?",
-				"How do I contact Manoj Manohar?",
+				"How do I contact Dnyansons Team?",
 			},
 			Actions: []ChatAction{
 				{Label: "Start 60s Readiness Audit", Route: "/audit"},
@@ -281,7 +281,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Suggestions: []string{
 				"Show 15+ yrs case studies & estimator",
 				"What is your pricing and timeline?",
-				"Chat on WhatsApp with Manoj Manohar",
+				"Chat on WhatsApp with Dnyansons Team",
 			},
 			Actions: []ChatAction{
 				{Label: "View Services", Route: "/services"},
@@ -293,27 +293,10 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 	}
 
-	if containsAny(q, "about", "company", "who are you", "dnyansons", "team", "process", "why choose") {
-		return ChatResponse{
-			Topic: "about",
-			Reply: "Dnyansons is a software and web engineering company with 15+ years of experience building React, Go, PHP, Node.js, and MySQL applications—and maintains 11 free developer tools, 12 deep study guides, and interactive interview sandboxes as live proof of our craft.",
-			Suggestions: []string{
-				"Show 15+ yrs case studies & estimator",
-				"What software services do you offer?",
-				"How do I contact Manoj Manohar?",
-			},
-			Actions: []ChatAction{
-				{Label: "About Us", Route: "/about"},
-				{Label: "Case Studies", Route: "/case-studies"},
-				{Label: "Contact Team", Route: "/contact"},
-			},
-		}
-	}
-
-	if containsAny(q, "contact", "email", "reach", "talk", "call", "consult", "inquiry", "whatsapp", "wtsapp", "phone", "mobile", "mob", "number", "manoj", "manohar") {
+	if containsAny(q, "contact", "email", "reach", "talk", "call", "consult", "inquiry", "whatsapp", "wtsapp", "phone", "mobile", "mob", "number", "dnyansons team") {
 		return ChatResponse{
 			Topic: "contact",
-			Reply: "You can reach Manoj Manohar directly:\n" +
+			Reply: "You can reach Dnyansons Team directly:\n" +
 				"• Email: " + supportEmail + "\n" +
 				"• Mobile / Call: +91 8459504084\n" +
 				"• WhatsApp Chat: Instant direct project discussion\n\n" +
@@ -328,6 +311,23 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				{Label: "Email " + supportEmail, Href: supportEmailHref},
 				{Label: "Call +91 8459504084", Href: "tel:+918459504084"},
 				{Label: "Open Contact Form", Route: "/contact"},
+			},
+		}
+	}
+
+	if containsAny(q, "about", "company", "who are you", "dnyansons", "team", "process", "why choose") {
+		return ChatResponse{
+			Topic: "about",
+			Reply: "Dnyansons is a software and web engineering company with 15+ years of experience building React, Go, PHP, Node.js, and MySQL applications—and maintains 11 free developer tools, 12 deep study guides, and interactive interview sandboxes as live proof of our craft.",
+			Suggestions: []string{
+				"Show 15+ yrs case studies & estimator",
+				"What software services do you offer?",
+				"How do I contact Dnyansons Team?",
+			},
+			Actions: []ChatAction{
+				{Label: "About Us", Route: "/about"},
+				{Label: "Case Studies", Route: "/case-studies"},
+				{Label: "Contact Team", Route: "/contact"},
 			},
 		}
 	}

@@ -11,7 +11,7 @@ export const INITIAL_CHAT_MESSAGES = [
     suggestions: [
       'What services does Dnyansons offer?',
       'Show 15+ yrs case studies & estimator',
-      'How do I chat on WhatsApp with Manoj Manohar?',
+      'How do I chat on WhatsApp with Dnyansons Team?',
       'What is the timeline and pricing for an MVP?',
       'Show me Study Material & Developer Tools',
     ],
@@ -245,7 +245,7 @@ export default function ChatbotPanel({
       >
         <input
           className="input"
-          placeholder="Ask about services, pricing, Manoj Manohar, or tools..."
+          placeholder="Ask about services, pricing, Dnyansons Team, or tools..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={sending}

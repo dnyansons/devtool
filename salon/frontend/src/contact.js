@@ -4,7 +4,7 @@ import { buildUpiUri } from './components/UpiQrBox'
 export const SUPPORT_CONTACT = {
   brand: 'DnyansonsDesk',
   company: 'Dnyansons',
-  contactPerson: 'Manoj Manohar',
+  contactPerson: 'Dnyansons Team',
   email: 'support@dnyansons.com',
   emailHref: 'mailto:support@dnyansons.com',
   phoneDisplay: '+91 8459504084',

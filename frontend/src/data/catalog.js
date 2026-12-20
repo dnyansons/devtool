@@ -403,14 +403,14 @@ export const STUDY_STACKS = [
 ];
 
 export const COMPANY_CONTACT = {
-  name: 'Manoj Manohar',
+  name: 'Dnyansons Team',
   email: 'support@dnyansons.com',
   emailHref: 'mailto:support@dnyansons.com',
   phoneDisplay: '+91 8459504084',
   phoneHref: 'tel:+918459504084',
   whatsappNumber: '918459504084',
   whatsappUrl:
-    'https://wa.me/918459504084?text=Hello%20Manoj%20Manohar%20(Dnyansons)%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
+    'https://wa.me/918459504084?text=Hello%20Dnyansons%20Team%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
 };
 
 export const CASE_STUDIES = [
