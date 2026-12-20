@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import {
+  LayoutDashboard,
   FileSpreadsheet,
   Users,
   Briefcase,
@@ -16,7 +17,8 @@ import { useAuth } from '../context/AuthContext'
 import BrandMark from './BrandMark'
 
 const NAV_ITEMS = [
-  { key: 'entry', label: 'Data Entry', icon: FileSpreadsheet, kbd: 'Desk' },
+  { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, kbd: 'Home' },
+  { key: 'entry', label: 'Data Entry', icon: FileSpreadsheet },
   { key: 'clients', label: 'Clients', icon: Users },
   { key: 'services', label: 'Services', icon: Briefcase },
   { key: 'billing', label: 'Billing & Receipts', icon: Receipt },
@@ -152,11 +154,11 @@ export default function Layout({ activePage, onNavigate, children }) {
 
         <nav className="mobile-bottom-nav no-print" aria-label="Mobile quick navigation">
           {[
+            { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { key: 'entry', label: 'Entry', icon: FileSpreadsheet },
             { key: 'clients', label: 'Clients', icon: Users },
             { key: 'billing', label: 'Billing', icon: Receipt },
             { key: 'reports', label: 'Reports', icon: BarChart3 },
-            { key: 'feedback', label: 'Feedback', icon: MessageSquare },
           ].map((item) => {
             const Icon = item.icon
             return (

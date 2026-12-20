@@ -39,7 +39,7 @@ export default function FeedbackPage() {
   const { center } = useAuth()
 
   const [feedbacks, setFeedbacks] = useState([])
-  const [stats, setStats] = useState({ total: 0, average_rating: 0, avg_speed: 0, avg_staff: 0, recommend_pct: 0, distribution: {} })
+  const [stats, setStats] = useState({ total: 0, average_rating: 0, avg_speed: 0, avg_staff: 0, recommend_pct: 0 })
   const [clients, setClients] = useState([])
   const [bills, setBills] = useState([])
   const [services, setServices] = useState([])
@@ -49,18 +49,15 @@ export default function FeedbackPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Share Feedback Link builder
   const [shareClientId, setShareClientId] = useState('')
   const [shareBillId, setShareBillId] = useState('')
   const [generatedLink, setGeneratedLink] = useState('')
   const [copiedLink, setCopiedLink] = useState(false)
 
-  // Counter feedback modal
   const [showAdd, setShowAdd] = useState(false)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({
     client_id: '',
-    bill_id: '',
     client_name: '',
     client_mobile: '',
     service_name: '',
@@ -143,7 +140,6 @@ export default function FeedbackPage() {
         method: 'POST',
         body: {
           client_id: form.client_id ? Number(form.client_id) : null,
-          bill_id: form.bill_id ? Number(form.bill_id) : null,
           client_name: form.client_name,
           client_mobile: form.client_mobile,
           service_name: form.service_name,
@@ -157,7 +153,6 @@ export default function FeedbackPage() {
       setShowAdd(false)
       setForm({
         client_id: '',
-        bill_id: '',
         client_name: '',
         client_mobile: '',
         service_name: '',
@@ -195,122 +190,126 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div>
+    <div className="page-shell">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Get Client Feedback</h1>
-          <p className="page-sub">Share public feedback links via WhatsApp/QR or collect desk feedback directly from clients.</p>
+          <h1 className="page-title">Get Feedback</h1>
+          <p className="page-sub">Share public feedback links with clients or record counter ratings.</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setShowAdd(true)}>
-          <Plus size={16} /> Record Counter Feedback
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowAdd(true)}>
+          <Plus size={15} /> Record Feedback
         </button>
       </div>
 
       {error && <div className="alert-error">{error}</div>}
 
-      <div className="grid-4" style={{ marginBottom: 18 }}>
+      <div className="grid-4" style={{ marginBottom: 14 }}>
         <div className="stat-card">
           <div className="stat-label">Average Rating</div>
-          <div className="stat-value" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="stat-value" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span>{stats.average_rating || '0'}</span>
-            <Star size={20} fill="#f59e0b" color="#d97706" />
+            <Star size={18} fill="#f59e0b" color="#d97706" />
           </div>
-          <div className="stat-hint">{stats.total || 0} total responses</div>
+          <div className="stat-hint">{stats.total || 0} reviews</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Would Recommend</div>
+          <div className="stat-label">Recommend</div>
           <div className="stat-value" style={{ color: 'var(--sage)' }}>{stats.recommend_pct || 0}%</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Service Speed</div>
-          <div className="stat-value">{stats.avg_speed || 0} / 5</div>
+          <div className="stat-label">Speed</div>
+          <div className="stat-value">{stats.avg_speed || 0}/5</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Staff Assistance</div>
-          <div className="stat-value">{stats.avg_staff || 0} / 5</div>
+          <div className="stat-label">Staff</div>
+          <div className="stat-value">{stats.avg_staff || 0}/5</div>
         </div>
       </div>
 
-      {/* Shareable Feedback Link Generator */}
-      <div className="sheet-card" style={{ marginBottom: 18 }}>
+      {/* Share Link Card */}
+      <div className="sheet-card" style={{ marginBottom: 14 }}>
         <div className="sheet-head">
-          <div className="sheet-head-title">Request Feedback Link (Send to Client)</div>
+          <div className="sheet-head-title">
+            <span className="badge badge-blue">Share Link</span>
+            <span>Request Client Feedback</span>
+          </div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={copyGeneralLink}>
-            <Link2 size={14} /> Copy General Center Feedback Link
+            <Link2 size={14} /> Copy General Link
           </button>
         </div>
-        <div className="sheet-body" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div className="field" style={{ flex: '1 1 220px' }}>
-            <label className="label">Client (Optional)</label>
-            <select
-              className="select select-sm"
-              value={shareClientId}
-              onChange={(e) => setShareClientId(e.target.value)}
-            >
-              <option value="">Any / Walk-in Client</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>{c.name} ({c.mobile})</option>
-              ))}
-            </select>
+        <div className="sheet-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="entry-grid" style={{ alignItems: 'end' }}>
+            <div className="field mobile-span-2 col-span-2">
+              <label className="label">Select Client (Optional)</label>
+              <select className="select select-sm" value={shareClientId} onChange={(e) => setShareClientId(e.target.value)}>
+                <option value="">Any / Walk-in Client</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name} ({c.mobile})</option>
+                ))}
+              </select>
+            </div>
+            <div className="field mobile-span-2">
+              <label className="label">Linked Bill (Optional)</label>
+              <select
+                className="select select-sm"
+                value={shareBillId}
+                onChange={(e) => {
+                  setShareBillId(e.target.value)
+                  const b = bills.find((x) => String(x.id) === e.target.value)
+                  if (b) setShareClientId(String(b.client_id))
+                }}
+              >
+                <option value="">No specific bill</option>
+                {bills.map((b) => (
+                  <option key={b.id} value={b.id}>{b.bill_number} — {b.client_name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field mobile-span-2">
+              <button type="button" className="btn btn-primary btn-sm" style={{ width: '100%' }} onClick={generateClientFeedbackLink}>
+                {copiedLink ? <Check size={14} /> : <Link2 size={14} />}
+                {copiedLink ? 'Link Copied!' : 'Generate & Copy Link'}
+              </button>
+            </div>
           </div>
-          <div className="field" style={{ flex: '1 1 220px' }}>
-            <label className="label">Linked Bill / Receipt (Optional)</label>
-            <select
-              className="select select-sm"
-              value={shareBillId}
-              onChange={(e) => {
-                setShareBillId(e.target.value)
-                const b = bills.find((x) => String(x.id) === e.target.value)
-                if (b) setShareClientId(String(b.client_id))
-              }}
-            >
-              <option value="">No specific bill</option>
-              {bills.map((b) => (
-                <option key={b.id} value={b.id}>{b.bill_number} — {b.client_name}</option>
-              ))}
-            </select>
-          </div>
-          <button type="button" className="btn btn-primary btn-sm" onClick={generateClientFeedbackLink}>
-            {copiedLink ? <Check size={14} /> : <Link2 size={14} />}
-            {copiedLink ? 'Link Copied!' : 'Generate & Copy Link'}
-          </button>
+
           {generatedLink && (
-            <>
-              <a href={generatedLink} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                <ExternalLink size={14} /> Open Form
-              </a>
-              {waFeedbackUrl && (
-                <a href={waFeedbackUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
-                  <MessageCircle size={14} /> Send on WhatsApp
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8, background: 'var(--accent-soft)' }}>
+              <code style={{ fontSize: 12, color: 'var(--accent)', wordBreak: 'break-all' }}>{generatedLink}</code>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <a href={generatedLink} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                  <ExternalLink size={13} /> Open
                 </a>
-              )}
-            </>
+                {waFeedbackUrl && (
+                  <a href={waFeedbackUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
+                    <MessageCircle size={13} /> WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
           )}
         </div>
-        {generatedLink && (
-          <div style={{ padding: '0 16px 14px', fontSize: 12.5 }}>
-            <span style={{ color: 'var(--ink-muted)' }}>Shareable URL: </span>
-            <code style={{ color: 'var(--accent)' }}>{generatedLink}</code>
-          </div>
-        )}
       </div>
 
       {/* Feedback List */}
       <div className="sheet-card">
         <div className="sheet-head">
-          <div className="sheet-head-title">Client Reviews &amp; Ratings ({feedbacks.length})</div>
+          <div className="sheet-head-title">
+            <span>Client Reviews</span>
+            <span className="badge badge-slate">{feedbacks.length}</span>
+          </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: '1 1 240px', justifyContent: 'flex-end' }}>
-            <div className="search-box" style={{ flex: '1 1 180px', maxWidth: 280 }}>
+            <div className="search-box" style={{ flex: '1 1 180px', maxWidth: 260 }}>
               <Search size={14} style={{ position: 'absolute', left: 9, top: 11, color: 'var(--ink-muted)' }} />
               <input
                 className="input input-sm search-input"
-                placeholder="Search client, service, comment..."
+                placeholder="Search client or comment..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <select className="select select-sm" style={{ width: 'auto', minWidth: 130 }} value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)}>
-              <option value="">All Ratings</option>
+            <select className="select select-sm" style={{ width: 'auto', minWidth: 120 }} value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)}>
+              <option value="">All Stars</option>
               <option value="5">5 Stars</option>
               <option value="4">4 Stars</option>
               <option value="3">3 Stars</option>
@@ -324,20 +323,19 @@ export default function FeedbackPage() {
           <table>
             <thead>
               <tr>
-                <th>Client &amp; Bill</th>
+                <th>Client</th>
                 <th>Service</th>
-                <th>Overall Rating</th>
-                <th>Speed / Staff</th>
+                <th>Rating</th>
                 <th>Comments</th>
-                <th>Source / Status</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>Loading feedback...</td></tr>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>Loading feedback...</td></tr>
               ) : feedbacks.length === 0 ? (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>No feedback recorded yet.</td></tr>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>No feedback recorded yet.</td></tr>
               ) : (
                 feedbacks.map((f) => (
                   <tr key={f.id}>
@@ -350,29 +348,22 @@ export default function FeedbackPage() {
                     <td>{f.service_name || '—'}</td>
                     <td>
                       <StarDisplay value={f.rating} />
-                      <div style={{ fontSize: 11.5, color: f.would_recommend ? 'var(--sage)' : 'var(--ink-muted)', marginTop: 2 }}>
-                        {f.would_recommend ? 'Recommends' : 'Neutral'}
+                      <div style={{ fontSize: 11, color: 'var(--ink-muted)', marginTop: 2 }}>
+                        Speed {f.speed_rating}/5 • Staff {f.staff_rating}/5
                       </div>
                     </td>
-                    <td className="tabular" style={{ fontSize: 12.5 }}>
-                      Speed: <strong>{f.speed_rating}/5</strong><br />
-                      Staff: <strong>{f.staff_rating}/5</strong>
-                    </td>
-                    <td style={{ maxWidth: 320 }}>{f.comments || <span style={{ color: 'var(--ink-muted)' }}>No written comments</span>}</td>
+                    <td style={{ maxWidth: 280 }}>{f.comments || <span style={{ color: 'var(--ink-muted)' }}>No comments</span>}</td>
                     <td>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <span className="badge badge-blue">{f.source}</span>
-                        <select
-                          className="select select-sm"
-                          style={{ width: 110 }}
-                          value={f.status}
-                          onChange={(e) => updateStatus(f.id, e.target.value)}
-                        >
-                          <option value="published">Published</option>
-                          <option value="reviewed">Reviewed</option>
-                          <option value="flagged">Flagged</option>
-                        </select>
-                      </div>
+                      <select
+                        className="select select-sm"
+                        style={{ width: 110 }}
+                        value={f.status}
+                        onChange={(e) => updateStatus(f.id, e.target.value)}
+                      >
+                        <option value="published">Published</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="flagged">Flagged</option>
+                      </select>
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => deleteFeedback(f.id)}>
@@ -403,16 +394,13 @@ export default function FeedbackPage() {
                     <StarDisplay value={f.rating} size={14} />
                   </div>
                   {f.service_name && <div style={{ fontSize: 12.5, fontWeight: 600 }}>{f.service_name}</div>}
-                  <div style={{ fontSize: 13 }}>{f.comments || <span style={{ color: 'var(--ink-muted)' }}>No written comments</span>}</div>
+                  <div style={{ fontSize: 13 }}>{f.comments || <span style={{ color: 'var(--ink-muted)' }}>No comments</span>}</div>
                   <div className="mobile-record-grid" style={{ alignItems: 'center' }}>
-                    <div className="field">
-                      <label className="label">Status</label>
-                      <select className="select select-sm" value={f.status} onChange={(e) => updateStatus(f.id, e.target.value)}>
-                        <option value="published">Published</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="flagged">Flagged</option>
-                      </select>
-                    </div>
+                    <select className="select select-sm" value={f.status} onChange={(e) => updateStatus(f.id, e.target.value)}>
+                      <option value="published">Published</option>
+                      <option value="reviewed">Reviewed</option>
+                      <option value="flagged">Flagged</option>
+                    </select>
                     <div style={{ textAlign: 'right' }}>
                       <button type="button" className="btn btn-danger btn-sm" onClick={() => deleteFeedback(f.id)}>
                         <Trash2 size={13} /> Delete
@@ -429,8 +417,8 @@ export default function FeedbackPage() {
       {showAdd && (
         <Modal title="Record Counter Feedback" onClose={() => setShowAdd(false)}>
           <form onSubmit={submitCounterFeedback} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="grid-2">
-              <div className="field">
+            <div className="entry-grid">
+              <div className="field mobile-span-2 col-span-2">
                 <label className="label">Existing Client (Optional)</label>
                 <select
                   className="select"
@@ -451,55 +439,39 @@ export default function FeedbackPage() {
                   ))}
                 </select>
               </div>
-              <div className="field">
+              <div className="field mobile-span-2 col-span-2">
                 <label className="label">Service Availed</label>
-                <select
-                  className="select"
-                  value={form.service_name}
-                  onChange={(e) => setForm({ ...form, service_name: e.target.value })}
-                >
+                <select className="select" value={form.service_name} onChange={(e) => setForm({ ...form, service_name: e.target.value })}>
                   <option value="">-- Select Service --</option>
                   {services.map((s) => (
                     <option key={s.id} value={s.name}>{s.name}</option>
                   ))}
                 </select>
               </div>
-            </div>
-
-            <div className="grid-2">
-              <div className="field">
+              <div className="field mobile-span-2 col-span-2">
                 <label className="label">Client Name <span className="req">*</span></label>
                 <input className="input" required value={form.client_name} onChange={(e) => setForm({ ...form, client_name: e.target.value })} />
               </div>
-              <div className="field">
+              <div className="field mobile-span-2 col-span-2">
                 <label className="label">Mobile</label>
-                <input className="input mono" value={form.client_mobile} onChange={(e) => setForm({ ...form, client_mobile: e.target.value })} />
+                <input type="tel" inputMode="numeric" className="input mono" value={form.client_mobile} onChange={(e) => setForm({ ...form, client_mobile: e.target.value })} />
               </div>
             </div>
 
             <div className="grid-3">
               <StarPicker label="Overall Rating" value={form.rating} onChange={(v) => setForm({ ...form, rating: v })} />
-              <StarPicker label="Speed Rating" value={form.speed_rating} onChange={(v) => setForm({ ...form, speed_rating: v })} />
-              <StarPicker label="Staff Helpfulness" value={form.staff_rating} onChange={(v) => setForm({ ...form, staff_rating: v })} />
+              <StarPicker label="Speed" value={form.speed_rating} onChange={(v) => setForm({ ...form, speed_rating: v })} />
+              <StarPicker label="Staff" value={form.staff_rating} onChange={(v) => setForm({ ...form, staff_rating: v })} />
             </div>
 
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-              <input
-                type="checkbox"
-                checked={form.would_recommend}
-                onChange={(e) => setForm({ ...form, would_recommend: e.target.checked })}
-              />
-              Client would recommend our center to others
+              <input type="checkbox" checked={form.would_recommend} onChange={(e) => setForm({ ...form, would_recommend: e.target.checked })} />
+              Client would recommend our center
             </label>
 
             <div className="field">
-              <label className="label">Comments / Suggestions</label>
-              <textarea
-                className="textarea"
-                placeholder="Client comments..."
-                value={form.comments}
-                onChange={(e) => setForm({ ...form, comments: e.target.value })}
-              />
+              <label className="label">Comments</label>
+              <textarea className="textarea" placeholder="Client comments..." value={form.comments} onChange={(e) => setForm({ ...form, comments: e.target.value })} />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

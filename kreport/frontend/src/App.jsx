@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import AuthPage from './pages/AuthPage'
+import DashboardPage from './pages/DashboardPage'
 import DataEntryPage from './pages/DataEntryPage'
 import ClientsPage from './pages/ClientsPage'
 import ServicesPage from './pages/ServicesPage'
@@ -22,7 +23,7 @@ function parseFeedbackToken(pathname) {
 function AppContent() {
   const { user, loading } = useAuth()
   const [feedbackToken, setFeedbackToken] = useState(() => parseFeedbackToken(window.location.pathname))
-  const [activePage, setActivePage] = useState('entry')
+  const [activePage, setActivePage] = useState('dashboard')
 
   useEffect(() => {
     const onPopState = () => setFeedbackToken(parseFeedbackToken(window.location.pathname))
@@ -48,6 +49,8 @@ function AppContent() {
 
   const renderPage = () => {
     switch (activePage) {
+      case 'dashboard':
+        return <DashboardPage onNavigate={setActivePage} />
       case 'entry':
         return <DataEntryPage onNavigate={setActivePage} />
       case 'clients':
@@ -63,7 +66,7 @@ function AppContent() {
       case 'settings':
         return <SettingsPage />
       default:
-        return <DataEntryPage onNavigate={setActivePage} />
+        return <DashboardPage onNavigate={setActivePage} />
     }
   }
 

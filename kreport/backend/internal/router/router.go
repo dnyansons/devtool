@@ -27,6 +27,7 @@ func New(d Deps) http.Handler {
 	}
 
 	authH := &auth.Handler{DB: d.DB, JWTSecret: d.Config.JWTSecret, Now: d.Now}
+	dashH := &handlers.DashboardHandler{DB: d.DB, Now: d.Now}
 	profH := &handlers.ProfileHandler{DB: d.DB, Now: d.Now}
 	clientH := &handlers.ClientsHandler{DB: d.DB, Now: d.Now}
 	svcH := &handlers.ServicesHandler{DB: d.DB, Now: d.Now}
@@ -61,6 +62,7 @@ func New(d Deps) http.Handler {
 
 	// Authenticated session & center profile
 	apiMux.Handle("/api/auth/me", requireAuth(http.HandlerFunc(methodOnly(http.MethodGet, authH.Me))))
+	apiMux.Handle("/api/dashboard", requireAuth(http.HandlerFunc(methodOnly(http.MethodGet, dashH.Summary))))
 	apiMux.Handle("/api/users", requireAuth(http.HandlerFunc(methodOnly(http.MethodGet, authH.ListUsers))))
 	apiMux.Handle("/api/users/", requireAuth(idDispatch("/api/users/", func(w http.ResponseWriter, r *http.Request, id int64) {
 		if r.Method != http.MethodPatch {

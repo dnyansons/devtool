@@ -13,8 +13,6 @@ import {
   MessageCircle,
   ChevronDown,
   ChevronUp,
-  Save,
-  Receipt,
 } from 'lucide-react'
 import {
   apiRequest,
@@ -46,26 +44,16 @@ const emptyNewClient = () => ({
   notes: '',
 })
 
-const emptyLine = (defaultService = null) => ({
-  service_id: defaultService ? String(defaultService.id) : '',
-  service_name: defaultService ? defaultService.name : '',
+const emptyLine = () => ({
+  service_id: '',
+  service_name: '',
   quantity: 1,
-  unit_charges: defaultService ? Number(defaultService.charges) : 0,
-  extra_charges: 0,
+  unit_charges: 0,
   reference_no: '',
-  status: 'completed',
   remarks: '',
 })
 
-const STATUS_BADGE = {
-  pending: 'badge-amber',
-  in_progress: 'badge-blue',
-  completed: 'badge-sage',
-  delivered: 'badge-sage',
-  cancelled: 'badge-danger',
-}
-
-export default function DataEntryPage({ onNavigate }) {
+export default function DataEntryPage() {
   const { center } = useAuth()
 
   const [clients, setClients] = useState([])
@@ -73,24 +61,23 @@ export default function DataEntryPage({ onNavigate }) {
   const [entries, setEntries] = useState([])
   const [loadingList, setLoadingList] = useState(true)
 
-  // Client entry state
+  // Step 1: Client
   const [clientMode, setClientMode] = useState('new') // 'new' | 'existing'
-  const [clientLookup, setClientLookup] = useState('')
-  const [lookupOpen, setLookupOpen] = useState(false)
+  const [clientSearch, setClientSearch] = useState('')
   const [selectedClient, setSelectedClient] = useState(null)
   const [newClient, setNewClient] = useState(emptyNewClient())
-  const [showMoreClientFields, setShowMoreClientFields] = useState(false)
+  const [showExtraKyc, setShowExtraKyc] = useState(false)
 
-  // Service entry lines
+  // Step 2: Services
   const [entryDate, setEntryDate] = useState(todayISO())
   const [lines, setLines] = useState([emptyLine()])
 
-  // Billing strip
-  const [createBill, setCreateBill] = useState(true)
+  // Step 3: Payment & Billing
+  const [paymentMode, setPaymentMode] = useState('upi') // 'upi' | 'cash' | 'card' | 'bank_transfer' | 'unpaid'
+  const [showTaxDisc, setShowTaxDisc] = useState(false)
   const [discountAmount, setDiscountAmount] = useState(0)
   const [taxPct, setTaxPct] = useState(0)
-  const [paymentMethod, setPaymentMethod] = useState('upi')
-  const [paidAmount, setPaidAmount] = useState('')
+  const [paidOverride, setPaidOverride] = useState('')
   const [billNotes, setBillNotes] = useState('')
 
   const [saving, setSaving] = useState(false)
@@ -98,9 +85,8 @@ export default function DataEntryPage({ onNavigate }) {
   const [lastSaved, setLastSaved] = useState(null)
   const [copiedFB, setCopiedFB] = useState(false)
 
-  // Register filters
+  // Recent list
   const [regQuery, setRegQuery] = useState('')
-  const [regStatus, setRegStatus] = useState('')
   const [previewBill, setPreviewBill] = useState(null)
 
   const loadMasterData = async () => {
@@ -120,7 +106,6 @@ export default function DataEntryPage({ onNavigate }) {
     setLoadingList(true)
     try {
       const qs = new URLSearchParams()
-      if (regStatus) qs.set('status', regStatus)
       if (regQuery.trim()) qs.set('q', regQuery.trim())
       const res = await apiRequest(`/api/data-entries?${qs.toString()}`)
       setEntries(res.entries || [])
@@ -138,27 +123,24 @@ export default function DataEntryPage({ onNavigate }) {
   useEffect(() => {
     const t = setTimeout(loadEntries, 150)
     return () => clearTimeout(t)
-  }, [regQuery, regStatus])
+  }, [regQuery])
 
-  const filteredLookupClients = useMemo(() => {
-    const q = clientLookup.trim().toLowerCase()
-    const digits = clientLookup.replace(/\D/g, '')
+  const filteredClients = useMemo(() => {
+    const q = clientSearch.trim().toLowerCase()
+    const digits = clientSearch.replace(/\D/g, '')
     if (!q) return clients.slice(0, 8)
     return clients
-      .filter((c) => {
-        return (
+      .filter(
+        (c) =>
           c.name.toLowerCase().includes(q) ||
           c.client_code.toLowerCase().includes(q) ||
           (digits && (c.mobile.includes(digits) || (c.aadhar_number || '').includes(digits)))
-        )
-      })
-      .slice(0, 10)
-  }, [clients, clientLookup])
+      )
+      .slice(0, 8)
+  }, [clients, clientSearch])
 
   const subtotal = useMemo(() => {
-    return lines.reduce((sum, l) => {
-      return sum + Number(l.quantity || 1) * Number(l.unit_charges || 0) + Number(l.extra_charges || 0)
-    }, 0)
+    return lines.reduce((sum, l) => sum + Number(l.quantity || 1) * Number(l.unit_charges || 0), 0)
   }, [lines])
 
   const netTotal = useMemo(() => {
@@ -167,25 +149,13 @@ export default function DataEntryPage({ onNavigate }) {
     return Math.round((afterDisc + tax) * 100) / 100
   }, [subtotal, discountAmount, taxPct])
 
-  const effectivePaid = useMemo(() => {
-    if (paidAmount === '') return netTotal
-    return Math.min(netTotal, Math.max(0, Number(paidAmount || 0)))
-  }, [paidAmount, netTotal])
+  const paidAmount = useMemo(() => {
+    if (paymentMode === 'unpaid') return 0
+    if (paidOverride !== '') return Math.min(netTotal, Math.max(0, Number(paidOverride || 0)))
+    return netTotal
+  }, [paymentMode, paidOverride, netTotal])
 
-  const handleSelectClient = (client) => {
-    setSelectedClient(client)
-    setClientMode('existing')
-    setClientLookup('')
-    setLookupOpen(false)
-  }
-
-  const switchToNewClient = () => {
-    setClientMode('new')
-    setSelectedClient(null)
-    setLookupOpen(false)
-  }
-
-  const handleLineServiceChange = (idx, svcId) => {
+  const handleServiceSelect = (idx, svcId) => {
     if (svcId === '__custom__') {
       setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, service_id: '__custom__' } : l)))
       return
@@ -194,9 +164,7 @@ export default function DataEntryPage({ onNavigate }) {
     setLines((prev) =>
       prev.map((l, i) => {
         if (i !== idx) return l
-        if (!svc) {
-          return { ...l, service_id: '', service_name: '', unit_charges: 0 }
-        }
+        if (!svc) return { ...l, service_id: '', service_name: '', unit_charges: 0 }
         return {
           ...l,
           service_id: String(svc.id),
@@ -207,6 +175,7 @@ export default function DataEntryPage({ onNavigate }) {
     )
     if (svc && Number(svc.gst_pct) > 0 && Number(taxPct) === 0) {
       setTaxPct(Number(svc.gst_pct))
+      setShowTaxDisc(true)
     }
   }
 
@@ -214,14 +183,15 @@ export default function DataEntryPage({ onNavigate }) {
     setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, ...patch } : l)))
   }
 
-  const addLine = () => setLines((prev) => [...prev, emptyLine()])
-  const removeLine = (idx) => {
-    setLines((prev) => (prev.length === 1 ? [emptyLine()] : prev.filter((_, i) => i !== idx)))
-  }
-
   const submitEntry = async (e) => {
-    if (e) e.preventDefault()
+    e.preventDefault()
     setError('')
+
+    if (clientMode === 'existing' && !selectedClient) {
+      setError('Please select a client from the list, or switch to New Client.')
+      return
+    }
+
     setSaving(true)
     try {
       const payload = {
@@ -231,20 +201,20 @@ export default function DataEntryPage({ onNavigate }) {
           service_name: l.service_name,
           quantity: Number(l.quantity || 1),
           unit_charges: Number(l.unit_charges || 0),
-          extra_charges: Number(l.extra_charges || 0),
+          extra_charges: 0,
           reference_no: l.reference_no,
-          status: l.status,
+          status: 'completed',
           remarks: l.remarks,
         })),
-        create_bill: createBill,
+        create_bill: true,
         discount_amount: Number(discountAmount || 0),
         tax_pct: Number(taxPct || 0),
-        paid_amount: effectivePaid,
-        payment_method: effectivePaid > 0 ? paymentMethod : '',
+        paid_amount: paidAmount,
+        payment_method: paymentMode === 'unpaid' ? '' : paymentMode,
         bill_notes: billNotes,
       }
 
-      if (clientMode === 'existing' && selectedClient) {
+      if (clientMode === 'existing') {
         payload.client_id = selectedClient.id
       } else {
         payload.new_client = newClient
@@ -256,18 +226,23 @@ export default function DataEntryPage({ onNavigate }) {
       })
 
       setLastSaved(res)
-      // Reset workbench ready for the next walk-in client
+      // Reset for next walk-in client
       setClientMode('new')
       setSelectedClient(null)
+      setClientSearch('')
       setNewClient(emptyNewClient())
-      setShowMoreClientFields(false)
+      setShowExtraKyc(false)
       setLines([emptyLine()])
       setDiscountAmount(0)
       setTaxPct(0)
-      setPaidAmount('')
+      setPaidOverride('')
       setBillNotes('')
+      setShowTaxDisc(false)
+      setPaymentMode('upi')
+
       loadMasterData()
       loadEntries()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -275,67 +250,10 @@ export default function DataEntryPage({ onNavigate }) {
     }
   }
 
-  const handleKeyDown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault()
-      if (!saving) submitEntry()
-    }
-  }
-
-  const handleStatusChange = async (entryId, status) => {
-    try {
-      await apiRequest(`/api/data-entries/${entryId}/status`, {
-        method: 'PATCH',
-        body: { status },
-      })
-      setEntries((prev) => prev.map((it) => (it.id === entryId ? { ...it, status } : it)))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  const handleDeleteEntry = async (entryId) => {
-    try {
-      await apiRequest(`/api/data-entries/${entryId}`, { method: 'DELETE' })
-      setEntries((prev) => prev.filter((it) => it.id !== entryId))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
   const openBillModal = async (billId) => {
     try {
       const b = await apiRequest(`/api/bills/${billId}`)
       setPreviewBill(b)
-    } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  const createBillFromEntry = async (entry) => {
-    try {
-      const res = await apiRequest('/api/bills', {
-        method: 'POST',
-        body: {
-          client_id: entry.client_id,
-          bill_date: todayISO(),
-          paid_amount: entry.total_charges,
-          payment_method: 'upi',
-          items: [
-            {
-              entry_id: entry.id,
-              service_id: entry.service_id,
-              description: entry.service_name,
-              reference_no: entry.reference_no,
-              qty: entry.quantity,
-              unit_price: entry.unit_charges,
-              extra_charge: entry.extra_charges,
-            },
-          ],
-        },
-      })
-      setPreviewBill(res.bill)
-      loadEntries()
     } catch (err) {
       setError(err.message)
     }
@@ -350,614 +268,453 @@ export default function DataEntryPage({ onNavigate }) {
   }
 
   return (
-    <div onKeyDown={handleKeyDown}>
+    <div className="page-shell">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Desk Data Entry &amp; Quick Billing</h1>
-          <p className="page-sub">
-            Rapid entry sheet: lookup or create client KYC, assign services &amp; charges, generate bill, download PDF receipt &amp; request feedback.
-          </p>
+          <h1 className="page-title">Quick Data Entry</h1>
+          <p className="page-sub">Enter client details, pick a service, and save to download the receipt.</p>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('clients')}>
-            Client Directory ({clients.length})
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onNavigate('services')}>
-            Services ({services.length})
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <label className="label" style={{ margin: 0 }}>Date</label>
+          <input
+            type="date"
+            className="input input-sm"
+            style={{ width: 138 }}
+            value={entryDate}
+            onChange={(e) => setEntryDate(e.target.value)}
+          />
         </div>
       </div>
 
       {error && <div className="alert-error">{error}</div>}
 
+      {/* SAVED SUCCESS BANNER */}
       {lastSaved && (
-        <div className="alert-success" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CheckCircle2 size={20} />
-            <div>
-              <strong>Saved!</strong> {lastSaved.client?.name} ({lastSaved.entries?.length || 1} service entry)
-              {lastSaved.bill && (
-                <span>
-                  {' '}• Bill <span className="mono">{lastSaved.bill.bill_number}</span> ({formatINR(lastSaved.bill.total_amount)} • {lastSaved.bill.payment_status})
-                </span>
-              )}
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {lastSaved.bill && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => downloadBillPDF(lastSaved.bill.id, lastSaved.bill.bill_number)}
-                >
-                  <Download size={14} /> Download PDF Receipt
-                </button>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPreviewBill(lastSaved.bill)}>
-                  <Printer size={14} /> Print / Preview
-                </button>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={copyLastFeedback}>
-                  {copiedFB ? <Check size={14} /> : <Link2 size={14} />}
-                  {copiedFB ? 'Link Copied' : 'Copy Feedback Link'}
-                </button>
-                {buildWhatsAppReceiptUrl(
-                  lastSaved.bill,
-                  center,
-                  `${window.location.origin}/feedback/${lastSaved.bill.feedback_token}`
-                ) && (
-                  <a
-                    href={buildWhatsAppReceiptUrl(
-                      lastSaved.bill,
-                      center,
-                      `${window.location.origin}/feedback/${lastSaved.bill.feedback_token}`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-whatsapp btn-sm"
-                  >
-                    <MessageCircle size={14} /> WhatsApp
-                  </a>
+        <div className="alert-success" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={20} />
+              <div>
+                <strong>Saved!</strong> {lastSaved.client?.name}
+                {lastSaved.bill && (
+                  <span> • Bill <span className="mono">{lastSaved.bill.bill_number}</span> ({formatINR(lastSaved.bill.total_amount)})</span>
                 )}
-              </>
-            )}
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLastSaved(null)}>
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* DATA ENTRY SHEET */}
-      <form onSubmit={submitEntry} className="sheet-card" style={{ marginBottom: 22 }}>
-        <div className="sheet-head">
-          <div className="sheet-head-title">
-            <span>1. Client Details</span>
-            {clientMode === 'existing' && selectedClient ? (
-              <span className="badge badge-sage">Selected: {selectedClient.client_code}</span>
-            ) : (
-              <span className="badge badge-blue">New Client Entry</span>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: '1 1 280px', justifyContent: 'flex-end', width: '100%' }}>
-            <div className="lookup-wrap" style={{ minWidth: 0, flex: '1 1 220px', maxWidth: 400, width: '100%' }}>
-              <div className="search-box">
-                <Search size={14} style={{ position: 'absolute', left: 10, top: 11, color: 'var(--ink-muted)' }} />
-                <input
-                  type="text"
-                  className="input input-sm"
-                  style={{ paddingLeft: 30 }}
-                  placeholder="Lookup client (Name / Mobile / Aadhaar)..."
-                  value={clientLookup}
-                  onFocus={() => setLookupOpen(true)}
-                  onChange={(e) => {
-                    setClientLookup(e.target.value)
-                    setLookupOpen(true)
-                  }}
-                />
               </div>
-              {lookupOpen && (
-                <div className="lookup-menu" onMouseLeave={() => setLookupOpen(false)}>
-                  {filteredLookupClients.length === 0 ? (
-                    <div style={{ padding: 10, fontSize: 12.5, color: 'var(--ink-muted)' }}>No matching clients found. Fill fields below to create new.</div>
-                  ) : (
-                    filteredLookupClients.map((c) => (
-                      <button key={c.id} type="button" className="lookup-item" onClick={() => handleSelectClient(c)}>
-                        <div>
-                          <div style={{ fontWeight: 600 }}>{c.name}</div>
-                          <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                            {c.mobile} {c.aadhar_number ? `• Aadhaar ${formatAadhaar(c.aadhar_number, true)}` : ''}
-                          </div>
-                        </div>
-                        <span className="badge badge-slate">{c.client_code}</span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
             </div>
-
-            {clientMode === 'existing' ? (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={switchToNewClient}>
-                <UserPlus size={14} /> Switch to New Client
-              </button>
-            ) : (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLastSaved(null)}>✕</button>
+          </div>
+          {lastSaved.bill && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setShowMoreClientFields((v) => !v)}
+                className="btn btn-primary btn-sm"
+                onClick={() => downloadBillPDF(lastSaved.bill.id, lastSaved.bill.bill_number)}
               >
-                {showMoreClientFields ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                {showMoreClientFields ? 'Fewer Fields' : 'More KYC Fields'}
+                <Download size={14} /> Download PDF Receipt
               </button>
-            )}
-          </div>
-        </div>
-
-        <div className="sheet-body">
-          {clientMode === 'existing' && selectedClient ? (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '10px 14px', background: 'var(--surface-warm)', border: '1px solid var(--border)', borderRadius: 10 }}>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-                <div>
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>Client Name</div>
-                  <div style={{ fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <UserCheck size={15} color="var(--sage)" /> {selectedClient.name}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>Mobile</div>
-                  <div className="mono">{selectedClient.mobile}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>Aadhaar</div>
-                  <div className="mono">{formatAadhaar(selectedClient.aadhar_number, false)}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>Email</div>
-                  <div>{selectedClient.email || '—'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>Address</div>
-                  <div>{[selectedClient.address, selectedClient.city, selectedClient.pincode].filter(Boolean).join(', ') || '—'}</div>
-                </div>
-              </div>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={switchToNewClient}>
-                Clear / Enter New
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPreviewBill(lastSaved.bill)}>
+                <Printer size={14} /> Print
               </button>
-            </div>
-          ) : (
-            <div className="entry-grid">
-              <div className="field mobile-span-2">
-                <label className="label">Full Name <span className="req">*</span></label>
-                <input
-                  className="input input-sm"
-                  required
-                  autoComplete="name"
-                  placeholder="Client full name"
-                  value={newClient.name}
-                  onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label className="label">Mobile <span className="req">*</span></label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  className="input input-sm mono"
-                  required
-                  placeholder="10-digit mobile"
-                  value={newClient.mobile}
-                  onChange={(e) => setNewClient({ ...newClient, mobile: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label className="label">Aadhaar (12 digits)</label>
-                <input
-                  inputMode="numeric"
-                  className="input input-sm mono"
-                  maxLength={14}
-                  placeholder="XXXX XXXX XXXX"
-                  value={newClient.aadhar_number}
-                  onChange={(e) => setNewClient({ ...newClient, aadhar_number: e.target.value })}
-                />
-              </div>
-              <div className="field mobile-span-2">
-                <label className="label">Email Address</label>
-                <input
-                  type="email"
-                  inputMode="email"
-                  className="input input-sm"
-                  placeholder="client@example.com"
-                  value={newClient.email}
-                  onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
-                />
-              </div>
-
-              <div className="field col-span-2 mobile-span-2">
-                <label className="label">Full Address</label>
-                <input
-                  className="input input-sm"
-                  placeholder="House/Flat no., Street, Locality"
-                  value={newClient.address}
-                  onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label className="label">City / Taluka</label>
-                <input
-                  className="input input-sm"
-                  placeholder="e.g. Pune"
-                  value={newClient.city}
-                  onChange={(e) => setNewClient({ ...newClient, city: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label className="label">Pincode / PAN</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  <input
-                    inputMode="numeric"
-                    className="input input-sm mono"
-                    maxLength={6}
-                    placeholder="PIN"
-                    value={newClient.pincode}
-                    onChange={(e) => setNewClient({ ...newClient, pincode: e.target.value })}
-                  />
-                  <input
-                    className="input input-sm mono"
-                    maxLength={10}
-                    placeholder="PAN"
-                    value={newClient.pan_number}
-                    onChange={(e) => setNewClient({ ...newClient, pan_number: e.target.value.toUpperCase() })}
-                  />
-                </div>
-              </div>
-
-              {showMoreClientFields && (
-                <>
-                  <div className="field">
-                    <label className="label">Alternate / WhatsApp Mobile</label>
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      className="input input-sm mono"
-                      placeholder="Optional alt mobile"
-                      value={newClient.alt_mobile}
-                      onChange={(e) => setNewClient({ ...newClient, alt_mobile: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">Date of Birth</label>
-                    <input
-                      type="date"
-                      className="input input-sm"
-                      value={newClient.dob}
-                      onChange={(e) => setNewClient({ ...newClient, dob: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">Gender</label>
-                    <select
-                      className="select select-sm"
-                      value={newClient.gender}
-                      onChange={(e) => setNewClient({ ...newClient, gender: e.target.value })}
-                    >
-                      <option value="">Select</option>
-                      <option value="Female">Female</option>
-                      <option value="Male">Male</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  <div className="field">
-                    <label className="label">Guardian / Father / Spouse Name</label>
-                    <input
-                      className="input input-sm"
-                      placeholder="C/o name"
-                      value={newClient.guardian_name}
-                      onChange={(e) => setNewClient({ ...newClient, guardian_name: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">Occupation</label>
-                    <input
-                      className="input input-sm"
-                      placeholder="e.g. Student, Business"
-                      value={newClient.occupation}
-                      onChange={(e) => setNewClient({ ...newClient, occupation: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">State</label>
-                    <input
-                      className="input input-sm"
-                      placeholder="e.g. Maharashtra"
-                      value={newClient.state}
-                      onChange={(e) => setNewClient({ ...newClient, state: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">Reference / Source</label>
-                    <input
-                      className="input input-sm"
-                      placeholder="Walk-in, Referral..."
-                      value={newClient.reference_by}
-                      onChange={(e) => setNewClient({ ...newClient, reference_by: e.target.value })}
-                    />
-                  </div>
-                  <div className="field">
-                    <label className="label">Client Notes</label>
-                    <input
-                      className="input input-sm"
-                      placeholder="Document checklist / notes"
-                      value={newClient.notes}
-                      onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })}
-                    />
-                  </div>
-                </>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={copyLastFeedback}>
+                {copiedFB ? <Check size={14} /> : <Link2 size={14} />}
+                {copiedFB ? 'Copied!' : 'Feedback Link'}
+              </button>
+              {buildWhatsAppReceiptUrl(
+                lastSaved.bill,
+                center,
+                `${window.location.origin}/feedback/${lastSaved.bill.feedback_token}`
+              ) && (
+                <a
+                  href={buildWhatsAppReceiptUrl(
+                    lastSaved.bill,
+                    center,
+                    `${window.location.origin}/feedback/${lastSaved.bill.feedback_token}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp btn-sm"
+                >
+                  <MessageCircle size={14} /> WhatsApp
+                </a>
               )}
             </div>
           )}
         </div>
+      )}
 
-        {/* SECTION 2: SERVICE LINES */}
-        <div className="sheet-head" style={{ borderTop: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8, flexWrap: 'wrap' }}>
+      {/* SIMPLE 3-STEP DATA ENTRY FORM */}
+      <form onSubmit={submitEntry} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 22 }}>
+        {/* STEP 1: CLIENT */}
+        <div className="sheet-card">
+          <div className="sheet-head">
             <div className="sheet-head-title">
-              <span>2. Services &amp; Charges</span>
-              <span className="badge badge-slate">{lines.length} {lines.length === 1 ? 'item' : 'items'}</span>
+              <span className="badge badge-blue">Step 1</span>
+              <span>Client Details</span>
             </div>
-            <div className="section-2-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input
-                type="date"
-                aria-label="Entry Date"
-                className="input input-sm"
-                style={{ width: 138 }}
-                value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
-              />
-              <button type="button" className="btn btn-secondary btn-sm" onClick={addLine}>
-                <Plus size={14} /> Add Service
+            <div className="tabs" style={{ width: 'auto' }}>
+              <button
+                type="button"
+                className={`tab-btn ${clientMode === 'new' ? 'active' : ''}`}
+                onClick={() => {
+                  setClientMode('new')
+                  setSelectedClient(null)
+                }}
+              >
+                <UserPlus size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} /> New Client
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${clientMode === 'existing' ? 'active' : ''}`}
+                onClick={() => setClientMode('existing')}
+              >
+                <UserCheck size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} /> Existing
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Desktop spreadsheet table */}
-        <div className="table-wrap desktop-only">
-          <table>
-            <thead>
-              <tr>
-                <th style={{ width: 34 }}>#</th>
-                <th style={{ minWidth: 220 }}>Service Catalog / Name <span className="req">*</span></th>
-                <th style={{ minWidth: 120 }}>Ref / Ack No.</th>
-                <th style={{ width: 68 }}>Qty</th>
-                <th style={{ width: 105 }}>Charges (₹)</th>
-                <th style={{ width: 95 }}>Extra Fee (₹)</th>
-                <th style={{ width: 125 }}>Work Status</th>
-                <th style={{ minWidth: 140 }}>Remarks</th>
-                <th style={{ width: 100, textAlign: 'right' }}>Total</th>
-                <th style={{ width: 42 }}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((line, idx) => {
-                const lineTotal = Number(line.quantity || 1) * Number(line.unit_charges || 0) + Number(line.extra_charges || 0)
-                return (
-                  <tr key={idx}>
-                    <td className="mono" style={{ color: 'var(--ink-muted)' }}>{idx + 1}</td>
-                    <td>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <select
-                          className="select select-sm"
-                          required={line.service_id !== '__custom__'}
-                          value={line.service_id}
-                          onChange={(e) => handleLineServiceChange(idx, e.target.value)}
-                        >
-                          <option value="">Select service...</option>
-                          {services.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.name} ({formatINR(s.charges)})
-                            </option>
-                          ))}
-                          <option value="__custom__">Custom / Manual Service...</option>
-                        </select>
-                        {line.service_id === '__custom__' && (
-                          <input
-                            className="input input-sm"
-                            required
-                            placeholder="Enter custom service name..."
-                            value={line.service_name}
-                            onChange={(e) => updateLine(idx, { service_name: e.target.value })}
-                          />
-                        )}
+          <div className="sheet-body">
+            {clientMode === 'existing' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {selectedClient ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 12px', background: 'var(--sage-soft)', border: '1px solid #bbf7d0', borderRadius: 9 }}>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>{selectedClient.name}</div>
+                      <div className="mono" style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
+                        {selectedClient.mobile} {selectedClient.aadhar_number ? `• Aadhaar ${formatAadhaar(selectedClient.aadhar_number, true)}` : ''}
                       </div>
-                    </td>
-                    <td>
+                      {selectedClient.address && (
+                        <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>{selectedClient.address}</div>
+                      )}
+                    </div>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelectedClient(null)}>
+                      Change
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="search-box">
+                      <Search size={14} style={{ position: 'absolute', left: 10, top: 12, color: 'var(--ink-muted)' }} />
+                      <input
+                        className="input"
+                        style={{ paddingLeft: 32 }}
+                        placeholder="Type client name, mobile, or Aadhaar..."
+                        value={clientSearch}
+                        onChange={(e) => setClientSearch(e.target.value)}
+                      />
+                    </div>
+                    <div style={{ display: 'grid', gap: 6, maxHeight: 210, overflowY: 'auto' }}>
+                      {filteredClients.length === 0 ? (
+                        <div style={{ fontSize: 13, color: 'var(--ink-muted)', padding: 6 }}>
+                          No client found. Switch to <strong>New Client</strong> to add one.
+                        </div>
+                      ) : (
+                        filteredClients.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            className="lookup-item"
+                            style={{ border: '1px solid var(--border)', borderRadius: 8 }}
+                            onClick={() => setSelectedClient(c)}
+                          >
+                            <div>
+                              <div style={{ fontWeight: 600 }}>{c.name}</div>
+                              <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                                {c.mobile} {c.aadhar_number ? `• ${formatAadhaar(c.aadhar_number, true)}` : ''}
+                              </div>
+                            </div>
+                            <span className="badge badge-blue">Select</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="entry-grid">
+                  <div className="field mobile-span-2 col-span-2">
+                    <label className="label">Client Name <span className="req">*</span></label>
+                    <input
+                      className="input"
+                      required
+                      autoComplete="name"
+                      placeholder="Enter full name"
+                      value={newClient.name}
+                      onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="label">Mobile Number <span className="req">*</span></label>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      className="input mono"
+                      required
+                      placeholder="10-digit mobile"
+                      value={newClient.mobile}
+                      onChange={(e) => setNewClient({ ...newClient, mobile: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="label">Aadhaar Number</label>
+                    <input
+                      inputMode="numeric"
+                      className="input mono"
+                      maxLength={14}
+                      placeholder="12-digit Aadhaar"
+                      value={newClient.aadhar_number}
+                      onChange={(e) => setNewClient({ ...newClient, aadhar_number: e.target.value })}
+                    />
+                  </div>
+                  <div className="field mobile-span-2 col-span-2">
+                    <label className="label">Email</label>
+                    <input
+                      type="email"
+                      inputMode="email"
+                      className="input"
+                      placeholder="client@example.com"
+                      value={newClient.email}
+                      onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
+                    />
+                  </div>
+                  <div className="field mobile-span-2 col-span-2">
+                    <label className="label">Address</label>
+                    <input
+                      className="input"
+                      placeholder="House / Street / Locality"
+                      value={newClient.address}
+                      onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ paddingLeft: 4 }}
+                    onClick={() => setShowExtraKyc((v) => !v)}
+                  >
+                    {showExtraKyc ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                    {showExtraKyc ? 'Hide Extra Details' : 'Add PAN, City, Pincode & Other Details (Optional)'}
+                  </button>
+                </div>
+
+                {showExtraKyc && (
+                  <div className="entry-grid" style={{ paddingTop: 4 }}>
+                    <div className="field">
+                      <label className="label">PAN Number</label>
                       <input
                         className="input input-sm mono"
-                        placeholder="Ack / File #"
-                        value={line.reference_no}
-                        onChange={(e) => updateLine(idx, { reference_no: e.target.value })}
+                        maxLength={10}
+                        placeholder="ABCDE1234F"
+                        value={newClient.pan_number}
+                        onChange={(e) => setNewClient({ ...newClient, pan_number: e.target.value.toUpperCase() })}
                       />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        min={1}
-                        className="input input-sm tabular"
-                        value={line.quantity}
-                        onChange={(e) => updateLine(idx, { quantity: e.target.value })}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        className="input input-sm tabular"
-                        value={line.unit_charges}
-                        onChange={(e) => updateLine(idx, { unit_charges: e.target.value })}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        className="input input-sm tabular"
-                        value={line.extra_charges}
-                        onChange={(e) => updateLine(idx, { extra_charges: e.target.value })}
-                      />
-                    </td>
-                    <td>
-                      <select
-                        className="select select-sm"
-                        value={line.status}
-                        onChange={(e) => updateLine(idx, { status: e.target.value })}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="delivered">Delivered</option>
-                      </select>
-                    </td>
-                    <td>
+                    </div>
+                    <div className="field">
+                      <label className="label">City</label>
                       <input
                         className="input input-sm"
-                        placeholder="Optional remarks"
-                        value={line.remarks}
-                        onChange={(e) => updateLine(idx, { remarks: e.target.value })}
+                        placeholder="City"
+                        value={newClient.city}
+                        onChange={(e) => setNewClient({ ...newClient, city: e.target.value })}
                       />
-                    </td>
-                    <td className="tabular" style={{ textAlign: 'right', fontWeight: 700 }}>
-                      {formatINR(lineTotal)}
-                    </td>
-                    <td>
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeLine(idx)} title="Remove row">
-                        <Trash2 size={14} color="var(--danger)" />
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                    </div>
+                    <div className="field">
+                      <label className="label">Pincode</label>
+                      <input
+                        inputMode="numeric"
+                        className="input input-sm mono"
+                        maxLength={6}
+                        placeholder="411001"
+                        value={newClient.pincode}
+                        onChange={(e) => setNewClient({ ...newClient, pincode: e.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="label">Alt Mobile</label>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        className="input input-sm mono"
+                        placeholder="Optional"
+                        value={newClient.alt_mobile}
+                        onChange={(e) => setNewClient({ ...newClient, alt_mobile: e.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="label">Date of Birth</label>
+                      <input
+                        type="date"
+                        className="input input-sm"
+                        value={newClient.dob}
+                        onChange={(e) => setNewClient({ ...newClient, dob: e.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="label">Gender</label>
+                      <select
+                        className="select select-sm"
+                        value={newClient.gender}
+                        onChange={(e) => setNewClient({ ...newClient, gender: e.target.value })}
+                      >
+                        <option value="">Select</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label className="label">Guardian / C/o</label>
+                      <input
+                        className="input input-sm"
+                        placeholder="Father / Spouse name"
+                        value={newClient.guardian_name}
+                        onChange={(e) => setNewClient({ ...newClient, guardian_name: e.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <label className="label">Notes</label>
+                      <input
+                        className="input input-sm"
+                        placeholder="Optional notes"
+                        value={newClient.notes}
+                        onChange={(e) => setNewClient({ ...newClient, notes: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Mobile stacked service line cards */}
-        <div className="mobile-only">
-          <div className="mobile-cards-list">
+        {/* STEP 2: SERVICE & CHARGES */}
+        <div className="sheet-card">
+          <div className="sheet-head">
+            <div className="sheet-head-title">
+              <span className="badge badge-blue">Step 2</span>
+              <span>Select Service &amp; Charges</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setLines((prev) => [...prev, emptyLine()])}
+            >
+              <Plus size={14} /> Add Service
+            </button>
+          </div>
+
+          <div className="sheet-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {lines.map((line, idx) => {
-              const lineTotal = Number(line.quantity || 1) * Number(line.unit_charges || 0) + Number(line.extra_charges || 0)
+              const lineTotal = Number(line.quantity || 1) * Number(line.unit_charges || 0)
               return (
-                <div key={idx} className="mobile-line-card">
-                  <div className="mobile-line-head">
-                    <span style={{ fontWeight: 700, fontSize: 13 }}>Service #{idx + 1}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span className="badge badge-blue tabular" style={{ fontSize: 12 }}>{formatINR(lineTotal)}</span>
+                <div
+                  key={idx}
+                  style={{
+                    border: '1px solid var(--border)',
+                    borderRadius: 10,
+                    padding: 12,
+                    background: 'var(--surface-warm)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--ink-muted)' }}>
+                      {lines.length > 1 ? `Service #${idx + 1}` : 'Service Item'}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span className="tabular" style={{ fontWeight: 700, fontSize: 15, color: 'var(--accent)' }}>
+                        {formatINR(lineTotal)}
+                      </span>
                       {lines.length > 1 && (
-                        <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '4px 6px', minHeight: 28 }} onClick={() => removeLine(idx)} aria-label="Remove service row">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 6px', minHeight: 28 }}
+                          onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
+                          aria-label="Remove service"
+                        >
                           <Trash2 size={14} color="var(--danger)" />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <div className="mobile-line-body">
-                    <div className="field">
+                  <div className="entry-grid">
+                    <div className="field mobile-span-2 col-span-2">
                       <label className="label">Service <span className="req">*</span></label>
                       <select
-                        className="select select-sm"
+                        className="select"
                         required={line.service_id !== '__custom__'}
                         value={line.service_id}
-                        onChange={(e) => handleLineServiceChange(idx, e.target.value)}
+                        onChange={(e) => handleServiceSelect(idx, e.target.value)}
                       >
-                        <option value="">Select service...</option>
+                        <option value="">-- Choose Service --</option>
                         {services.map((s) => (
                           <option key={s.id} value={s.id}>
-                            {s.name} ({formatINR(s.charges)})
+                            {s.name} — {formatINR(s.charges)}
                           </option>
                         ))}
-                        <option value="__custom__">Custom / Manual Service...</option>
+                        <option value="__custom__">Other (Type Custom Service)</option>
                       </select>
                       {line.service_id === '__custom__' && (
                         <input
-                          className="input input-sm"
+                          className="input"
                           style={{ marginTop: 6 }}
                           required
-                          placeholder="Type service name..."
+                          placeholder="Enter service name..."
                           value={line.service_name}
                           onChange={(e) => updateLine(idx, { service_name: e.target.value })}
                         />
                       )}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '0.65fr 1.15fr 1.15fr', gap: 8 }}>
-                      <div className="field">
-                        <label className="label">Qty</label>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={1}
-                          className="input input-sm tabular"
-                          value={line.quantity}
-                          onChange={(e) => updateLine(idx, { quantity: e.target.value })}
-                        />
-                      </div>
-                      <div className="field">
-                        <label className="label">Charges ₹</label>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          min={0}
-                          step="0.01"
-                          className="input input-sm tabular"
-                          value={line.unit_charges}
-                          onChange={(e) => updateLine(idx, { unit_charges: e.target.value })}
-                        />
-                      </div>
-                      <div className="field">
-                        <label className="label">Extra ₹</label>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          min={0}
-                          step="0.01"
-                          className="input input-sm tabular"
-                          value={line.extra_charges}
-                          onChange={(e) => updateLine(idx, { extra_charges: e.target.value })}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mobile-record-grid">
-                      <div className="field">
-                        <label className="label">Ref / Ack No.</label>
-                        <input
-                          className="input input-sm mono"
-                          placeholder="Ack #"
-                          value={line.reference_no}
-                          onChange={(e) => updateLine(idx, { reference_no: e.target.value })}
-                        />
-                      </div>
-                      <div className="field">
-                        <label className="label">Status</label>
-                        <select
-                          className="select select-sm"
-                          value={line.status}
-                          onChange={(e) => updateLine(idx, { status: e.target.value })}
-                        >
-                          <option value="pending">Pending</option>
-                          <option value="in_progress">In Progress</option>
-                          <option value="completed">Completed</option>
-                          <option value="delivered">Delivered</option>
-                        </select>
-                      </div>
+                    <div className="field">
+                      <label className="label">Charges (₹) <span className="req">*</span></label>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step="0.01"
+                        required
+                        className="input tabular"
+                        value={line.unit_charges}
+                        onChange={(e) => updateLine(idx, { unit_charges: e.target.value })}
+                      />
                     </div>
 
                     <div className="field">
+                      <label className="label">Qty</label>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        className="input tabular"
+                        value={line.quantity}
+                        onChange={(e) => updateLine(idx, { quantity: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="field mobile-span-2 col-span-2">
+                      <label className="label">Ref / Acknowledgement No. (Optional)</label>
+                      <input
+                        className="input input-sm mono"
+                        placeholder="e.g. ACK-1024"
+                        value={line.reference_no}
+                        onChange={(e) => updateLine(idx, { reference_no: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="field mobile-span-2 col-span-2">
+                      <label className="label">Remarks (Optional)</label>
                       <input
                         className="input input-sm"
-                        placeholder="Remarks (optional)"
+                        placeholder="Any notes for receipt"
                         value={line.remarks}
                         onChange={(e) => updateLine(idx, { remarks: e.target.value })}
                       />
@@ -966,28 +723,55 @@ export default function DataEntryPage({ onNavigate }) {
                 </div>
               )
             })}
-            <button type="button" className="btn btn-secondary btn-sm" style={{ width: '100%' }} onClick={addLine}>
-              <Plus size={14} /> Add Another Service
-            </button>
           </div>
         </div>
 
-        {/* SECTION 3: BILLING & SUBMIT */}
-        <div className="summary-strip">
-          <div className="billing-strip-controls">
-            <label className="col-span-full" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={createBill}
-                onChange={(e) => setCreateBill(e.target.checked)}
-              />
-              Generate Bill &amp; PDF Receipt Now
-            </label>
+        {/* STEP 3: PAYMENT & SAVE */}
+        <div className="sheet-card">
+          <div className="sheet-head">
+            <div className="sheet-head-title">
+              <span className="badge badge-blue">Step 3</span>
+              <span>Payment &amp; Receipt</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowTaxDisc((v) => !v)}
+            >
+              {showTaxDisc ? 'Hide Discount / GST' : '+ Discount / GST'}
+            </button>
+          </div>
 
-            {createBill && (
-              <>
-                <div className="field" style={{ minWidth: 80 }}>
-                  <span className="label">Discount ₹</span>
+          <div className="sheet-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <label className="label" style={{ display: 'block', marginBottom: 6 }}>How did the client pay?</label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {[
+                  { id: 'upi', label: 'UPI / GPay' },
+                  { id: 'cash', label: 'Cash' },
+                  { id: 'card', label: 'Card' },
+                  { id: 'bank_transfer', label: 'Bank' },
+                  { id: 'unpaid', label: 'Pay Later (Unpaid)' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`btn btn-sm ${paymentMode === opt.id ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => {
+                      setPaymentMode(opt.id)
+                      setPaidOverride('')
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {showTaxDisc && (
+              <div className="entry-grid">
+                <div className="field">
+                  <label className="label">Discount (₹)</label>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -998,8 +782,8 @@ export default function DataEntryPage({ onNavigate }) {
                     onChange={(e) => setDiscountAmount(e.target.value)}
                   />
                 </div>
-                <div className="field" style={{ minWidth: 74 }}>
-                  <span className="label">GST %</span>
+                <div className="field">
+                  <label className="label">GST (%)</label>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -1011,211 +795,126 @@ export default function DataEntryPage({ onNavigate }) {
                     onChange={(e) => setTaxPct(e.target.value)}
                   />
                 </div>
-                <div className="field" style={{ minWidth: 112 }}>
-                  <span className="label">Payment Mode</span>
-                  <select
-                    className="select select-sm"
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                  >
-                    <option value="upi">UPI</option>
-                    <option value="cash">Cash</option>
-                    <option value="card">Card</option>
-                    <option value="bank_transfer">Bank Transfer</option>
-                  </select>
-                </div>
-                <div className="field" style={{ minWidth: 170 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                    <span className="label">Paid ₹</span>
-                    <span style={{ display: 'inline-flex', gap: 4 }}>
-                      <button type="button" className="btn btn-ghost" style={{ padding: '1px 5px', minHeight: 18, fontSize: 10.5 }} onClick={() => setPaidAmount(String(netTotal))}>Full</button>
-                      <button type="button" className="btn btn-ghost" style={{ padding: '1px 5px', minHeight: 18, fontSize: 10.5 }} onClick={() => setPaidAmount('0')}>Unpaid</button>
-                    </span>
+                {paymentMode !== 'unpaid' && (
+                  <div className="field">
+                    <label className="label">Paid Now (₹)</label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="0.01"
+                      placeholder={String(netTotal)}
+                      className="input input-sm tabular"
+                      value={paidOverride}
+                      onChange={(e) => setPaidOverride(e.target.value)}
+                    />
                   </div>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    step="0.01"
-                    placeholder={String(netTotal)}
-                    className="input input-sm tabular"
-                    value={paidAmount}
-                    onChange={(e) => setPaidAmount(e.target.value)}
-                  />
-                </div>
-                <div className="field col-span-full" style={{ flex: '1 1 170px' }}>
-                  <span className="label">Receipt Note</span>
+                )}
+                <div className="field">
+                  <label className="label">Receipt Note</label>
                   <input
                     className="input input-sm"
-                    placeholder="Optional receipt note..."
+                    placeholder="Optional note"
                     value={billNotes}
                     onChange={(e) => setBillNotes(e.target.value)}
                   />
                 </div>
-              </>
+              </div>
             )}
-          </div>
 
-          <div className="billing-strip-submit">
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                Subtotal {formatINR(subtotal)}
-                {createBill && ` • Paid ${formatINR(effectivePaid)}`}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+                paddingTop: 10,
+                borderTop: '1px solid var(--border)',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                  {paymentMode === 'unpaid' ? 'Balance Due' : `Paid via ${paymentMode.toUpperCase().replace('_', ' ')}`}
+                </div>
+                <div className="tabular" style={{ fontSize: 22, fontWeight: 700 }}>
+                  Total: {formatINR(netTotal)}
+                </div>
               </div>
-              <div className="tabular" style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>
-                Net: {formatINR(createBill ? netTotal : subtotal)}
-              </div>
+              <button type="submit" className="btn btn-primary" style={{ minWidth: 210 }} disabled={saving}>
+                <CheckCircle2 size={16} />
+                {saving ? 'Saving...' : 'Save & Create Receipt'}
+              </button>
             </div>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
-              <Save size={16} />
-              {saving ? 'Saving...' : createBill ? 'Save Entry & Bill' : 'Save Entry Only'}
-            </button>
           </div>
         </div>
       </form>
 
-      {/* LIVE REGISTER */}
+      {/* SIMPLE RECENT ENTRIES LIST */}
       <div className="sheet-card">
         <div className="sheet-head">
           <div className="sheet-head-title">
-            <span>Recent Data Entry Register</span>
-            <span className="badge badge-slate">{entries.length} records</span>
+            <span>Recent Entries</span>
+            <span className="badge badge-slate">{entries.length}</span>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: '1 1 260px', justifyContent: 'flex-end' }}>
-            <div className="search-box" style={{ flex: '1 1 200px', maxWidth: 320 }}>
-              <Search size={14} style={{ position: 'absolute', left: 9, top: 11, color: 'var(--ink-muted)' }} />
-              <input
-                className="input input-sm search-input"
-                placeholder="Search client, mobile, Aadhaar, ref..."
-                value={regQuery}
-                onChange={(e) => setRegQuery(e.target.value)}
-              />
-            </div>
-            <select
-              className="select select-sm"
-              style={{ width: 'auto', minWidth: 140 }}
-              value={regStatus}
-              onChange={(e) => setRegStatus(e.target.value)}
-            >
-              <option value="">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
-              <option value="delivered">Delivered</option>
-            </select>
+          <div className="search-box" style={{ flex: '1 1 200px', maxWidth: 300 }}>
+            <Search size={14} style={{ position: 'absolute', left: 9, top: 11, color: 'var(--ink-muted)' }} />
+            <input
+              className="input input-sm search-input"
+              placeholder="Search name, mobile, bill #..."
+              value={regQuery}
+              onChange={(e) => setRegQuery(e.target.value)}
+            />
           </div>
         </div>
 
-        {/* Desktop Register Table */}
         <div className="table-wrap desktop-only">
           <table>
             <thead>
               <tr>
-                <th>Entry # / Date</th>
-                <th>Client Details</th>
-                <th>Service &amp; Ref No.</th>
-                <th style={{ textAlign: 'right' }}>Charges</th>
-                <th>Work Status</th>
-                <th>Bill / Payment</th>
-                <th style={{ textAlign: 'right' }}>Receipt &amp; Actions</th>
+                <th>Client</th>
+                <th>Service</th>
+                <th>Date / Bill #</th>
+                <th style={{ textAlign: 'right' }}>Amount</th>
+                <th style={{ textAlign: 'right' }}>Receipt</th>
               </tr>
             </thead>
             <tbody>
               {loadingList ? (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>Loading data entries...</td></tr>
+                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 20, color: 'var(--ink-muted)' }}>Loading...</td></tr>
               ) : entries.length === 0 ? (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--ink-muted)' }}>No data entries match your filter.</td></tr>
+                <tr><td colSpan={5} style={{ textAlign: 'center', padding: 20, color: 'var(--ink-muted)' }}>No entries yet.</td></tr>
               ) : (
-                entries.map((ent) => (
+                entries.slice(0, 20).map((ent) => (
                   <tr key={ent.id}>
                     <td>
-                      <div className="mono" style={{ fontWeight: 700, fontSize: 12.5 }}>{ent.entry_number}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{ent.entry_date}</div>
-                    </td>
-                    <td>
                       <div style={{ fontWeight: 600 }}>{ent.client_name}</div>
-                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                        {ent.client_mobile}
-                        {ent.client_aadhar ? ` • ${formatAadhaar(ent.client_aadhar, true)}` : ''}
-                      </div>
+                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{ent.client_mobile}</div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 500 }}>{ent.service_name} {ent.quantity > 1 ? `×${ent.quantity}` : ''}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                        {ent.reference_no ? <span className="mono">Ref: {ent.reference_no}</span> : 'No ref'}
-                        {ent.remarks ? ` • ${ent.remarks}` : ''}
-                      </div>
-                    </td>
-                    <td className="tabular" style={{ textAlign: 'right', fontWeight: 700 }}>
-                      {formatINR(ent.total_charges)}
+                      <div>{ent.service_name} {ent.quantity > 1 ? `×${ent.quantity}` : ''}</div>
+                      {ent.reference_no && <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>Ref: {ent.reference_no}</div>}
                     </td>
                     <td>
-                      <select
-                        className="select select-sm"
-                        style={{ width: 128 }}
-                        value={ent.status}
-                        onChange={(e) => handleStatusChange(ent.id, e.target.value)}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    </td>
-                    <td>
-                      {ent.bill_id ? (
-                        <div>
-                          <div className="mono" style={{ fontSize: 12, fontWeight: 600 }}>{ent.bill_number}</div>
-                          <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : ent.payment_status === 'void' ? 'badge-danger' : 'badge-amber'}`}>
-                            {ent.payment_status}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="badge badge-slate">Unbilled</span>
+                      <div style={{ fontSize: 12 }}>{ent.entry_date}</div>
+                      {ent.bill_number && (
+                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : 'badge-amber'}`}>
+                          {ent.bill_number} • {ent.payment_status}
+                        </span>
                       )}
                     </td>
+                    <td className="tabular" style={{ textAlign: 'right', fontWeight: 700 }}>{formatINR(ent.total_charges)}</td>
                     <td style={{ textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {ent.bill_id ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => downloadBillPDF(ent.bill_id, ent.bill_number)}
-                              title="Download PDF Receipt"
-                            >
-                              <Download size={13} /> PDF
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => openBillModal(ent.bill_id)}
-                              title="Preview / Print Receipt"
-                            >
-                              <Printer size={13} />
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-emerald btn-sm"
-                              onClick={() => createBillFromEntry(ent)}
-                            >
-                              <Receipt size={13} /> Bill Now
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={() => handleDeleteEntry(ent.id)}
-                              title="Delete unbilled entry"
-                            >
-                              <Trash2 size={13} color="var(--danger)" />
-                            </button>
-                          </>
-                        )}
-                      </div>
+                      {ent.bill_id && (
+                        <div style={{ display: 'inline-flex', gap: 6 }}>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadBillPDF(ent.bill_id, ent.bill_number)}>
+                            <Download size={13} /> PDF
+                          </button>
+                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => openBillModal(ent.bill_id)}>
+                            <Printer size={13} />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -1224,87 +923,40 @@ export default function DataEntryPage({ onNavigate }) {
           </table>
         </div>
 
-        {/* Mobile Register Cards */}
         <div className="mobile-only">
           <div className="mobile-cards-list">
             {loadingList ? (
-              <div style={{ textAlign: 'center', padding: 18, color: 'var(--ink-muted)' }}>Loading data entries...</div>
+              <div style={{ textAlign: 'center', padding: 16, color: 'var(--ink-muted)' }}>Loading...</div>
             ) : entries.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: 18, color: 'var(--ink-muted)' }}>No data entries match your filter.</div>
+              <div style={{ textAlign: 'center', padding: 16, color: 'var(--ink-muted)' }}>No entries yet.</div>
             ) : (
-              entries.map((ent) => (
+              entries.slice(0, 20).map((ent) => (
                 <div key={ent.id} className="mobile-record-card">
                   <div className="mobile-record-head">
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 14.5 }}>{ent.client_name}</div>
-                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                        {ent.client_mobile} {ent.client_aadhar ? `• ${formatAadhaar(ent.client_aadhar, true)}` : ''}
-                      </div>
+                      <div style={{ fontWeight: 700 }}>{ent.client_name}</div>
+                      <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{ent.client_mobile} • {ent.entry_date}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div className="tabular" style={{ fontWeight: 700, fontSize: 15 }}>{formatINR(ent.total_charges)}</div>
-                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{ent.entry_number}</div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 13.5 }}>{ent.service_name} {ent.quantity > 1 ? `×${ent.quantity}` : ''}</div>
-                    <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                      {ent.entry_date} {ent.reference_no ? `• Ref: ${ent.reference_no}` : ''}
-                    </div>
-                  </div>
-
-                  <div className="mobile-record-grid" style={{ alignItems: 'center' }}>
-                    <div className="field">
-                      <label className="label">Work Status</label>
-                      <select
-                        className="select select-sm"
-                        value={ent.status}
-                        onChange={(e) => handleStatusChange(ent.id, e.target.value)}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    </div>
-                    <div className="field">
-                      <label className="label">Billing</label>
-                      {ent.bill_id ? (
-                        <div>
-                          <div className="mono" style={{ fontSize: 11.5, fontWeight: 600 }}>{ent.bill_number}</div>
-                          <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : ent.payment_status === 'void' ? 'badge-danger' : 'badge-amber'}`}>
-                            {ent.payment_status}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="badge badge-slate">Unbilled</span>
+                      <div className="tabular" style={{ fontWeight: 700 }}>{formatINR(ent.total_charges)}</div>
+                      {ent.bill_number && (
+                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : 'badge-amber'}`}>
+                          {ent.payment_status}
+                        </span>
                       )}
                     </div>
                   </div>
-
-                  <div className="mobile-record-actions">
-                    {ent.bill_id ? (
-                      <>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadBillPDF(ent.bill_id, ent.bill_number)}>
-                          <Download size={14} /> Download PDF
-                        </button>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openBillModal(ent.bill_id)}>
-                          <Printer size={14} /> Preview
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button type="button" className="btn btn-emerald btn-sm" onClick={() => createBillFromEntry(ent)}>
-                          <Receipt size={14} /> Bill Now
-                        </button>
-                        <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteEntry(ent.id)}>
-                          <Trash2 size={14} /> Delete
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  <div style={{ fontSize: 13 }}>{ent.service_name} {ent.quantity > 1 ? `×${ent.quantity}` : ''}</div>
+                  {ent.bill_id && (
+                    <div className="mobile-record-actions">
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadBillPDF(ent.bill_id, ent.bill_number)}>
+                        <Download size={13} /> Download PDF
+                      </button>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => openBillModal(ent.bill_id)}>
+                        <Printer size={13} /> Print / Feedback
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))
             )}

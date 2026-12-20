@@ -201,7 +201,7 @@ code {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
-  padding: 11px 24px;
+  padding: 11px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -221,10 +221,13 @@ code {
 }
 
 .content-wrap {
-  padding: 20px 24px 48px;
-  max-width: 1380px;
+  padding: 18px 20px 44px;
   width: 100%;
-  margin: 0 auto;
+  max-width: none;
+}
+
+.page-shell {
+  width: 100%;
 }
 
 /* Page Header */
@@ -1124,7 +1127,8 @@ tbody tr:last-child td {
   .mobile-record-actions .btn {
     flex: 1 1 auto;
   }
-  .grid-4 {
+  .grid-4,
+  .dash-counters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }

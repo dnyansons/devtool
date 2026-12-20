@@ -28,23 +28,6 @@ export default function AuthPage() {
     }
   }
 
-  const demoLogin = async (email, password) => {
-    setBusy(true)
-    setError('')
-    try {
-      const res = await apiRequest('/api/auth/login', {
-        method: 'POST',
-        auth: false,
-        body: { email, password },
-      })
-      applySession(res)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
     <div className="auth-shell">
       <div className="auth-hero">
@@ -141,32 +124,6 @@ export default function AuthPage() {
               {busy ? 'Signing in...' : 'Sign In to Data Entry Desk'}
             </button>
           </form>
-
-          <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', marginBottom: 8 }}>
-              Quick Demo Login (Password: kreport123)
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                style={{ flex: 1 }}
-                disabled={busy}
-                onClick={() => demoLogin('admin@kreport.in', 'kreport123')}
-              >
-                Admin (admin@kreport.in)
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                style={{ flex: 1 }}
-                disabled={busy}
-                onClick={() => demoLogin('operator@kreport.in', 'kreport123')}
-              >
-                Operator
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

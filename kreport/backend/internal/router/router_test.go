@@ -378,5 +378,20 @@ func TestDataEntryBatchBillingPDFReceiptReportsAndFeedback(t *testing.T) {
 	if dupAadhar.Code != http.StatusConflict {
 		t.Fatalf("expected 409 duplicate aadhaar, got %d: %s", dupAadhar.Code, dupAadhar.Body.String())
 	}
+
+	// 7. Dashboard counters and trend graphs
+	dashRec := env.do(t, http.MethodGet, "/api/dashboard?days=14", tok, nil)
+	if dashRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 dashboard, got %d: %s", dashRec.Code, dashRec.Body.String())
+	}
+	dash := decodeJSON(t, dashRec)
+	counters := dash["counters"].(map[string]interface{})
+	if int(counters["total_clients"].(float64)) < 6 {
+		t.Fatalf("expected at least 6 clients in dashboard counters, got %v", counters["total_clients"])
+	}
+	trend := dash["trend"].([]interface{})
+	if len(trend) != 14 {
+		t.Fatalf("expected 14 trend days, got %d", len(trend))
+	}
 }
 
