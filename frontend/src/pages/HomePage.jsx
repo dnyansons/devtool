@@ -25,7 +25,7 @@ import {
   Landmark,
   Truck,
   Quote,
-  Scissors,
+  Layers,
 } from 'lucide-react';
 import {
   COMPANY_SERVICES,
@@ -37,7 +37,7 @@ import {
   CLIENT_TESTIMONIALS,
   FLAGSHIP_PRODUCTS,
 } from '../data/catalog';
-import ProductShowcaseCard from '../components/ProductShowcaseCard';
+import ProductCarousel from '../components/ProductCarousel';
 
 const QUICK_TOOL_ICONS = {
   json: Braces,
@@ -723,7 +723,7 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
         </div>
       </section>
 
-      {/* Our Product: DnyansonsDesk (Salon Desk) */}
+      {/* Our Products: KReport & DnyansonsDesk (Salon Desk) */}
       <section id="our-product" className="company-section" style={{ paddingTop: 10, paddingBottom: 12 }}>
         <div data-reveal className="company-section-header home-reveal">
           <div>
@@ -733,18 +733,18 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: 'rgba(219, 39, 119, 0.14)',
-                color: '#db2777',
-                border: '1px solid rgba(219, 39, 119, 0.28)',
+                background: 'rgba(37, 99, 235, 0.14)',
+                color: '#2563eb',
+                border: '1px solid rgba(37, 99, 235, 0.28)',
               }}
             >
-              <Scissors size={12} /> OUR PRODUCT
+              <Layers size={12} /> OUR PRODUCTS
             </span>
             <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800, letterSpacing: '-0.015em' }}>
-              Our Product: DnyansonsDesk (Salon Desk)
+              Our Products: KReport &amp; DnyansonsDesk
             </h2>
-            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 660 }}>
-              In-house multi-tenant SaaS built by Dnyansons with Go, React &amp; SQLite — powering salon appointments, GST billing, and staff commissions.
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13, maxWidth: 680 }}>
+              In-house business software built by Dnyansons with Go, React &amp; SQLite — featuring KReport (Client Desk, Billing &amp; A4 PDF Receipts) and DnyansonsDesk (Salon Desk).
             </p>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => onNavigate({ page: 'services' })}>
@@ -752,9 +752,12 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
           </button>
         </div>
 
-        {FLAGSHIP_PRODUCTS.map((prod) => (
-          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} showReveal />
-        ))}
+        <ProductCarousel
+          products={FLAGSHIP_PRODUCTS}
+          defaultProductId="kreport"
+          onNavigate={onNavigate}
+          showReveal
+        />
       </section>
 
       {/* Bottom Consultation CTA Banner with Flat-Vector Illustration */}

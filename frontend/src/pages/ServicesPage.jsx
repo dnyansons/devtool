@@ -9,10 +9,9 @@ import {
   MessageSquare,
   ShieldCheck,
   Sparkles,
-  Scissors,
 } from 'lucide-react';
 import { COMPANY_SERVICES, ENGINEERING_PROCESS, FLAGSHIP_PRODUCTS } from '../data/catalog';
-import ProductShowcaseCard from '../components/ProductShowcaseCard';
+import ProductCarousel from '../components/ProductCarousel';
 
 const SERVICE_ICONS = {
   'web-apps': Code2,
@@ -178,22 +177,24 @@ export default function ServicesPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* Our Product: DnyansonsDesk (Salon Desk) */}
+      {/* Our Products: KReport & DnyansonsDesk */}
       <section className="company-section" style={{ paddingTop: 10 }}>
         <div className="company-section-header">
           <div>
             <span className="badge badge-accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <Scissors size={12} /> OUR PRODUCT
+              <Layers size={12} /> OUR PRODUCTS
             </span>
             <h2 style={{ margin: '6px 0 4px 0', fontSize: 16, fontWeight: 800 }}>
-              DnyansonsDesk (Salon Desk) — Multi-Tenant Salon Management SaaS
+              KReport &amp; DnyansonsDesk — In-House SaaS Products
             </h2>
           </div>
         </div>
 
-        {FLAGSHIP_PRODUCTS.map((prod) => (
-          <ProductShowcaseCard key={prod.id} product={prod} onNavigate={onNavigate} />
-        ))}
+        <ProductCarousel
+          products={FLAGSHIP_PRODUCTS}
+          defaultProductId="kreport"
+          onNavigate={onNavigate}
+        />
       </section>
 
       {/* Engagement Models */}

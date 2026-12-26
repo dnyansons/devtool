@@ -386,7 +386,7 @@ func TestAdSensePolicyAndSSROutlet(t *testing.T) {
 		path    string
 		snippet string
 	}{
-		{"/", "Custom Web Applications, SaaS Platforms"},
+		{"/", "KReport (Client Desk &amp; Billing)"},
 		{"/privacy-policy", "https://adssettings.google.com/"},
 		{"/tools/json-formatter-validator", "JSON Formatting, Validation"},
 	}

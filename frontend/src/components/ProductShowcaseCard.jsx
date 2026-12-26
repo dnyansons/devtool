@@ -1,15 +1,33 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, MessageCircle, Scissors } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileSpreadsheet, Layers, MessageCircle, Scissors } from 'lucide-react';
+
+const PRODUCT_ICONS = {
+  'file-spreadsheet': FileSpreadsheet,
+  scissors: Scissors,
+};
 
 /**
  * Shared SaaS product showcase card with responsive product screenshot preview.
  */
-export default function ProductShowcaseCard({ product, onNavigate, showReveal = false }) {
+export default function ProductShowcaseCard({
+  product,
+  onNavigate,
+  showReveal = false,
+  isActive = true,
+}) {
+  const Icon = PRODUCT_ICONS[product.icon] || Layers;
+  const accent = product.accent || '#db2777';
+  const accentBg = product.accentBg || 'rgba(219, 39, 119, 0.14)';
+  const accentBorder = product.accentBorder || 'rgba(219, 39, 119, 0.30)';
+  const barTint = product.barTint || 'rgba(219, 39, 119, 0.06)';
+  const tabStop = isActive ? undefined : -1;
+
   return (
     <div
       data-reveal={showReveal ? '' : undefined}
       className={showReveal ? 'service-card home-reveal' : 'service-card'}
-      style={{ gap: 14, borderColor: 'rgba(219, 39, 119, 0.32)' }}
+      style={{ gap: 14, borderColor: accentBorder }}
+      aria-hidden={!isActive}
     >
       <div className="product-showcase-grid">
         {/* Left: Product overview, highlights, plans & stack */}
@@ -20,16 +38,16 @@ export default function ProductShowcaseCard({ product, onNavigate, showReveal = 
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                background: 'rgba(219, 39, 119, 0.14)',
-                border: '1px solid rgba(219, 39, 119, 0.28)',
-                color: '#db2777',
+                background: accentBg,
+                border: `1px solid ${accentBorder}`,
+                color: accent,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <Scissors size={18} />
+              <Icon size={18} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -37,9 +55,9 @@ export default function ProductShowcaseCard({ product, onNavigate, showReveal = 
                 <span
                   className="badge"
                   style={{
-                    background: 'rgba(219, 39, 119, 0.14)',
-                    color: '#db2777',
-                    border: '1px solid rgba(219, 39, 119, 0.24)',
+                    background: accentBg,
+                    color: accent,
+                    border: `1px solid ${accentBorder}`,
                   }}
                 >
                   {product.badge}
@@ -79,18 +97,18 @@ export default function ProductShowcaseCard({ product, onNavigate, showReveal = 
           </div>
         </div>
 
-        {/* Right: Uploaded product UI screenshot */}
+        {/* Right: Product UI screenshot */}
         {product.previewImage && (
-          <div className="product-preview-frame">
-            <div className="product-preview-bar">
+          <div className="product-preview-frame" style={{ borderColor: accentBorder }}>
+            <div className="product-preview-bar" style={{ background: barTint }}>
               <div className="product-preview-dots" aria-hidden="true">
                 <span style={{ background: '#fb7185' }} />
                 <span style={{ background: '#fbbf24' }} />
                 <span style={{ background: '#34d399' }} />
               </div>
-              <code style={{ fontSize: 11, color: 'var(--text)' }}>/s/your-salon/login</code>
+              <code style={{ fontSize: 11, color: 'var(--text)' }}>{product.previewUrl || '/login'}</code>
               <span className="badge badge-easy" style={{ fontSize: 10 }}>
-                Live Portal UI
+                {product.previewBadge || 'Live UI'}
               </span>
             </div>
             <img
@@ -122,12 +140,14 @@ export default function ProductShowcaseCard({ product, onNavigate, showReveal = 
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-whatsapp btn-sm"
+            tabIndex={tabStop}
           >
-            <MessageCircle size={13} /> WhatsApp for 7-Day Trial
+            <MessageCircle size={13} /> {product.whatsappCtaLabel || 'WhatsApp Demo'}
           </a>
           <button
             type="button"
             className="btn btn-primary btn-sm"
+            tabIndex={tabStop}
             onClick={() =>
               onNavigate({
                 page: 'contact',
@@ -138,10 +158,11 @@ export default function ProductShowcaseCard({ product, onNavigate, showReveal = 
               })
             }
           >
-            Book Live Demo <ArrowRight size={13} />
+            {product.primaryCtaLabel || 'Book Live Demo'} <ArrowRight size={13} />
           </button>
         </div>
       </div>
     </div>
   );
 }
+

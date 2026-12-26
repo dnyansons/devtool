@@ -1404,6 +1404,130 @@ tr:last-child td {
   display: block;
 }
 
+.product-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-carousel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.product-carousel-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.product-carousel-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.product-carousel-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.product-carousel-tab.is-active {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.product-carousel-default-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--green);
+}
+
+.product-carousel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-carousel-arrow {
+  min-width: 32px;
+  padding: 6px 8px;
+}
+
+.product-carousel-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+
+.product-carousel-viewport {
+  overflow: hidden;
+  width: 100%;
+  border-radius: 16px;
+}
+
+.product-carousel-track {
+  display: flex;
+  align-items: stretch;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.product-carousel-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  display: flex;
+}
+
+.product-carousel-slide > .service-card {
+  width: 100%;
+}
+
+.product-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.product-carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.product-carousel-dot.is-active {
+  width: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-carousel-track {
+    transition: none;
+  }
+}
+
 .company-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

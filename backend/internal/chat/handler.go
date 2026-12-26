@@ -231,6 +231,26 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 		}
 	}
 
+	if containsAny(q, "kreport", "client desk", "pdf receipt", "receipt desk", "kyc desk") {
+		return ChatResponse{
+			Topic: "product-kreport",
+			Reply: "KReport is our flagship Client Desk, Data Entry, Billing & Reporting application built with Go, Pure-Go SQLite, and React JS.\n" +
+				"• High-speed keyboard data entry (Ctrl+Enter) with inline client KYC (Aadhaar, PAN, mobile & history)\n" +
+				"• Editable itemized billing (add/remove services, Paid/Partial/Unpaid/Void status) & UPI QR dues\n" +
+				"• 1-click A4 PDF receipts, daily/monthly CSV revenue reports & zero-login shareable feedback links",
+			Suggestions: []string{
+				"Request a KReport demo",
+				"Tell me about DnyansonsDesk Salon Desk",
+				"What custom services does Dnyansons offer?",
+			},
+			Actions: []ChatAction{
+				{Label: "Request KReport Demo", Route: "/contact"},
+				{Label: "WhatsApp for KReport Demo", Href: whatsappURL},
+				{Label: "View Services", Route: "/services"},
+			},
+		}
+	}
+
 	if containsAny(q, "salon", "salondesk", "dnyansonsdesk", "salon desk", "our product", "salon software") {
 		return ChatResponse{
 			Topic: "product-salon",

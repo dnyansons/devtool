@@ -562,13 +562,55 @@ export const CLIENT_TESTIMONIALS = [
 
 export const FLAGSHIP_PRODUCTS = [
   {
+    id: 'kreport',
+    shortLabel: 'KReport Desk',
+    icon: 'file-spreadsheet',
+    accent: '#2563eb',
+    accentBg: 'rgba(37, 99, 235, 0.14)',
+    accentBorder: 'rgba(37, 99, 235, 0.30)',
+    barTint: 'rgba(37, 99, 235, 0.06)',
+    badge: 'OUR PRODUCT · CLIENT DESK & BILLING',
+    name: 'KReport (Client Desk, Billing & PDF Receipts)',
+    tagline: 'High-Speed Counter Data Entry, Client KYC, Editable Billing & Revenue Reports',
+    description:
+      'Our dedicated desk application built with Go, Pure-Go SQLite, and React JS for service centers and consulting offices—combining rapid keyboard-driven data entry (Ctrl+Enter), full Aadhaar/PAN client KYC history, editable itemized billing with 1-click A4 PDF receipts, daily/monthly revenue CSV exports, and shareable client feedback links.',
+    previewImage: '/images/kreport-preview.png',
+    previewUrl: 'kreport.dnyansons.com',
+    previewBadge: 'Live Desk UI',
+    previewAlt:
+      'KReport Client Desk, Billing and Reports operator login preview showing KYC, UPI QR billing, downloadable A4 PDF receipts, and client feedback links',
+    trialSummary: 'Dedicated Subdomain Desk · Editable Billing, PDF Receipts & CSV Reports',
+    highlights: [
+      'Keyboard-friendly Data Entry workbench (Ctrl+Enter) with inline Client KYC (Aadhaar, PAN, mobile & visit history)',
+      'Editable itemized billing (add/edit services, Paid/Partial/Unpaid/Void status), UPI QR & 1-click A4 PDF receipts',
+      'Daily & monthly revenue dashboards, CSV register exports & zero-login shareable client feedback URLs',
+    ],
+    plans: ['Subdomain Desk App', 'Editable Billing & A4 PDFs', 'KYC + Feedback Links'],
+    stacks: ['Go', 'React JS', 'Pure-Go SQLite', 'A4 PDF Engine'],
+    primaryCtaLabel: 'Request KReport Demo',
+    whatsappCtaLabel: 'WhatsApp for KReport Demo',
+    inquiryService: 'KReport — Client Desk, Billing & Reports',
+    inquiryMessage:
+      'Hello Dnyansons Team, I would like a live demo and setup details for KReport (Client Desk, Billing & PDF Receipts).',
+    whatsappDemoUrl:
+      'https://wa.me/918459504084?text=Hello%20Dnyansons%20Team%2C%20I%20would%20like%20a%20live%20demo%20and%20setup%20details%20for%20KReport%20(Client%20Desk%20%26%20Billing).',
+  },
+  {
     id: 'dnyansons-desk',
+    shortLabel: 'Salon Desk',
+    icon: 'scissors',
+    accent: '#db2777',
+    accentBg: 'rgba(219, 39, 119, 0.14)',
+    accentBorder: 'rgba(219, 39, 119, 0.30)',
+    barTint: 'rgba(219, 39, 119, 0.06)',
     badge: 'OUR SAAS PRODUCT · LIVE TRIAL',
     name: 'DnyansonsDesk (Salon Desk)',
     tagline: 'Multi-Tenant Salon Booking, GST/UPI Billing & Staff Commission SaaS',
     description:
       'Our in-house multi-tenant salon management product where every salon gets its own isolated portal URL (/s/<salon-id>/login), Day/Week/Month booking calendar, walk-in customer queue, GST & UPI billing, and automated staff commissions.',
     previewImage: '/images/dnyansons-desk-preview.png',
+    previewUrl: '/s/your-salon/login',
+    previewBadge: 'Live Portal UI',
     previewAlt:
       'DnyansonsDesk Salon Management SaaS live portal interface showing /s/glow-grace/login workspace, 7-day free trial signup, UPI QR payments, and ₹499/mo plans',
     trialSummary: '7-Day Free Trial · Plans from ₹499/mo',
@@ -579,6 +621,8 @@ export const FLAGSHIP_PRODUCTS = [
     ],
     plans: ['Basic ₹499/mo', 'Standard ₹749/mo', 'Premium ₹1,499/mo'],
     stacks: ['Go', 'React JS', 'SQLite', 'Multi-Tenant SaaS'],
+    primaryCtaLabel: 'Book Live Demo',
+    whatsappCtaLabel: 'WhatsApp for 7-Day Trial',
     inquiryService: 'DnyansonsDesk — Salon Management SaaS',
     inquiryMessage:
       'Hello Dnyansons Team, I would like a demo and 7-day free trial setup for DnyansonsDesk (Salon Desk).',
@@ -586,6 +630,3 @@ export const FLAGSHIP_PRODUCTS = [
       'https://wa.me/918459504084?text=Hello%20DnyansonsDesk%20Team%2C%20I%20would%20like%20a%20quick%20demo%20and%207-day%20free%20trial%20for%20my%20salon.',
   },
 ];
-
-
-

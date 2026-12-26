@@ -454,6 +454,18 @@ export default function Layout({
                 <SpaLink
                   route={{
                     page: 'contact',
+                    service: 'KReport — Client Desk, Billing & Reports',
+                    message:
+                      'Hello Dnyansons Team, I would like a live demo and setup details for KReport (Client Desk, Billing & PDF Receipts).',
+                  }}
+                  onNavigate={navClick}
+                  className="company-footer-link"
+                >
+                  KReport (Client Desk SaaS)
+                </SpaLink>
+                <SpaLink
+                  route={{
+                    page: 'contact',
                     service: 'DnyansonsDesk — Salon Management SaaS',
                     message:
                       'Hello Dnyansons Team, I would like a demo and 7-day free trial for DnyansonsDesk (Salon Desk).',

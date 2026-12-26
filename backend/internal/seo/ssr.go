@@ -225,16 +225,16 @@ func (h *Handler) buildSSRFallback(reqPath string, meta metaInfo, found bool) st
 		})
 	case clean == "":
 		writeSection(ssrSection{
-			Heading: "Custom Web Applications, SaaS Platforms & Backend Engineering",
+			Heading: "Custom Web Applications, SaaS Products & Backend Engineering",
 			Paragraphs: []string{
 				"Dnyansons is a software and web engineering studio with over 15 years of production delivery experience across E-Commerce, Multimedia & OTT streaming, Healthcare, FinTech ledgers, Logistics, and EdTech platforms. We build fast, maintainable applications in React, Go, PHP 8, Node.js, and MySQL with complete source code ownership.",
-				"Alongside client software delivery and our multi-tenant salon SaaS product DnyansonsDesk, we publish free daily developer tools, AST-based code and SQL optimization utilities, structured technical study guides, technology comparisons, and interactive programming interview practice.",
+				"Alongside custom software delivery, we build KReport (our client desk, KYC data entry, editable billing, A4 PDF receipt, and revenue reporting app) and DnyansonsDesk (our multi-tenant salon SaaS), plus free daily developer tools, AST code/SQL analyzers, study guides, and interview practice.",
 			},
 			Bullets: []string{
+				"KReport (Client Desk & Billing): Keyboard-first data entry (Ctrl+Enter), Aadhaar/PAN KYC, editable billing, UPI QR, A4 PDF receipts, CSV reports & shareable feedback URLs.",
+				"DnyansonsDesk (Salon Desk): Multi-tenant salon workspaces, appointment booking, GST/UPI billing & staff commissions.",
 				"Custom Web & Application Software: React SPAs, multi-tenant B2B portals, and high-concurrency Go/Node/PHP APIs.",
-				"MySQL Performance Architecture: Composite InnoDB indexing, EXPLAIN query tuning, and safe schema migrations.",
-				"Free Developer Studio: 11 essential utilities (JSON, Base64, JWT, SQL, Regex, Cron, Diff, Hash, UUID, JSON-to-Code) plus 3 AI Code/SQL assistants.",
-				"Learning & Interview Prep: Stack cheatsheets, side-by-side comparisons, and 200+ programming questions.",
+				"Free Developer Studio & Prep: 11 utilities, 3 AI Code/SQL assistants, study guides, comparisons & 200+ interview questions.",
 			},
 		})
 	case clean == "about":

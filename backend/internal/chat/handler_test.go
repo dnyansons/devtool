@@ -22,6 +22,7 @@ func TestGenerateReplyIntents(t *testing.T) {
 		{"What is the pricing and timeline for an MVP?", "pricing-timeline", "/contact", ""},
 		{"Tell me about Dnyansons company and team", "about", "/about", ""},
 		{"Show ecommerce case studies", "case-studies", "/case-studies", ""},
+		{"Tell me about KReport billing and PDF receipts", "product-kreport", "/contact", "https://wa.me/918459504084"},
 		{"Tell me about your DnyansonsDesk salon product", "product-salon", "/contact", "https://wa.me/918459504084"},
 		{"Run a readiness audit scorecard", "audit", "/audit", ""},
 		{"Read your privacy policy", "legal", "/privacy-policy", ""},

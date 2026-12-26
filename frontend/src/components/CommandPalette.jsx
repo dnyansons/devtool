@@ -57,6 +57,18 @@ export default function CommandPalette({
       },
       {
         kind: 'Product',
+        title: 'KReport (Client Desk, Billing & PDF Receipts)',
+        subtitle: 'Client KYC, Ctrl+Enter data entry, editable billing, A4 PDFs & feedback links',
+        action: () =>
+          onNavigate({
+            page: 'contact',
+            service: 'KReport — Client Desk, Billing & Reports',
+            message:
+              'Hello Dnyansons Team, I would like a live demo and setup details for KReport (Client Desk, Billing & PDF Receipts).',
+          }),
+      },
+      {
+        kind: 'Product',
         title: 'DnyansonsDesk (Salon Desk) — Multi-Tenant Salon SaaS',
         subtitle: 'Salon booking, GST/UPI billing & staff commissions · 7-day trial from ₹499/mo',
         action: () =>

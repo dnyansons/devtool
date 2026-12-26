@@ -49,6 +49,14 @@ const QUICK_TEMPLATES = [
       'We would like a security hardening review (auth, headers, SQL safety, rate limits) and MySQL slow-query / index audit for our existing app.',
   },
   {
+    label: 'KReport Demo',
+    service: 'KReport — Client Desk, Billing & Reports',
+    tech_stack: 'React + Go',
+    budget: 'MVP / 2–4 Weeks',
+    message:
+      'Hello Dnyansons Team, I would like a live demo and setup details for KReport (Client Desk, Billing & PDF Receipts).',
+  },
+  {
     label: 'DnyansonsDesk Salon Demo',
     service: 'DnyansonsDesk — Salon Management SaaS',
     tech_stack: 'React + Go',
@@ -473,6 +481,9 @@ export default function ContactPage({
                     ))}
                   </optgroup>
                   <optgroup label="Our SaaS Products">
+                    <option value="KReport — Client Desk, Billing & Reports">
+                      KReport (Client Desk, Billing &amp; PDF Receipts)
+                    </option>
                     <option value="DnyansonsDesk — Salon Management SaaS">
                       DnyansonsDesk (Salon Desk) — Salon SaaS Demo &amp; Trial
                     </option>
