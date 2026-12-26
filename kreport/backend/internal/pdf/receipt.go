@@ -143,12 +143,28 @@ func BuildReceiptPDF(bill models.Bill, center models.CenterProfile) []byte {
 
 	y -= 22
 	items := bill.Items
-	if len(items) > 14 {
-		items = items[:14]
+	extraOverflow := 0
+	if len(items) > 19 {
+		extraOverflow = len(items) - 18
+		items = items[:18]
 	}
 
+	rowH := 24.0
+	itemFont := 9.5
+	if len(items) > 13 {
+		avail := 312.0
+		if extraOverflow > 0 {
+			avail -= 16.0
+		}
+		rowH = math.Floor(avail / float64(len(items)))
+		if rowH < 16.0 {
+			rowH = 16.0
+		}
+		itemFont = 8.5
+	}
+	textDrop := rowH * 0.67
+
 	for idx, it := range items {
-		rowH := 24.0
 		if idx%2 == 1 {
 			setFill(0.985, 0.99, 1.0)
 			drawRect(left+14, y-rowH, width-28, rowH, true, false)
@@ -157,17 +173,22 @@ func BuildReceiptPDF(bill models.Bill, center models.CenterProfile) []byte {
 		drawLine(left+14, y-rowH, right-14, y-rowH)
 
 		setFill(0.1, 0.14, 0.22)
-		drawText(left+22, y-16, "F1", 9.5, fmt.Sprintf("%d", idx+1))
-		drawText(left+42, y-16, "F1", 9.5, truncateText(it.Description, 42))
+		drawText(left+22, y-textDrop, "F1", itemFont, fmt.Sprintf("%d", idx+1))
+		drawText(left+42, y-textDrop, "F1", itemFont, truncateText(it.Description, 42))
 		setFill(0.35, 0.42, 0.52)
-		drawText(left+275, y-16, "F3", 8.5, truncateText(valueOrDash(it.ReferenceNo), 15))
+		drawText(left+275, y-textDrop, "F3", itemFont-1, truncateText(valueOrDash(it.ReferenceNo), 15))
 		setFill(0.1, 0.14, 0.22)
-		drawRightText(left+372, y-16, "F3", 9.5, fmt.Sprintf("%d", it.Qty))
+		drawRightText(left+372, y-textDrop, "F3", itemFont, fmt.Sprintf("%d", it.Qty))
 		rate := it.UnitPrice + it.ExtraCharge
-		drawRightText(left+442, y-16, "F3", 9.5, formatMoneyASCII(rate))
-		drawRightText(right-24, y-16, "F2", 9.5, formatMoneyASCII(it.LineTotal))
+		drawRightText(left+442, y-textDrop, "F3", itemFont, formatMoneyASCII(rate))
+		drawRightText(right-24, y-textDrop, "F2", itemFont, formatMoneyASCII(it.LineTotal))
 
 		y -= rowH
+	}
+	if extraOverflow > 0 {
+		setFill(0.35, 0.42, 0.52)
+		drawText(left+42, y-12, "F1", 8.5, fmt.Sprintf("...and %d more item(s) included in total", extraOverflow))
+		y -= 16
 	}
 
 	// Totals summary block on right

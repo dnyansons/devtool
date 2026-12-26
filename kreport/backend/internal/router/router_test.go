@@ -395,3 +395,169 @@ func TestDataEntryBatchBillingPDFReceiptReportsAndFeedback(t *testing.T) {
 	}
 }
 
+func TestEditBillAddServicesAndChangeStatus(t *testing.T) {
+	env := newTestEnv(t)
+	tok := env.loginAdmin(t)
+
+	// Create a Data Entry + Bill for client 1
+	batchRec := env.do(t, http.MethodPost, "/api/data-entries/batch", tok, map[string]interface{}{
+		"entry_date": "2026-12-20",
+		"client_id":  1,
+		"items": []map[string]interface{}{
+			{
+				"service_id":    1,
+				"service_name":  "Aadhaar Address / Demographic Update",
+				"quantity":      1,
+				"unit_charges":  150,
+				"extra_charges": 0,
+				"reference_no":  "ACK-EDIT-ONE",
+				"status":        "completed",
+			},
+		},
+		"create_bill":    true,
+		"paid_amount":    150,
+		"payment_method": "upi",
+		"bill_notes":     "Initial bill",
+	})
+	if batchRec.Code != http.StatusCreated {
+		t.Fatalf("expected 201 batch, got %d: %s", batchRec.Code, batchRec.Body.String())
+	}
+	batch := decodeJSON(t, batchRec)
+	bill := batch["bill"].(map[string]interface{})
+	billID := int64(bill["id"].(float64))
+	entries := batch["entries"].([]interface{})
+	entID := int64(entries[0].(map[string]interface{})["id"].(float64))
+
+	// Edit bill: update first item, add second service, set partial payment
+	editRec := env.do(t, http.MethodPut, fmt.Sprintf("/api/bills/%d", billID), tok, map[string]interface{}{
+		"client_id":       1,
+		"bill_date":       "2026-12-21",
+		"discount_amount": 0,
+		"tax_pct":         0,
+		"paid_amount":     150,
+		"payment_status":  "partial",
+		"payment_method":  "cash",
+		"notes":           "Added extra service",
+		"items": []map[string]interface{}{
+			{
+				"entry_id":     entID,
+				"service_id":   1,
+				"description":  "Aadhaar Address / Demographic Update",
+				"reference_no": "ACK-EDIT-TWO",
+				"qty":          1,
+				"unit_price":   200,
+				"extra_charge": 0,
+			},
+			{
+				"service_id":   2,
+				"description":  "New PAN Card / Correction",
+				"reference_no": "PAN-998",
+				"qty":          1,
+				"unit_price":   250,
+				"extra_charge": 25,
+			},
+		},
+	})
+	if editRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 edit bill, got %d: %s", editRec.Code, editRec.Body.String())
+	}
+	edited := decodeJSON(t, editRec)["bill"].(map[string]interface{})
+	if edited["total_amount"].(float64) != 475 {
+		t.Fatalf("expected total 475 (200+250+25), got %v", edited["total_amount"])
+	}
+	if edited["paid_amount"].(float64) != 150 || edited["payment_status"] != "partial" {
+		t.Fatalf("expected partial paid 150, got status=%v paid=%v", edited["payment_status"], edited["paid_amount"])
+	}
+	if len(edited["items"].([]interface{})) != 2 {
+		t.Fatalf("expected 2 bill items, got %d", len(edited["items"].([]interface{})))
+	}
+
+	// Verify linked data entry synced to new unit_charges / total_charges / reference_no
+	entList := decodeJSON(t, env.do(t, http.MethodGet, "/api/data-entries?q=ACK-EDIT-TWO", tok, nil))["entries"].([]interface{})
+	if len(entList) != 1 || entList[0].(map[string]interface{})["total_charges"].(float64) != 200 {
+		t.Fatalf("expected linked data_entry synced to 200 with updated ref, got %v", entList)
+	}
+
+	// Verify PDF receipt reflects new service and partial status
+	pdfRec := env.do(t, http.MethodGet, fmt.Sprintf("/api/bills/%d/receipt.pdf", billID), tok, nil)
+	if pdfRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 PDF after edit, got %d", pdfRec.Code)
+	}
+	pdfText := pdfRec.Body.String()
+	if !strings.Contains(pdfText, "New PAN Card") || !strings.Contains(pdfText, "STATUS: PARTIAL") {
+		t.Fatalf("updated PDF receipt missing added service or PARTIAL status")
+	}
+
+	// Quick status changes via PATCH /api/bills/{id}/payment: partial -> paid -> unpaid -> void -> paid
+	for _, tc := range []struct {
+		body       map[string]interface{}
+		wantStatus string
+		wantPaid   float64
+	}{
+		{map[string]interface{}{"payment_status": "paid", "payment_method": "upi"}, "paid", 475},
+		{map[string]interface{}{"payment_status": "unpaid"}, "unpaid", 0},
+		{map[string]interface{}{"payment_status": "void"}, "void", 0},
+		{map[string]interface{}{"payment_status": "paid", "payment_method": "card"}, "paid", 475},
+	} {
+		rec := env.do(t, http.MethodPatch, fmt.Sprintf("/api/bills/%d/payment", billID), tok, tc.body)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status patch %v failed (%d): %s", tc.body, rec.Code, rec.Body.String())
+		}
+		got := decodeJSON(t, rec)["bill"].(map[string]interface{})
+		if got["payment_status"] != tc.wantStatus || got["paid_amount"].(float64) != tc.wantPaid {
+			t.Fatalf("expected status=%s paid=%.0f, got status=%v paid=%v", tc.wantStatus, tc.wantPaid, got["payment_status"], got["paid_amount"])
+		}
+	}
+
+	// Verify entry was re-linked after unvoiding
+	entAfterUnvoid := decodeJSON(t, env.do(t, http.MethodGet, "/api/data-entries?q=ACK-EDIT-TWO", tok, nil))["entries"].([]interface{})
+	if len(entAfterUnvoid) != 1 || entAfterUnvoid[0].(map[string]interface{})["bill_id"] == nil {
+		t.Fatalf("expected linked data_entry bill_id restored after unvoid, got %v", entAfterUnvoid)
+	}
+
+	// Remove linked entry item and add 16 custom services -> verify entry unlinked and PDF scales cleanly
+	manyItems := make([]map[string]interface{}, 0, 16)
+	for i := 1; i <= 16; i++ {
+		manyItems = append(manyItems, map[string]interface{}{
+			"description": fmt.Sprintf("Extra Filing Service #%d", i),
+			"qty":         1,
+			"unit_price":  50,
+		})
+	}
+	removeLinkedRec := env.do(t, http.MethodPut, fmt.Sprintf("/api/bills/%d", billID), tok, map[string]interface{}{
+		"client_id":      1,
+		"payment_status": "paid",
+		"payment_method": "upi",
+		"items":          manyItems,
+	})
+	if removeLinkedRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 editing bill with 16 items, got %d: %s", removeLinkedRec.Code, removeLinkedRec.Body.String())
+	}
+	entAfterRemove := decodeJSON(t, env.do(t, http.MethodGet, "/api/data-entries?q=ACK-EDIT-TWO", tok, nil))["entries"].([]interface{})
+	if len(entAfterRemove) != 1 || entAfterRemove[0].(map[string]interface{})["bill_id"] != nil {
+		t.Fatalf("expected data_entry bill_id cleared when removed from bill, got %v", entAfterRemove)
+	}
+	pdfMany := env.do(t, http.MethodGet, fmt.Sprintf("/api/bills/%d/receipt.pdf", billID), tok, nil)
+	if pdfMany.Code != http.StatusOK || !strings.Contains(pdfMany.Body.String(), "Extra Filing Service #16") {
+		t.Fatalf("expected 16-item PDF receipt to contain item 16, got status %d", pdfMany.Code)
+	}
+
+	// Validation: empty items rejected, missing bill returns 404
+	badEdit := env.do(t, http.MethodPut, fmt.Sprintf("/api/bills/%d", billID), tok, map[string]interface{}{
+		"client_id": 1,
+		"items":     []interface{}{},
+	})
+	if badEdit.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for empty items, got %d", badEdit.Code)
+	}
+	notFound := env.do(t, http.MethodPut, "/api/bills/999999", tok, map[string]interface{}{
+		"client_id": 1,
+		"items": []map[string]interface{}{
+			{"description": "Test", "qty": 1, "unit_price": 100},
+		},
+	})
+	if notFound.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown bill, got %d", notFound.Code)
+	}
+}
+

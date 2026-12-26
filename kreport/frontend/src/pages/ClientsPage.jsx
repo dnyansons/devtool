@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { Plus, Search, Pencil, Eye, EyeOff, History, Download, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, Search, Pencil, Eye, EyeOff, History, Download, Trash2, ChevronDown, ChevronUp, Printer } from 'lucide-react'
 import { apiRequest, downloadBillPDF, formatAadhaar, formatINR } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import Modal from '../components/Modal'
+import ReceiptModal from '../components/ReceiptModal'
 
 const emptyClientForm = () => ({
   name: '',
@@ -23,6 +25,7 @@ const emptyClientForm = () => ({
 })
 
 export default function ClientsPage() {
+  const { center } = useAuth()
   const [clients, setClients] = useState([])
   const [query, setQuery] = useState('')
   const [showFullAadhaar, setShowFullAadhaar] = useState(false)
@@ -37,6 +40,7 @@ export default function ClientsPage() {
 
   const [detailData, setDetailData] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  const [previewBill, setPreviewBill] = useState(null)
 
   const load = async (q = query) => {
     setLoading(true)
@@ -433,12 +437,21 @@ export default function ClientsPage() {
                           <tr key={b.id}>
                             <td className="mono">{b.bill_number}</td>
                             <td>{b.bill_date}</td>
-                            <td><span className={`badge ${b.payment_status === 'paid' ? 'badge-sage' : 'badge-amber'}`}>{b.payment_status}</span></td>
+                            <td>
+                              <span className={`badge badge-cap ${b.payment_status === 'paid' ? 'badge-sage' : b.payment_status === 'void' ? 'badge-danger' : 'badge-amber'}`}>
+                                {b.payment_status}
+                              </span>
+                            </td>
                             <td className="tabular" style={{ textAlign: 'right' }}>{formatINR(b.total_amount)}</td>
                             <td style={{ textAlign: 'right' }}>
-                              <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadBillPDF(b.id, b.bill_number)}>
-                                <Download size={12} /> PDF
-                              </button>
+                              <div style={{ display: 'inline-flex', gap: 6 }}>
+                                <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadBillPDF(b.id, b.bill_number)}>
+                                  <Download size={12} /> PDF
+                                </button>
+                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPreviewBill(b)} title="View / Edit Receipt">
+                                  <Printer size={12} /> Edit
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -451,6 +464,18 @@ export default function ClientsPage() {
           )}
         </Modal>
       )}
+
+      <ReceiptModal
+        bill={previewBill}
+        center={center}
+        clients={clients}
+        onClose={() => setPreviewBill(null)}
+        onUpdated={(updated) => {
+          setPreviewBill(updated)
+          if (detailData?.client?.id) openDetail(detailData.client.id)
+          load(query)
+        }}
+      />
     </div>
   )
 }

@@ -898,7 +898,7 @@ export default function DataEntryPage() {
                     <td>
                       <div style={{ fontSize: 12 }}>{ent.entry_date}</div>
                       {ent.bill_number && (
-                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : 'badge-amber'}`}>
+                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : ent.payment_status === 'void' ? 'badge-danger' : 'badge-amber'}`}>
                           {ent.bill_number} • {ent.payment_status}
                         </span>
                       )}
@@ -940,7 +940,7 @@ export default function DataEntryPage() {
                     <div style={{ textAlign: 'right' }}>
                       <div className="tabular" style={{ fontWeight: 700 }}>{formatINR(ent.total_charges)}</div>
                       {ent.bill_number && (
-                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : 'badge-amber'}`}>
+                        <span className={`badge ${ent.payment_status === 'paid' ? 'badge-sage' : ent.payment_status === 'void' ? 'badge-danger' : 'badge-amber'}`}>
                           {ent.payment_status}
                         </span>
                       )}
@@ -953,7 +953,7 @@ export default function DataEntryPage() {
                         <Download size={13} /> Download PDF
                       </button>
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => openBillModal(ent.bill_id)}>
-                        <Printer size={13} /> Print / Feedback
+                        <Printer size={13} /> Print / Edit
                       </button>
                     </div>
                   )}
@@ -964,7 +964,17 @@ export default function DataEntryPage() {
         </div>
       </div>
 
-      <ReceiptModal bill={previewBill} center={center} onClose={() => setPreviewBill(null)} />
+      <ReceiptModal
+        bill={previewBill}
+        center={center}
+        clients={clients}
+        onClose={() => setPreviewBill(null)}
+        onUpdated={(updated) => {
+          setPreviewBill(updated)
+          setLastSaved((prev) => (prev && prev.bill?.id === updated.id ? { ...prev, bill: updated } : prev))
+          loadEntries()
+        }}
+      />
     </div>
   )
 }

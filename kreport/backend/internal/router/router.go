@@ -206,11 +206,14 @@ func New(d Deps) http.Handler {
 			httputil.WriteError(w, http.StatusBadRequest, "INVALID_ID", "Invalid bill ID")
 			return
 		}
-		if r.Method != http.MethodGet {
+		switch r.Method {
+		case http.MethodGet:
+			billH.Get(w, r, id)
+		case http.MethodPut:
+			billH.Update(w, r, id)
+		default:
 			methodNotAllowed(w)
-			return
 		}
-		billH.Get(w, r, id)
 	})))
 
 	// Reports
