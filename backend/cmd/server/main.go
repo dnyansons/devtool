@@ -228,10 +228,10 @@ func resolveDistDir(configured string) string {
 }
 
 func buildContentSecurityPolicy(gaMeasurementID string) string {
-	adScriptSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://partner.googleadservices.com https://adservice.google.com https://www.googletagservices.com https://www.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com"
-	adImgSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com"
-	adConnectSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://csi.gstatic.com https://fundingchoicesmessages.google.com"
-	frameSrc := "'self' https://*.safeframe.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com"
+	adScriptSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://partner.googleadservices.com https://adservice.google.com https://www.googletagservices.com https://www.google.com https://www.gstatic.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.adtrafficquality.google https://fundingchoicesmessages.google.com"
+	adImgSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google.com https://*.google.com https://csi.gstatic.com https://*.gstatic.com"
+	adConnectSrc := "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://csi.gstatic.com https://*.gstatic.com https://www.google.com https://adservice.google.com https://fundingchoicesmessages.google.com"
+	frameSrc := "'self' https://*.safeframe.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://*.adtrafficquality.google https://fundingchoicesmessages.google.com"
 
 	scriptSrc := "'self' 'unsafe-inline' " + adScriptSrc
 	imgSrc := "'self' data: blob: " + adImgSrc

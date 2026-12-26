@@ -363,6 +363,96 @@ func TestAdsTxtEndpoint(t *testing.T) {
 	}
 }
 
+func TestAdSensePolicyAndSSROutlet(t *testing.T) {
+	distDir := t.TempDir()
+	indexHTML := `<!doctype html><html><head>
+    <title>Dnyansons</title>
+    <meta name="google-adsense-account" content="ca-pub-6134201403224343" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6134201403224343" crossorigin="anonymous"></script>
+  </head><body><div id="root"><!--ssr-outlet--><div class="boot-loader">Loading workspace...</div><!--/ssr-outlet--></div></body></html>`
+	if err := os.WriteFile(filepath.Join(distDir, "index.html"), []byte(indexHTML), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := config.Config{
+		DistDir:         distDir,
+		CanonicalOrigin: "https://www.dnyansons.com",
+		AllowedOrigins:  []string{"https://www.dnyansons.com"},
+		CodeRunnerMode:  "mock",
+	}
+	h := buildHandler(cfg, nil, nil)
+
+	contentRoutes := []struct {
+		path    string
+		snippet string
+	}{
+		{"/", "Custom Web Applications, SaaS Platforms"},
+		{"/privacy-policy", "https://adssettings.google.com/"},
+		{"/tools/json-formatter-validator", "JSON Formatting, Validation"},
+	}
+
+	for _, tc := range contentRoutes {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s status = %d, want 200", tc.path, rec.Code)
+		}
+		body := rec.Body.String()
+		if !strings.Contains(body, "adsbygoogle.js") || !strings.Contains(body, "ca-pub-6134201403224343") {
+			t.Fatalf("expected AdSense tags on content route %s", tc.path)
+		}
+		if strings.Contains(body, "Loading workspace...") || strings.Contains(body, "<!--/ssr-outlet-->") {
+			t.Fatalf("expected SSR outlet placeholder to be replaced on %s", tc.path)
+		}
+		if !strings.Contains(body, "<main ") || !strings.Contains(body, "<footer") {
+			t.Fatalf("expected semantic <main> and <footer> on %s", tc.path)
+		}
+		csp := rec.Header().Get("Content-Security-Policy")
+		for _, wantCSP := range []string{"https://www.gstatic.com", "https://adservice.google.com", "https://*.adtrafficquality.google"} {
+			if !strings.Contains(csp, wantCSP) {
+				t.Fatalf("expected %q in CSP header on %s, got %q", wantCSP, tc.path, csp)
+			}
+		}
+		if !strings.Contains(body, tc.snippet) {
+			t.Fatalf("expected snippet %q in SSR output for %s", tc.snippet, tc.path)
+		}
+	}
+
+	noAdRoutes := []struct {
+		path       string
+		wantStatus int
+	}{
+		{"/admin", http.StatusOK},
+		{"/chatbot", http.StatusOK},
+		{"/nonexistent-page-check", http.StatusNotFound},
+	}
+
+	for _, tc := range noAdRoutes {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != tc.wantStatus {
+			t.Fatalf("GET %s status = %d, want %d", tc.path, rec.Code, tc.wantStatus)
+		}
+		body := rec.Body.String()
+		if strings.Contains(body, "adsbygoogle.js") || strings.Contains(body, "ca-pub-6134201403224343") {
+			t.Fatalf("expected AdSense script/meta stripped on %s, got:\n%s", tc.path, body)
+		}
+	}
+
+	robotsReq := httptest.NewRequest(http.MethodGet, "/robots.txt", nil)
+	robotsRec := httptest.NewRecorder()
+	h.ServeHTTP(robotsRec, robotsReq)
+	if robotsRec.Code != http.StatusOK {
+		t.Fatalf("GET /robots.txt status = %d, want 200", robotsRec.Code)
+	}
+	robotsBody := robotsRec.Body.String()
+	if !strings.Contains(robotsBody, "User-agent: Mediapartners-Google") || !strings.Contains(robotsBody, "User-agent: *") {
+		t.Fatalf("unexpected /robots.txt body:\n%s", robotsBody)
+	}
+}
+
 
 
 

@@ -207,7 +207,11 @@ func (h *Handler) requestOrigin(r *http.Request) string {
 func (h *Handler) handleRobots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	_, _ = fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", h.requestOrigin(r))
+	_, _ = fmt.Fprintf(
+		w,
+		"User-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n",
+		h.requestOrigin(r),
+	)
 }
 
 func (h *Handler) handleAdsTxt(w http.ResponseWriter, r *http.Request) {
@@ -353,8 +357,11 @@ var (
 	reOGImage   = regexp.MustCompile(`(?is)<meta\s+property="og:image"[^>]*>`)
 	reTWTitle   = regexp.MustCompile(`(?is)<meta\s+name="twitter:title"[^>]*>`)
 	reTWDesc    = regexp.MustCompile(`(?is)<meta\s+name="twitter:description"[^>]*>`)
-	reTWImage   = regexp.MustCompile(`(?is)<meta\s+name="twitter:image"[^>]*>`)
-	reLDJSON    = regexp.MustCompile(`(?is)<script\s+type="application/ld\+json"\s+id="ld-json-schema"[^>]*>.*?</script>`)
+	reTWImage        = regexp.MustCompile(`(?is)<meta\s+name="twitter:image"[^>]*>`)
+	reLDJSON         = regexp.MustCompile(`(?is)<script\s+type="application/ld\+json"\s+id="ld-json-schema"[^>]*>.*?</script>`)
+	reSSROutletBlock = regexp.MustCompile(`(?is)<!--ssr-outlet-->.*?<!--/ssr-outlet-->`)
+	reAdSenseMeta    = regexp.MustCompile(`(?is)[ \t]*<meta\s+name="google-adsense-account"[^>]*>\r?\n?`)
+	reAdSenseScript  = regexp.MustCompile(`(?is)[ \t]*<script[^>]*src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*>\s*</script>\r?\n?`)
 )
 
 func upsertHeadTag(pageHTML string, re *regexp.Regexp, tag string) string {
@@ -459,14 +466,6 @@ func buildJSONLD(origin string, meta metaInfo, reqPath, imageFull string, found 
 	return strings.ReplaceAll(string(raw), "<", `\u003c`)
 }
 
-func buildSSRFallback(meta metaInfo) string {
-	return fmt.Sprintf(
-		`<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif"><h1>%s</h1><p>%s</p><nav aria-label="Primary links"><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/about">About Us</a> | <a href="/contact">Contact</a> | <a href="/tools">Developer Tools</a> | <a href="/study">Study Material</a> | <a href="/comparisons">Tech Comparisons</a> | <a href="/interview/go-interview-questions">Interview Prep</a> | <a href="/privacy-policy">Privacy Policy</a> | <a href="/terms">Terms</a> | <a href="/sitemap">Sitemap</a></nav></main>`,
-		html.EscapeString(meta.Title),
-		html.EscapeString(meta.Description),
-	)
-}
-
 // ServeSPAWithMeta serves dist/index.html with route-specific SEO, Open Graph, JSON-LD, and analytics tags.
 func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distDir string) {
 	rawHTML, err := os.ReadFile(filepath.Join(distDir, "index.html"))
@@ -507,11 +506,23 @@ func (h *Handler) ServeSPAWithMeta(w http.ResponseWriter, r *http.Request, distD
 		pageHTML = strings.Replace(pageHTML, "</head>", gaTags, 1)
 	}
 
+	suppressAdSense := !found || meta.Canonical == "/admin" || meta.Canonical == "/chatbot"
+	if suppressAdSense {
+		pageHTML = reAdSenseMeta.ReplaceAllString(pageHTML, "")
+		pageHTML = reAdSenseScript.ReplaceAllString(pageHTML, "")
+	}
+
 	if !found || meta.Canonical == "/admin" {
 		pageHTML = strings.Replace(pageHTML, "</head>", "    <meta name=\"robots\" content=\"noindex, nofollow\" />\n  </head>", 1)
 	}
-	if strings.Contains(pageHTML, "<!--ssr-outlet-->") {
-		pageHTML = strings.Replace(pageHTML, "<!--ssr-outlet-->", buildSSRFallback(meta), 1)
+
+	ssrHTML := h.buildSSRFallback(r.URL.Path, meta, found)
+	if reSSROutletBlock.MatchString(pageHTML) {
+		pageHTML = reSSROutletBlock.ReplaceAllStringFunc(pageHTML, func(_ string) string {
+			return ssrHTML
+		})
+	} else if strings.Contains(pageHTML, "<!--ssr-outlet-->") {
+		pageHTML = strings.Replace(pageHTML, "<!--ssr-outlet-->", ssrHTML, 1)
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

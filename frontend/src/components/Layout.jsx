@@ -93,11 +93,20 @@ function FooterLegalBar({ onNavigate, marginTop = 0 }) {
     >
       <span>&copy; {new Date().getFullYear()} Dnyansons. Custom Web &amp; Application Software.</span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+        <SpaLink route={{ page: 'about' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
+          About Us
+        </SpaLink>
+        <SpaLink route={{ page: 'contact' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
+          Contact
+        </SpaLink>
         <SpaLink route={{ page: 'privacy-policy' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
           Privacy Policy
         </SpaLink>
         <SpaLink route={{ page: 'terms' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
           Terms of Service
+        </SpaLink>
+        <SpaLink route={{ page: 'sitemap' }} onNavigate={onNavigate} style={{ color: 'inherit', textDecoration: 'none' }}>
+          Sitemap
         </SpaLink>
         <a href="/ads.txt" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
           ads.txt

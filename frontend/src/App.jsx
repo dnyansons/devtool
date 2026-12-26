@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import CommandPalette from './components/CommandPalette';
 import { INITIAL_CHAT_MESSAGES } from './components/ChatbotPanel';
 import { PageLoader, TopProgressBar } from './components/Loader';
+import ToolGuideSection from './components/ToolGuideSection';
 import HomePage from './pages/HomePage';
 
 function lazyWithRetry(importer, chunkKey) {
@@ -257,8 +258,14 @@ export default function App() {
       return <ToolsHubPage onNavigate={navigate} stats={stats} />;
     }
     if (route.page === 'tool') {
-      const ToolComp = TOOL_COMPONENTS[route.id] || JsonTool;
-      return <ToolComp />;
+      const resolvedId = TOOL_COMPONENTS[route.id] ? route.id : 'json';
+      const ToolComp = TOOL_COMPONENTS[resolvedId];
+      return (
+        <>
+          <ToolComp />
+          <ToolGuideSection toolId={resolvedId} onNavigate={navigate} />
+        </>
+      );
     }
     if (route.page === 'study') {
       return <StudyHubPage onNavigate={navigate} />;
@@ -270,8 +277,14 @@ export default function App() {
       return <AiToolsHub onNavigate={navigate} />;
     }
     if (route.page === 'ai-tool') {
-      const AiComp = AI_TOOL_COMPONENTS[route.id] || ExplainCodeTool;
-      return <AiComp />;
+      const resolvedAiId = AI_TOOL_COMPONENTS[route.id] ? route.id : 'explain-code';
+      const AiComp = AI_TOOL_COMPONENTS[resolvedAiId];
+      return (
+        <>
+          <AiComp />
+          <ToolGuideSection toolId={resolvedAiId} onNavigate={navigate} />
+        </>
+      );
     }
     if (route.page === 'comparisons') {
       return <ComparisonsHub onNavigate={navigate} />;
