@@ -16,9 +16,9 @@ A multi-tenant salon management product inside `salon/` where **each salon has i
 ## Subscription Pricing & Trial Rules
 | Plan | Monthly | Included Features |
 |---|---|---|
-| **Basic** | ₹499 | Booking + customers (+ services & daily appointments dashboard) |
-| **Standard** | ₹749 | Booking + billing + reports (+ customers & services) |
-| **Premium** | ₹1,499 | All modules + staff details & commissions |
+| **Basic** | ₹199 | Booking + customers (+ services & daily appointments dashboard) |
+| **Standard** | ₹299 | Booking + billing + reports (+ customers & services) |
+| **Premium** | ₹499 | All modules + staff details & commissions |
 
 - Every new salon receives a **7-day free trial**.
 - There is **no unlimited free usage**: once the 7-day trial or 30-day billing period expires, API access and workspace modules lock (`402 SUBSCRIPTION_REQUIRED`) until a plan is activated.
@@ -50,9 +50,9 @@ npm run dev
 ## Seeded Demo Salons (Password for all: `salon123`)
 | Salon ID | Email | Plan / State |
 |---|---|---|
-| `luxe-aura` | `owner@luxeaura.in` | Premium (₹1,499/mo • Active) |
-| `urban-trim` | `owner@urbantrim.in` | Standard (₹749/mo • 7-Day Trial, 5 days left) |
-| `glow-grace` | `owner@glowgrace.in` | Basic (₹499/mo • Active) |
+| `luxe-aura` | `owner@luxeaura.in` | Premium (₹499/mo • Active) |
+| `urban-trim` | `owner@urbantrim.in` | Standard (₹299/mo • 7-Day Trial, 5 days left) |
+| `glow-grace` | `owner@glowgrace.in` | Basic (₹199/mo • Active) |
 | `heritage-blades` | `owner@heritage.in` | Trial Expired (Demonstrates 7-day trial paywall) |
 
 ## DnyansonsDesk Platform Admin Panel (`/admin`)

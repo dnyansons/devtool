@@ -1,4 +1,4 @@
-import React, { Component, Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api/client';
 import { parsePathToRoute, routeToPath, applyDocumentSEO } from './utils/seoRouter';
 import { trackPageView } from './utils/analytics';
@@ -127,6 +127,16 @@ const AI_TOOL_COMPONENTS = {
   'sql-optimizer': SqlOptimizerTool,
 };
 
+const CATALOG_ROUTES = new Set([
+  'sitemap',
+  'interview',
+  'question',
+  'comparisons',
+  'comparison',
+  'study',
+  'study-detail',
+]);
+
 export default function App() {
   const [route, setRoute] = useState(() => parsePathToRoute(window.location.pathname));
   const [theme, setTheme] = useState(() => localStorage.getItem('Dnyansons_theme_v2') || 'light');
@@ -138,8 +148,8 @@ export default function App() {
   const [allQuestions, setAllQuestions] = useState([]);
   const [allComparisons, setAllComparisons] = useState([]);
   const [allStudyGuides, setAllStudyGuides] = useState([]);
-  const [bootLoading, setBootLoading] = useState(true);
   const [navLoading, setNavLoading] = useState(false);
+  const catalogStateRef = useRef('idle');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -147,24 +157,40 @@ export default function App() {
   }, [theme]);
 
   const refreshStats = useCallback(() => {
-    api.stats().then(setStats).catch(() => {});
+    api.stats({ timeoutMs: 3000 }).then(setStats).catch(() => {});
+  }, []);
+
+  const ensureCatalogLoaded = useCallback(() => {
+    if (catalogStateRef.current !== 'idle') return;
+    catalogStateRef.current = 'loading';
+    Promise.allSettled([
+      api.listQuestions({}, { timeoutMs: 4500 }).then((r) => setAllQuestions(r.questions || [])),
+      api.listComparisons({}, { timeoutMs: 4500 }).then((r) => setAllComparisons(r.comparisons || [])),
+      api.listStudyGuides({}, { timeoutMs: 4500 }).then((r) => setAllStudyGuides(r.guides || [])),
+    ]).then(() => {
+      catalogStateRef.current = 'done';
+    });
   }, []);
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([
-      api.health().then((r) => active && setHealth(r)).catch(() => active && setHealth({ mysql: false })),
-      api.stats().then((r) => active && setStats(r)),
-      api.listQuestions().then((r) => active && setAllQuestions(r.questions || [])),
-      api.listComparisons().then((r) => active && setAllComparisons(r.comparisons || [])),
-      api.listStudyGuides().then((r) => active && setAllStudyGuides(r.guides || [])),
-    ]).finally(() => {
-      if (active) setBootLoading(false);
-    });
+    const timer = setTimeout(() => {
+      Promise.allSettled([
+        api.health({ timeoutMs: 2500 }).then((r) => active && setHealth(r)).catch(() => active && setHealth({ mysql: false })),
+        api.stats({ timeoutMs: 2500 }).then((r) => active && setStats(r)),
+      ]);
+    }, 120);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (paletteOpen || CATALOG_ROUTES.has(route.page)) {
+      ensureCatalogLoaded();
+    }
+  }, [paletteOpen, route.page, ensureCatalogLoaded]);
 
   useEffect(() => {
     if (!navLoading) return undefined;
@@ -322,7 +348,7 @@ export default function App() {
 
   return (
     <>
-      <TopProgressBar active={bootLoading || navLoading} />
+      <TopProgressBar active={navLoading} />
       <Layout
         route={route}
         onNavigate={navigate}

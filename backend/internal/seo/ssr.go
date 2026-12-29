@@ -247,7 +247,7 @@ func (h *Handler) buildSSRFallback(reqPath string, meta metaInfo, found bool) st
 			Bullets: []string{
 				"Clean, maintainable codebases with zero unnecessary abstraction and 100% client source ownership.",
 				"Security by default: parameterized SQL, rate limiting, strict CSP headers, and input validation.",
-				"Direct communication with our engineering team at support@dnyansons.com or +91 8459504084.",
+				"Direct communication with our engineering team at support@dnyansons.com or +91 8459504084 / 7020153445.",
 			},
 		})
 	case clean == "services" || clean == "case-studies" || clean == "audit":
@@ -268,7 +268,7 @@ func (h *Handler) buildSSRFallback(reqPath string, meta metaInfo, found bool) st
 			Heading: "Contact Dnyansons Software & Web Engineering",
 			Paragraphs: []string{
 				"Share your web application, backend API, or database optimization requirements with the Dnyansons Team. Inquiries submitted through our project form are validated by our Go API and stored safely in MySQL for engineering scoping.",
-				"Direct contact: Email support@dnyansons.com or call/WhatsApp +91 8459504084.",
+				"Direct contact: Email support@dnyansons.com or call +91 8459504084 / 7020153445 (WhatsApp: +91 8459504084).",
 			},
 			Bullets: []string{
 				"100% source code ownership on custom software deliverables.",
@@ -400,7 +400,7 @@ func (h *Handler) buildSSRFallback(reqPath string, meta metaInfo, found bool) st
 			`</nav></header>`+
 			`<main aria-label="Main content"><article>%s</article></main>`+
 			`<footer style="margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:13px;color:#475569">`+
-			`<p style="margin:0 0 8px 0">Dnyansons Software &amp; Web Engineering · Email: <a href="mailto:support@dnyansons.com">support@dnyansons.com</a> · Phone: <a href="tel:+918459504084">+91 8459504084</a></p>`+
+			`<p style="margin:0 0 8px 0">Dnyansons Software &amp; Web Engineering · Email: <a href="mailto:support@dnyansons.com">support@dnyansons.com</a> · Phone: <a href="tel:+918459504084">+91 8459504084</a> / <a href="tel:+917020153445">7020153445</a></p>`+
 			`<nav aria-label="Footer links" style="display:flex;flex-wrap:wrap;gap:14px">`+
 			`<a href="/about">About Us</a>`+
 			`<a href="/contact">Contact</a>`+

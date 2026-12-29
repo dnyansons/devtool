@@ -28,6 +28,7 @@ func TestGenerateReplyIntents(t *testing.T) {
 		{"Read your privacy policy", "legal", "/privacy-policy", ""},
 		{"How do I chat on WhatsApp with Dnyansons Team?", "contact", "/contact", "https://wa.me/918459504084"},
 		{"How do I contact Dnyansons Team?", "contact", "/contact", "https://wa.me/918459504084"},
+		{"Can I call mobile number 7020153445?", "contact", "/contact", "tel:+917020153445"},
 		{"What is your support email address?", "contact", "/contact", "mailto:support@dnyansons.com"},
 		{"I need to decode a JWT token", "tools-jwt", "/tools/jwt-decoder", ""},
 		{"Compare JSON with diff checker", "tools", "/tools/diff-checker", ""},

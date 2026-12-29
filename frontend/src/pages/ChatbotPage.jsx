@@ -149,7 +149,13 @@ export default function ChatbotPage({ messages, setMessages, onNavigate }) {
               </strong>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>
                 <strong style={{ color: 'var(--text)' }}>{COMPANY_CONTACT.name}</strong> ·{' '}
-                <span className="mono">{COMPANY_CONTACT.phoneDisplay}</span>
+                <a href={COMPANY_CONTACT.phoneHref} className="mono" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>
+                  +91 8459504084
+                </a>
+                {' / '}
+                <a href={COMPANY_CONTACT.secondaryPhoneHref} className="mono" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>
+                  {COMPANY_CONTACT.secondaryPhoneDisplay}
+                </a>
               </div>
               <div style={{ fontSize: 12.5, marginBottom: 10 }}>
                 <a

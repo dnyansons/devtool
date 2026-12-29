@@ -70,7 +70,7 @@ export default function CommandPalette({
       {
         kind: 'Product',
         title: 'DnyansonsDesk (Salon Desk) — Multi-Tenant Salon SaaS',
-        subtitle: 'Salon booking, GST/UPI billing & staff commissions · 7-day trial from ₹499/mo',
+        subtitle: 'Salon booking, GST/UPI billing & staff commissions · 7-day trial from ₹199/mo',
         action: () =>
           onNavigate({
             page: 'contact',

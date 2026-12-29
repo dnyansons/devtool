@@ -104,7 +104,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
                   style={{ padding: 0, minHeight: 'auto', color: 'var(--accent)' }}
                   onClick={() => onNavigate('subscription')}
                 >
-                  Upgrade (₹749/mo)
+                  Upgrade (₹299/mo)
                 </button>
               </div>
             </>
@@ -230,7 +230,7 @@ export default function DashboardPage({ onNavigate, onBillAppointment }) {
               <Lock size={22} color="var(--accent)" />
               <div style={{ fontWeight: 700, marginTop: 8 }}>Billing & Daily Sales Locked on Basic</div>
               <p style={{ fontSize: 13, color: 'var(--ink-muted)', margin: '6px auto 14px', maxWidth: 320 }}>
-                Upgrade to Standard (₹749/mo) to create invoices, track UPI/Cash/Card payments, and view daily & monthly sales reports.
+                Upgrade to Standard (₹299/mo) to create invoices, track UPI/Cash/Card payments, and view daily & monthly sales reports.
               </p>
               <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('subscription')}>
                 View Plans

@@ -216,7 +216,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				"1. MVP Launch (2–4 weeks): Core web app, database schema, auth, and deployment.\n" +
 				"2. Full Product Delivery (1–3 months): Custom SaaS, dashboards, APIs, and automated QA.\n" +
 				"3. Architecture / MySQL Audit or Ongoing Retainer.\n\n" +
-				"Try our interactive Scope Estimator on Case Studies, or reach Dnyansons Team at +91 8459504084 (Call/WhatsApp), email " + supportEmail + ", or submit your project brief on our Contact page.",
+				"Try our interactive Scope Estimator on Case Studies, or reach Dnyansons Team at +91 8459504084 / 7020153445 (Call/WhatsApp +91 8459504084), email " + supportEmail + ", or submit your project brief on our Contact page.",
 			Suggestions: []string{
 				"Show 15+ yrs case studies & estimator",
 				"What services does Dnyansons provide?",
@@ -258,7 +258,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				"• Dedicated isolated workspace per salon (/s/<salon-id>/login)\n" +
 				"• Day/Week/Month booking calendar, walk-in queue & staff overlap checks\n" +
 				"• Itemized GST & UPI/Cash/Card invoicing, printable receipts & staff commissions\n" +
-				"• 7-Day Free Trial · Basic ₹499/mo · Standard ₹749/mo · Premium ₹1,499/mo",
+				"• 7-Day Free Trial · Basic ₹199/mo · Standard ₹299/mo · Premium ₹499/mo",
 			Suggestions: []string{
 				"Book a DnyansonsDesk demo",
 				"What custom services does Dnyansons offer?",
@@ -318,8 +318,8 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 			Topic: "contact",
 			Reply: "You can reach Dnyansons Team directly:\n" +
 				"• Email: " + supportEmail + "\n" +
-				"• Mobile / Call: +91 8459504084\n" +
-				"• WhatsApp Chat: Instant direct project discussion\n\n" +
+				"• Mobile / Call: +91 8459504084 / 7020153445\n" +
+				"• WhatsApp Chat: Instant direct project discussion (+91 8459504084)\n\n" +
 				"Or submit your requirements on our Contact page—every inquiry is saved straight to our MySQL backend.",
 			Suggestions: []string{
 				"What services does Dnyansons offer?",
@@ -330,6 +330,7 @@ func GenerateReply(message string, counts liveCounts) ChatResponse {
 				{Label: "Chat on WhatsApp", Href: whatsappURL},
 				{Label: "Email " + supportEmail, Href: supportEmailHref},
 				{Label: "Call +91 8459504084", Href: "tel:+918459504084"},
+				{Label: "Call 7020153445", Href: "tel:+917020153445"},
 				{Label: "Open Contact Form", Route: "/contact"},
 			},
 		}

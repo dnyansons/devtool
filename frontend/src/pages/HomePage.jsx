@@ -237,6 +237,10 @@ export default function HomePage({ onNavigate, stats, onOpenChat }) {
                       src="/images/home-hero-studio.jpg"
                       alt="Custom web applications, mobile screens, and software architecture illustration"
                       className="about-illustration-img home-hero-img"
+                      width={960}
+                      height={717}
+                      decoding="async"
+                      fetchPriority="high"
                     />
                     <div className="home-hero-glare" aria-hidden="true" />
                   </div>

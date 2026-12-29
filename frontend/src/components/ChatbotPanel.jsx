@@ -110,7 +110,7 @@ export default function ChatbotPanel({
               Dnyansons Assistant <Sparkles size={12} color="var(--cyan)" />
             </div>
             <div style={{ fontSize: 11, color: 'var(--green)', fontWeight: 600 }}>
-              Online · Or WhatsApp {COMPANY_CONTACT.phoneDisplay}
+              Online · Call {COMPANY_CONTACT.phoneDisplay}
             </div>
           </div>
         </div>

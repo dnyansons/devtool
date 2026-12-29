@@ -212,7 +212,7 @@ func TestSevenDayTrialExpiryAndSubscriptionPlans(t *testing.T) {
 		t.Fatalf("expected workspace to remain 402 while payment request is pending, got %d", stillLocked.Code)
 	}
 
-	// Platform Admin logs in and approves the manual payment request -> unlocks Standard (₹749)
+	// Platform Admin logs in and approves the manual payment request -> unlocks Standard (₹299)
 	adminTok := decodeMap(t, env.do(t, http.MethodPost, "/api/admin/login", "", map[string]string{
 		"email":    "admin@dnyansonsdesk.in",
 		"password": "admin123",
@@ -240,7 +240,7 @@ func TestSevenDayTrialExpiryAndSubscriptionPlans(t *testing.T) {
 		t.Fatalf("expected 403 on staff under Standard plan, got %d", rec.Code)
 	}
 
-	// Admin upgrades to Premium (₹1,499) via custom reference: unlocks staff
+	// Admin upgrades to Premium (₹499) via custom reference: unlocks staff
 	upRec := env.do(t, http.MethodPatch, fmt.Sprintf("/api/admin/salons/%d/subscription", trialSalonID), adminTok, map[string]interface{}{
 		"action":            "activate",
 		"plan_code":         "premium",
@@ -544,10 +544,10 @@ func TestPlatformAdminPanel(t *testing.T) {
 	salonObj := created["salon"].(map[string]interface{})
 	salonID := int64(salonObj["id"].(float64))
 
-	// List salons & check MRR reflects ₹749 active salon
+	// List salons & check MRR reflects ₹299 active salon
 	listRec := decodeMap(t, env.do(t, http.MethodGet, "/api/admin/salons", adminTok, nil))
 	ov := listRec["overview"].(map[string]interface{})
-	if int(ov["total_salons"].(float64)) != 2 || int(ov["mrr_inr"].(float64)) != 749 {
+	if int(ov["total_salons"].(float64)) != 2 || int(ov["mrr_inr"].(float64)) != 299 {
 		t.Fatalf("unexpected overview stats: %v", ov)
 	}
 
@@ -590,7 +590,7 @@ func TestPlatformAdminPanel(t *testing.T) {
 		t.Fatalf("expected 200 login with reset password, got %d", relogin.Code)
 	}
 
-	// Admin payment report reflects both active Standard (₹749) and upgraded Premium (₹1,499) payments
+	// Admin payment report reflects both active Standard (₹299) and upgraded Premium (₹499) payments
 	if rec := env.do(t, http.MethodGet, "/api/admin/reports/payments", salonTok, nil); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 when salon token accesses admin payment report, got %d", rec.Code)
 	}
@@ -600,8 +600,8 @@ func TestPlatformAdminPanel(t *testing.T) {
 	}
 	rep := decodeMap(t, repRec)
 	repSum := rep["summary"].(map[string]interface{})
-	if int(repSum["total_transactions"].(float64)) != 2 || int(repSum["total_collected_inr"].(float64)) != 2248 {
-		t.Fatalf("expected 2 transactions and 2248 INR collected, got %v", repSum)
+	if int(repSum["total_transactions"].(float64)) != 2 || int(repSum["total_collected_inr"].(float64)) != 798 {
+		t.Fatalf("expected 2 transactions and 798 INR collected, got %v", repSum)
 	}
 	csvRec := env.do(t, http.MethodGet, "/api/admin/reports/payments?format=csv", adminTok, nil)
 	if csvRec.Code != http.StatusOK || !bytes.Contains(csvRec.Body.Bytes(), []byte("admin-studio")) {

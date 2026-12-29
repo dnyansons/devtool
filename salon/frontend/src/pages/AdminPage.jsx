@@ -691,9 +691,9 @@ export default function AdminPage({ onExitAdmin }) {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <select className="select" style={{ width: 'auto' }} value={planFilter} onChange={(e) => setPlanFilter(e.target.value)}>
                   <option value="">All Plans</option>
-                  <option value="basic">Basic (₹499)</option>
-                  <option value="standard">Standard (₹749)</option>
-                  <option value="premium">Premium (₹1,499)</option>
+                  <option value="basic">Basic (₹199)</option>
+                  <option value="standard">Standard (₹299)</option>
+                  <option value="premium">Premium (₹499)</option>
                 </select>
                 <select className="select" style={{ width: 'auto' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                   <option value="">All Statuses</option>
@@ -1025,9 +1025,9 @@ export default function AdminPage({ onExitAdmin }) {
                 />
                 <select className="select" style={{ width: 'auto' }} value={repPlan} onChange={(e) => setRepPlan(e.target.value)}>
                   <option value="">All Plans</option>
-                  <option value="basic">Basic (₹499)</option>
-                  <option value="standard">Standard (₹749)</option>
-                  <option value="premium">Premium (₹1,499)</option>
+                  <option value="basic">Basic (₹199)</option>
+                  <option value="standard">Standard (₹299)</option>
+                  <option value="premium">Premium (₹499)</option>
                 </select>
                 <select className="select" style={{ width: 'auto' }} value={repMethod} onChange={(e) => setRepMethod(e.target.value)}>
                   <option value="">All Methods</option>
@@ -1267,9 +1267,9 @@ export default function AdminPage({ onExitAdmin }) {
               <div className="field">
                 <label>Plan *</label>
                 <select className="select" value={createForm.plan_code} onChange={(e) => setCreateForm({ ...createForm, plan_code: e.target.value })}>
-                  <option value="basic">Basic — ₹499/mo</option>
-                  <option value="standard">Standard — ₹749/mo</option>
-                  <option value="premium">Premium — ₹1,499/mo</option>
+                  <option value="basic">Basic — ₹199/mo</option>
+                  <option value="standard">Standard — ₹299/mo</option>
+                  <option value="premium">Premium — ₹499/mo</option>
                 </select>
               </div>
               <div className="field">
@@ -1331,9 +1331,9 @@ export default function AdminPage({ onExitAdmin }) {
                 <div className="field" style={{ marginBottom: 0 }}>
                   <label>Plan Tier</label>
                   <select className="select" value={subPlan} onChange={(e) => setSubPlan(e.target.value)}>
-                    <option value="basic">Basic — ₹499/mo (Booking + customers)</option>
-                    <option value="standard">Standard — ₹749/mo (Booking + billing + reports)</option>
-                    <option value="premium">Premium — ₹1,499/mo (All modules + staff)</option>
+                    <option value="basic">Basic — ₹199/mo (Booking + customers)</option>
+                    <option value="standard">Standard — ₹299/mo (Booking + billing + reports)</option>
+                    <option value="premium">Premium — ₹499/mo (All modules + staff)</option>
                   </select>
                 </div>
                 <div className="field" style={{ marginBottom: 0 }}>

@@ -406,8 +406,11 @@ export const COMPANY_CONTACT = {
   name: 'Dnyansons Team',
   email: 'support@dnyansons.com',
   emailHref: 'mailto:support@dnyansons.com',
-  phoneDisplay: '+91 8459504084',
+  phoneDisplay: '+91 8459504084 / 7020153445',
   phoneHref: 'tel:+918459504084',
+  secondaryPhoneDisplay: '7020153445',
+  secondaryPhoneHref: 'tel:+917020153445',
+  whatsappDisplay: '+91 8459504084',
   whatsappNumber: '918459504084',
   whatsappUrl:
     'https://wa.me/918459504084?text=Hello%20Dnyansons%20Team%2C%20I%20would%20like%20to%20discuss%20a%20web%20or%20application%20software%20project.',
@@ -574,7 +577,7 @@ export const FLAGSHIP_PRODUCTS = [
     tagline: 'High-Speed Counter Data Entry, Client KYC, Editable Billing & Revenue Reports',
     description:
       'Our dedicated desk application built with Go, Pure-Go SQLite, and React JS for service centers and consulting offices—combining rapid keyboard-driven data entry (Ctrl+Enter), full Aadhaar/PAN client KYC history, editable itemized billing with 1-click A4 PDF receipts, daily/monthly revenue CSV exports, and shareable client feedback links.',
-    previewImage: '/images/kreport-preview.png',
+    previewImage: '/images/kreport-preview.jpg',
     previewUrl: 'kreport.dnyansons.com',
     previewBadge: 'Live Desk UI',
     previewAlt:
@@ -608,18 +611,18 @@ export const FLAGSHIP_PRODUCTS = [
     tagline: 'Multi-Tenant Salon Booking, GST/UPI Billing & Staff Commission SaaS',
     description:
       'Our in-house multi-tenant salon management product where every salon gets its own isolated portal URL (/s/<salon-id>/login), Day/Week/Month booking calendar, walk-in customer queue, GST & UPI billing, and automated staff commissions.',
-    previewImage: '/images/dnyansons-desk-preview.png',
+    previewImage: '/images/dnyansons-desk-preview.jpg',
     previewUrl: '/s/your-salon/login',
     previewBadge: 'Live Portal UI',
     previewAlt:
-      'DnyansonsDesk Salon Management SaaS live portal interface showing /s/glow-grace/login workspace, 7-day free trial signup, UPI QR payments, and ₹499/mo plans',
-    trialSummary: '7-Day Free Trial · Plans from ₹499/mo',
+      'DnyansonsDesk Salon Management SaaS live portal interface showing /s/glow-grace/login workspace, 7-day free trial signup, UPI QR payments, and ₹199/mo plans',
+    trialSummary: '7-Day Free Trial · Plans from ₹199/mo',
     highlights: [
       'Isolated per-salon workspaces (/s/<salon-id>/login) with owner & staff login',
       'Day/Week/Month appointment booking, walk-in customers & staff overlap protection',
       'Itemized GST & UPI/Cash/Card invoicing, printable receipts & CSV revenue reports',
     ],
-    plans: ['Basic ₹499/mo', 'Standard ₹749/mo', 'Premium ₹1,499/mo'],
+    plans: ['Basic ₹199/mo', 'Standard ₹299/mo', 'Premium ₹499/mo'],
     stacks: ['Go', 'React JS', 'SQLite', 'Multi-Tenant SaaS'],
     primaryCtaLabel: 'Book Live Demo',
     whatsappCtaLabel: 'WhatsApp for 7-Day Trial',

@@ -355,7 +355,7 @@ export default function Layout({
                   className="btn btn-whatsapp"
                   style={{ width: '100%' }}
                 >
-                  <MessageCircle size={15} /> WhatsApp Chat ({COMPANY_CONTACT.phoneDisplay})
+                  <MessageCircle size={15} /> WhatsApp Chat ({COMPANY_CONTACT.whatsappDisplay || '+91 8459504084'})
                 </a>
                 <SpaLink
                   route={{ page: 'contact' }}
@@ -394,7 +394,15 @@ export default function Layout({
                       className="mono"
                       style={{ color: 'var(--cyan)', textDecoration: 'none', fontWeight: 600 }}
                     >
-                      {COMPANY_CONTACT.phoneDisplay}
+                      +91 8459504084
+                    </a>
+                    {' / '}
+                    <a
+                      href={COMPANY_CONTACT.secondaryPhoneHref}
+                      className="mono"
+                      style={{ color: 'var(--cyan)', textDecoration: 'none', fontWeight: 600 }}
+                    >
+                      {COMPANY_CONTACT.secondaryPhoneDisplay}
                     </a>
                   </div>
                   <div>

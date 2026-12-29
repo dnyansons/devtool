@@ -24,23 +24,34 @@ export function getSessionKey() {
 }
 
 async function request(path, options = {}) {
+  const { timeoutMs = 12000, ...fetchOpts } = options;
+  const controller = typeof AbortController !== 'undefined' && timeoutMs > 0 ? new AbortController() : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   const headers = {
     'Content-Type': 'application/json',
     'X-Session-Key': getSessionKey(),
-    ...(options.headers || {}),
+    ...(fetchOpts.headers || {}),
   };
-  const res = await fetch(path, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    throw err;
+  try {
+    const res = await fetch(path, {
+      ...fetchOpts,
+      headers,
+      signal: fetchOpts.signal || controller?.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  } finally {
+    if (timerId) clearTimeout(timerId);
   }
-  return data;
 }
 
 export const api = {
-  health: () => request('/api/health'),
+  health: (opts) => request('/api/health', opts),
 
   // Developer Tools
   jsonTool: (payload) => request('/api/tools/json', { method: 'POST', body: JSON.stringify(payload) }),
@@ -58,8 +69,8 @@ export const api = {
   deleteSnippet: (id) => request(`/api/snippets/${id}`, { method: 'DELETE' }),
 
   // Interview Platform
-  stats: () => request('/api/stats'),
-  listQuestions: (params = {}) => {
+  stats: (opts) => request('/api/stats', opts),
+  listQuestions: (params = {}, opts) => {
     const sp = new URLSearchParams();
     if (!params.fields) {
       sp.set('fields', 'summary');
@@ -70,7 +81,7 @@ export const api = {
       }
     });
     const qs = sp.toString();
-    return request(`/api/questions${qs ? `?${qs}` : ''}`);
+    return request(`/api/questions${qs ? `?${qs}` : ''}`, opts);
   },
   getQuestion: (slug) => request(`/api/questions/${encodeURIComponent(slug)}`),
   saveProgress: (id, payload) =>
@@ -85,7 +96,7 @@ export const api = {
   sqlRun: (payload) => request('/api/ai/sql-run', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Comparisons
-  listComparisons: (params = {}) => {
+  listComparisons: (params = {}, opts) => {
     const sp = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '' && v !== 'all') {
@@ -93,12 +104,12 @@ export const api = {
       }
     });
     const qs = sp.toString();
-    return request(`/api/comparisons${qs ? `?${qs}` : ''}`);
+    return request(`/api/comparisons${qs ? `?${qs}` : ''}`, opts);
   },
   getComparison: (slug) => request(`/api/comparisons/${encodeURIComponent(slug)}`),
 
   // Study Guides
-  listStudyGuides: (params = {}) => {
+  listStudyGuides: (params = {}, opts) => {
     const sp = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '' && v !== 'all') {
@@ -106,7 +117,7 @@ export const api = {
       }
     });
     const qs = sp.toString();
-    return request(`/api/study${qs ? `?${qs}` : ''}`);
+    return request(`/api/study${qs ? `?${qs}` : ''}`, opts);
   },
   getStudyGuide: (slug) => request(`/api/study/${encodeURIComponent(slug)}`),
 

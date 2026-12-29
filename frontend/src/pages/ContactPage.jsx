@@ -244,8 +244,7 @@ export default function ContactPage({
                   </div>
                 </div>
 
-                <a
-                  href={COMPANY_CONTACT.phoneHref}
+                <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -254,8 +253,6 @@ export default function ContactPage({
                     borderRadius: 10,
                     background: 'var(--bg-subtle)',
                     border: '1px solid var(--border)',
-                    textDecoration: 'none',
-                    color: 'inherit',
                   }}
                 >
                   <div className="icon-box" style={{ background: 'var(--cyan-soft)', border: '1px solid rgba(6,182,212,0.35)' }}>
@@ -264,10 +261,16 @@ export default function ContactPage({
                   <div>
                     <div style={{ fontSize: 10.5, color: 'var(--text-dim)', fontWeight: 700 }}>MOBILE / CALL</div>
                     <div className="mono" style={{ fontSize: 14, fontWeight: 700, color: 'var(--cyan)' }}>
-                      {COMPANY_CONTACT.phoneDisplay}
+                      <a href={COMPANY_CONTACT.phoneHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        +91 8459504084
+                      </a>
+                      {' / '}
+                      <a href={COMPANY_CONTACT.secondaryPhoneHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {COMPANY_CONTACT.secondaryPhoneDisplay}
+                      </a>
                     </div>
                   </div>
-                </a>
+                </div>
 
                 <a
                   href={COMPANY_CONTACT.emailHref}

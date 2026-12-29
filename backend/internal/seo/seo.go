@@ -404,7 +404,7 @@ func buildJSONLD(origin string, meta metaInfo, reqPath, imageFull string, found 
 		"logo":        origin + "/favicon.svg",
 		"image":       origin + "/images/home-hero-studio.jpg",
 		"email":       "support@dnyansons.com",
-		"telephone":   "+91 8459504084",
+		"telephone":   []string{"+91 8459504084", "+91 7020153445"},
 		"description": "Custom web application development (React, Go, PHP, Node.js), application software, and MySQL architecture—backed by 15+ years of domain experience, free developer tools, study guides, and interview prep.",
 	}
 

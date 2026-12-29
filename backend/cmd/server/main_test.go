@@ -40,9 +40,10 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 	}
 	h := buildHandler(cfg, nil, nil)
 
-	// 1. Home route: 200 OK, canonical, no-cache, security headers, no wildcard CORS on HTML
+	// 1. Home route: 200 OK, canonical, no-cache, security headers, no wildcard CORS on HTML, gzip with br
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.Header.Set("X-Forwarded-Proto", "https")
+	req.Header.Set("Accept-Encoding", "gzip, deflate, br")
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
@@ -51,18 +52,28 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 	if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
 		t.Fatalf("GET / Cache-Control = %q, want no-cache", got)
 	}
+	if got := rec.Header().Get("Content-Encoding"); got != "gzip" {
+		t.Fatalf("GET / Content-Encoding = %q, want gzip", got)
+	}
 	if got := rec.Header().Get("Strict-Transport-Security"); got == "" {
 		t.Fatalf("expected HSTS header on HTTPS request")
 	}
 	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "" {
 		t.Fatalf("expected no CORS header on HTML route, got %q", got)
 	}
-	if !strings.Contains(rec.Body.String(), `href="https://www.dnyansons.com/"`) {
-		t.Fatalf("expected canonical origin in body, got %s", rec.Body.String())
+	homeGr, err := gzip.NewReader(rec.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	homeRaw, _ := io.ReadAll(homeGr)
+	_ = homeGr.Close()
+	if !strings.Contains(string(homeRaw), `href="https://www.dnyansons.com/"`) {
+		t.Fatalf("expected canonical origin in body, got %s", string(homeRaw))
 	}
 
-	// 2. Hashed asset: immutable Cache-Control
+	// 2. Hashed asset: immutable Cache-Control and gzip even when browser sends br
 	req = httptest.NewRequest(http.MethodGet, "/assets/app.js", nil)
+	req.Header.Set("Accept-Encoding", "gzip, deflate, br")
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK {
@@ -70,6 +81,9 @@ func TestRouterHeadersCachingAnd404(t *testing.T) {
 	}
 	if got := rec.Header().Get("Cache-Control"); got != "public, max-age=31536000, immutable" {
 		t.Fatalf("asset Cache-Control = %q", got)
+	}
+	if got := rec.Header().Get("Content-Encoding"); got != "gzip" {
+		t.Fatalf("GET /assets/app.js Content-Encoding = %q, want gzip", got)
 	}
 
 	// 3. Unknown API route: 404 JSON with API CORS and gzip
@@ -250,6 +264,8 @@ func TestSEOOpenGraphJSONLDAndGA4(t *testing.T) {
 		`SoftwareApplication`,
 		`support@dnyansons.com`,
 		`+91 8459504084`,
+		`+91 7020153445`,
+		`tel:+917020153445`,
 		`name="ga-measurement-id" content="G-TEST12345"`,
 		`https://www.googletagmanager.com/gtag/js?id=G-TEST12345`,
 		`href="/privacy-policy"`,

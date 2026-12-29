@@ -181,7 +181,7 @@ func buildHandler(cfg config.Config, appDB, sandboxDB *sql.DB) http.Handler {
 			if strings.HasPrefix(r.URL.Path, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 			} else if strings.HasPrefix(r.URL.Path, "/images/") || r.URL.Path == "/favicon.ico" || r.URL.Path == "/favicon.svg" {
-				w.Header().Set("Cache-Control", "public, max-age=86400")
+				w.Header().Set("Cache-Control", "public, max-age=604800")
 			}
 			fileServer.ServeHTTP(w, r)
 			return
@@ -303,7 +303,6 @@ type gzipResponseWriter struct {
 	gz          *gzip.Writer
 	wroteHeader bool
 	useGzip     bool
-	wantsBr     bool
 }
 
 func (g *gzipResponseWriter) WriteHeader(code int) {
@@ -313,7 +312,7 @@ func (g *gzipResponseWriter) WriteHeader(code int) {
 	g.wroteHeader = true
 	if code != http.StatusNoContent && code != http.StatusNotModified && code != http.StatusPartialContent && g.Header().Get("Content-Encoding") == "" {
 		ct := strings.ToLower(g.Header().Get("Content-Type"))
-		if shouldGzipContentType(ct, g.wantsBr) {
+		if shouldGzipContentType(ct) {
 			g.Header().Del("Content-Length")
 			g.Header().Set("Content-Encoding", "gzip")
 			g.Header().Add("Vary", "Accept-Encoding")
@@ -345,19 +344,15 @@ func (g *gzipResponseWriter) Close() {
 	}
 }
 
-func shouldGzipContentType(ct string, wantsBr bool) bool {
-	if strings.Contains(ct, "application/json") ||
+func shouldGzipContentType(ct string) bool {
+	return strings.Contains(ct, "application/json") ||
 		strings.Contains(ct, "application/xml") ||
 		strings.Contains(ct, "text/plain") ||
-		strings.Contains(ct, "image/svg+xml") {
-		return true
-	}
-	if !wantsBr && (strings.Contains(ct, "text/html") ||
+		strings.Contains(ct, "image/svg+xml") ||
+		strings.Contains(ct, "text/html") ||
 		strings.Contains(ct, "application/javascript") ||
-		strings.Contains(ct, "text/css")) {
-		return true
-	}
-	return false
+		strings.Contains(ct, "text/javascript") ||
+		strings.Contains(ct, "text/css")
 }
 
 func gzipMiddleware(next http.Handler) http.Handler {
@@ -369,7 +364,6 @@ func gzipMiddleware(next http.Handler) http.Handler {
 		}
 		grw := &gzipResponseWriter{
 			ResponseWriter: w,
-			wantsBr:        strings.Contains(ae, "br"),
 		}
 		defer grw.Close()
 		next.ServeHTTP(grw, r)

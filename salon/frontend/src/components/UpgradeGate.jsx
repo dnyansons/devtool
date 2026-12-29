@@ -23,7 +23,7 @@ export default function UpgradeGate({ expired = false, moduleName = '', required
           Your 7-Day Free Trial Has Ended
         </h2>
         <p style={{ color: 'var(--ink-muted)', margin: '10px auto 22px', maxWidth: 480, fontSize: 14.5, lineHeight: 1.55 }}>
-          DnyansonsDesk offers a 7-day free trial rather than unlimited free usage. Subscribe to Basic (₹499/mo), Standard (₹749/mo), or Premium (₹1,499/mo) to restore full access to your salon data.
+          DnyansonsDesk offers a 7-day free trial rather than unlimited free usage. Subscribe to Basic (₹199/mo), Standard (₹299/mo), or Premium (₹499/mo) to restore full access to your salon data.
         </p>
         <button type="button" className="btn btn-primary" onClick={onGoToBilling}>
           Choose a Subscription Plan
@@ -32,7 +32,7 @@ export default function UpgradeGate({ expired = false, moduleName = '', required
     )
   }
 
-  const planLabel = requiredPlan === 'premium' ? 'Premium (₹1,499/mo)' : 'Standard (₹749/mo)'
+  const planLabel = requiredPlan === 'premium' ? 'Premium (₹499/mo)' : 'Standard (₹299/mo)'
   const planDesc =
     requiredPlan === 'premium'
       ? 'Unlock Staff details, stylist assignment, and automatic per-service commission tracking.'

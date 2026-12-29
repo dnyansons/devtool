@@ -228,7 +228,7 @@ func RequireActiveSubscription(next http.Handler) http.Handler {
 		}
 		if !ac.Subscription.IsAccessible {
 			httputil.WriteError(w, http.StatusPaymentRequired, "SUBSCRIPTION_REQUIRED",
-				"Your 7-day free trial or billing cycle has ended. Please subscribe to Basic (₹499), Standard (₹749), or Premium (₹1,499) to continue.")
+				"Your 7-day free trial or billing cycle has ended. Please subscribe to Basic (₹199), Standard (₹299), or Premium (₹499) to continue.")
 			return
 		}
 		next.ServeHTTP(w, r)

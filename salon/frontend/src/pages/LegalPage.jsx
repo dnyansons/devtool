@@ -191,8 +191,8 @@ export default function LegalPage({ activeDoc = 'privacy', onSelectDoc, onBackHo
                     plan.
                   </li>
                   <li>
-                    <strong>Monthly Tiers:</strong> Basic (₹499/month — Booking + Customers), Standard (₹749/month —
-                    Booking + Billing + Reports), and Premium (₹1,499/month — All Modules + Staff Commissions).
+                    <strong>Monthly Tiers:</strong> Basic (₹199/month — Booking + Customers), Standard (₹299/month —
+                    Booking + Billing + Reports), and Premium (₹499/month — All Modules + Staff Commissions).
                   </li>
                   <li>
                     <strong>Manual Payment Verification:</strong> When paying via DnyansonsDesk UPI QR, bank transfer, or
@@ -255,7 +255,7 @@ export default function LegalPage({ activeDoc = 'privacy', onSelectDoc, onBackHo
                   </li>
                   <li>
                     <strong>Activated Monthly Cycles:</strong> Once a 30-day cycle is verified and active following your
-                    7-day trial, monthly fees (₹499 / ₹749 / ₹1,499) are generally non-refundable for the remainder of
+                    7-day trial, monthly fees (₹199 / ₹299 / ₹499) are generally non-refundable for the remainder of
                     that cycle. Plan upgrades take effect immediately upon verification.
                   </li>
                 </ul>

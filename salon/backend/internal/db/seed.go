@@ -88,7 +88,7 @@ func SeedIfEmpty(conn *sql.DB) error {
 	}
 	_, err = tx.Exec(`
 		INSERT INTO subscription_payments (salon_id, plan_code, amount_inr, payment_method, reference_id, period_start, period_end, created_at)
-		VALUES (?, 'premium', 1499, 'upi', 'PAY-LUXE-001', ?, ?, ?)`,
+		VALUES (?, 'premium', 499, 'upi', 'PAY-LUXE-001', ?, ?, ?)`,
 		luxeID, FormatTime(periodStart), FormatTime(periodEnd), FormatTime(periodStart))
 	if err != nil {
 		return err
@@ -281,7 +281,7 @@ func SeedIfEmpty(conn *sql.DB) error {
 	}
 	_, err = tx.Exec(`
 		INSERT INTO subscription_payments (salon_id, plan_code, amount_inr, payment_method, reference_id, period_start, period_end, created_at)
-		VALUES (?, 'basic', 499, 'card', 'PAY-GLOW-001', ?, ?, ?)`,
+		VALUES (?, 'basic', 199, 'card', 'PAY-GLOW-001', ?, ?, ?)`,
 		glowID, FormatTime(periodStart), FormatTime(periodEnd), FormatTime(periodStart))
 	if err != nil {
 		return err

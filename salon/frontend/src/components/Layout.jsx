@@ -225,7 +225,7 @@ export default function Layout({ activePage, onNavigate, children }) {
         {subscription?.effective_status === 'expired' && (
           <div className="trial-banner expired">
             <span>
-              <strong>Trial / Plan Expired:</strong> Activate Basic (₹499), Standard (₹749), or Premium (₹1,499) to resume operations.
+              <strong>Trial / Plan Expired:</strong> Activate Basic (₹199), Standard (₹299), or Premium (₹499) to resume operations.
             </span>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => onNavigate('subscription')}>
               Subscribe Now

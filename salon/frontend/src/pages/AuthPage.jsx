@@ -34,7 +34,7 @@ const DEMO_SALONS = [
     slug: 'luxe-aura',
     name: 'Luxe Aura Salon & Spa',
     email: 'owner@luxeaura.in',
-    plan: 'Premium • ₹1,499/mo',
+    plan: 'Premium • ₹499/mo',
     badge: 'badge-sage',
     note: 'All modules + staff commissions',
   },
@@ -50,7 +50,7 @@ const DEMO_SALONS = [
     slug: 'glow-grace',
     name: 'Glow & Grace Parlour',
     email: 'owner@glowgrace.in',
-    plan: 'Basic • ₹499/mo',
+    plan: 'Basic • ₹199/mo',
     badge: 'badge-rose',
     note: 'Booking + customers',
   },
@@ -68,7 +68,7 @@ const FALLBACK_PLANS = [
   {
     code: 'basic',
     name: 'Basic',
-    monthly_price_inr: 499,
+    monthly_price_inr: 199,
     summary: 'Booking + customers for growing solo studios',
     features: [
       'Separate salon login portal (/s/your-salon/login)',
@@ -81,7 +81,7 @@ const FALLBACK_PLANS = [
   {
     code: 'standard',
     name: 'Standard',
-    monthly_price_inr: 749,
+    monthly_price_inr: 299,
     popular: true,
     summary: 'Booking + billing + reports for busy desks',
     features: [
@@ -95,7 +95,7 @@ const FALLBACK_PLANS = [
   {
     code: 'premium',
     name: 'Premium',
-    monthly_price_inr: 1499,
+    monthly_price_inr: 499,
     summary: 'All modules + staff management & commissions',
     features: [
       'Everything in Standard plan',
@@ -152,8 +152,8 @@ const WHATSAPP_TOPICS = [
     text: 'Hi! Could we schedule a quick 10-minute live demo of DnyansonsDesk for my salon?',
   },
   {
-    label: 'Plan Advice (₹499–₹1,499)',
-    text: 'Hi! Can you help me pick between Basic (₹499), Standard (₹749), and Premium (₹1,499) for my salon team?',
+    label: 'Plan Advice (₹199–₹499)',
+    text: 'Hi! Can you help me pick between Basic (₹199), Standard (₹299), and Premium (₹499) for my salon team?',
   },
   {
     label: 'UPI QR & Billing Setup',
@@ -219,7 +219,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
     name: '',
     salon: '',
     city: '',
-    plan: 'Standard (₹749/mo)',
+    plan: 'Standard (₹299/mo)',
     message: 'Hi! I would like a quick demo and setup help for DnyansonsDesk.',
   })
   const [waLaunchedUrl, setWaLaunchedUrl] = useState('')
@@ -446,7 +446,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
               <ArrowRight size={15} />
             </a>
             <a className="home-mobile-drawer-link" href="#subscription" onClick={() => setMobileNavOpen(false)}>
-              <span>Subscription Plans (₹499–₹1,499)</span>
+              <span>Subscription Plans (₹199–₹499)</span>
               <ArrowRight size={15} />
             </a>
             <a className="home-mobile-drawer-link" href="#demos" onClick={() => setMobileNavOpen(false)}>
@@ -501,7 +501,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
           Salon Login
         </button>
         <a className="mobile-quick-pill" href="#subscription" onClick={() => setMobileNavOpen(false)}>
-          Plans (₹499+)
+          Plans (₹199+)
         </a>
         <a className="mobile-quick-pill" href="#features" onClick={() => setMobileNavOpen(false)}>
           Features
@@ -551,7 +551,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
               Start 7-Day Free Trial <ArrowRight size={16} />
             </button>
             <a className="btn btn-secondary" href="#subscription">
-              Compare Plans (₹499+)
+              Compare Plans (₹199+)
             </a>
             <a
               className="btn btn-whatsapp"
@@ -565,7 +565,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
 
           <div className="hero-metrics hero-anim hero-anim-4">
             <div className="hero-metric">
-              <div className="hero-metric-val">₹499/mo</div>
+              <div className="hero-metric-val">₹199/mo</div>
               <div className="hero-metric-lbl">Simple plans after 7-day trial</div>
             </div>
             <div className="hero-metric">
@@ -812,9 +812,9 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
                     value={regForm.plan_code}
                     onChange={(e) => setRegForm({ ...regForm, plan_code: e.target.value })}
                   >
-                    <option value="basic">Basic — ₹499/mo (Booking + Customers)</option>
-                    <option value="standard">Standard — ₹749/mo (Booking + Billing + Reports)</option>
-                    <option value="premium">Premium — ₹1,499/mo (All Modules + Staff)</option>
+                    <option value="basic">Basic — ₹199/mo (Booking + Customers)</option>
+                    <option value="standard">Standard — ₹299/mo (Booking + Billing + Reports)</option>
+                    <option value="premium">Premium — ₹499/mo (All Modules + Staff)</option>
                   </select>
                 </div>
               </div>
@@ -1259,9 +1259,9 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
                     value={waForm.plan}
                     onChange={(e) => setWaForm({ ...waForm, plan: e.target.value })}
                   >
-                    <option value="Basic (₹499/mo)">Basic (₹499/mo)</option>
-                    <option value="Standard (₹749/mo)">Standard (₹749/mo)</option>
-                    <option value="Premium (₹1,499/mo)">Premium (₹1,499/mo)</option>
+                    <option value="Basic (₹199/mo)">Basic (₹199/mo)</option>
+                    <option value="Standard (₹299/mo)">Standard (₹299/mo)</option>
+                    <option value="Premium (₹499/mo)">Premium (₹499/mo)</option>
                     <option value="7-Day Trial / Live Demo">7-Day Trial / Live Demo</option>
                   </select>
                 </div>
@@ -1316,7 +1316,7 @@ export default function AuthPage({ onOpenAdmin, onOpenLegal }) {
             Features
           </a>
           <a href="#subscription" style={{ color: 'inherit', textDecoration: 'none' }}>
-            Pricing (₹499–₹1,499)
+            Pricing (₹199–₹499)
           </a>
           <a
             href="/privacy"

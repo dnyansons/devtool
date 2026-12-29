@@ -32,7 +32,7 @@ var Plans = map[string]models.PlanSpec{
 	PlanBasic: {
 		Code:            PlanBasic,
 		Name:            "Basic",
-		MonthlyPriceINR: 499,
+		MonthlyPriceINR: 199,
 		Summary:         "Booking + customers",
 		Features: []string{
 			"Appointment calendar & booking",
@@ -46,7 +46,7 @@ var Plans = map[string]models.PlanSpec{
 	PlanStandard: {
 		Code:            PlanStandard,
 		Name:            "Standard",
-		MonthlyPriceINR: 749,
+		MonthlyPriceINR: 299,
 		Summary:         "Booking + billing + reports",
 		Popular:         true,
 		Features: []string{
@@ -60,7 +60,7 @@ var Plans = map[string]models.PlanSpec{
 	PlanPremium: {
 		Code:            PlanPremium,
 		Name:            "Premium",
-		MonthlyPriceINR: 1499,
+		MonthlyPriceINR: 499,
 		Summary:         "All modules + staff",
 		Features: []string{
 			"Everything in Standard (Booking + Billing + Reports)",

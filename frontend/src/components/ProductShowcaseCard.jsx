@@ -115,6 +115,9 @@ export default function ProductShowcaseCard({
               src={product.previewImage}
               alt={product.previewAlt || product.name}
               className="product-preview-img"
+              width={960}
+              height={511}
+              decoding="async"
               loading="lazy"
             />
           </div>
